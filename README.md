@@ -1,2 +1,284 @@
-# astro-album-control-center
-An App that can help astrophotographers out with whatever they need. Installs into your machine and can be used to manage your own Astrophotography Album.
+# Astro Album Control Center
+
+**A local home for your astrophotography: album, night planning and ASIP processing.**
+
+> **🚧 Work in progress: there is nothing to install yet.**
+> The app's code and installers are not in this repository so far. What you can look at today is this page, screenshots
+> of the development build, and the [folder map](folder_structure/README.md) the app will use. This page describes what
+> version 1.0.0 is planned to be, and details can still change.
+
+Astro Album Control Center will be a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
+
+The app will run on Windows, macOS and Ubuntu and talk to your machine over localhost only. There is no account and no telemetry. Nothing network-bound runs until you ask for it.
+
+![The slideshow: the Andromeda Galaxy with its catalogue circles and information cards](docs/screenshots/07_photo_slideshow.jpg)
+
+*Screenshots show the development build; the observing location has been replaced and obscured.*
+
+Photographs made with this app and its ASIP pipeline are in the
+[Astro Album gallery](https://nfikes.github.io/astrophotography_public/). The gallery's Image Pipeline page shows the
+whole pipeline, step by step.
+
+## Status
+
+| Part | State |
+| --- | --- |
+| Development build (the one in the screenshots) | Working, on the author's own computer |
+| Public version, for any telescope and any location | In progress; designed, code not published yet |
+| Installers for Windows, macOS and Ubuntu | Planned |
+| Sample dataset, about 1 h of M 31 | Prepared, not published yet |
+
+## Download
+
+There is no download yet. The table below shows what each platform will get.
+
+| Platform | Installer | Availability | SHA-256 |
+| --- | --- | --- | --- |
+| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
+| macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
+| Ubuntu 24.04 (x86_64) | Package `.deb` <!-- DOWNLOAD:LINUX --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
+
+When a build is published, its file and its SHA-256 checksum will be listed on the release page. Check the checksum before you run an installer.
+
+## Features
+
+The sections below describe version 1.0.0, with screenshots from the development build.
+
+The app has no default telescope and no default location. Until you pick a scope profile and type a location, screens show honest "set this first" states instead of made-up scores.
+
+### Album
+
+The album is the home for your work. A catalogue covers Messier and NGC/IC objects, the planets and the Moon, with search, filters and sort. Each object gets photo cards for the photos you keep of it.
+
+The slideshow shows a photo in raw, processed or compare mode, with in-frame callouts and close-ups where you want to look closer. A headline bar across the top keeps storage use, hours of data and severe-weather alerts in view.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/01_album_home.jpg" alt="Home screen with headline bar, place, time, Day Score and forecast map" width="100%"><br><em>Home: headline bar, place and time, Day Score and forecast map.</em></td>
+<td width="50%"><img src="docs/screenshots/06_search.jpg" alt="Catalogue search with photo cards" width="100%"><br><em>Catalogue search: object cards with the photos you keep of each.</em></td>
+</tr>
+</table>
+
+### Plan your night
+
+Planning starts with the weather: current conditions, a Day Score for imaging, a cloud map and severe-weather alerts. You save the places you use, and you set the Bortle class yourself. Local horizon and obstruction profiles describe what your observing spot actually allows, rather than assuming a clear view in every direction.
+
+Tonight's Best ranks targets for your scope, sky and horizon. The night planner goes further and offers filter advice, for example which nights suit a UV/IR-cut filter and which suit a light-pollution filter. The integration planner suggests where more hours would help most. Notifications are built in.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/02_tonights_best.jpg" alt="Tonight's Best" width="100%"><br><em>Tonight's Best: targets ranked for your scope, sky and horizon.</em></td>
+<td width="50%"><img src="docs/screenshots/03_weather_day_score.jpg" alt="Weather and Day Score" width="100%"><br><em>Weather and the Day Score for imaging.</em></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/04_cloud_map.jpg" alt="Cloud map" width="100%"><br><em>Cloud map; map detail is blurred for privacy, and the clouds are simulated for this demo.</em></td>
+<td width="50%"><img src="docs/screenshots/05_local_horizon.jpg" alt="Local horizon and obstruction profile" width="100%"><br><em>A local horizon and obstruction profile.</em></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/08_plan.jpg" alt="Night planner, filter advice and integration planner" width="100%"><br><em>Plan: night planner, filter advice and integration planner.</em></td>
+<td width="50%"><em>Filter advice points out which nights suit which filter. The integration planner shows where extra hours would add the most.</em></td>
+</tr>
+</table>
+
+### Process your data with ASIP
+
+ASIP is the Adaptive Starloom Image Pipeline, and it runs on your own data. System Actions walk a project through the chain: import -> inventory -> condition (stack + process) -> review -> album. Each step hands its result to the next, so you can see where a night's data has got to.
+
+Importers cover a Seestar USB drive (with an optional profile), NINA folders and plain FITS folders.
+
+![System Actions: import, inventory, condition, review](docs/screenshots/14_system_actions.jpg)
+
+*System Actions: import, inventory, condition and review.*
+
+#### ASIP 3.0.0 ships locked
+
+The app ships ASIP locked at a pinned version, ASIP 3.0.0. That copy is view-only. Every render records the exact version that produced it, so a result can always be traced back to the pipeline that made it. To change anything, you duplicate the pipeline and edit your own copy; the original stays as it shipped.
+
+A locked raw-stack pipeline ships too: stack, colour calibration and display stretch.
+
+#### Filter split, dual-band and signatures
+
+Where your data has both filters, filter split and dual-band handling deal with them. You can add an optional signature or watermark of your own, or none at all.
+
+### Pipelines editor
+
+The Pipelines editor shows ASIP as a node graph. A node palette holds the available nodes, and you wire them together to build a pipeline. Selecting a node opens its inspector, and the node manual and glossary explain what each one does. Pipeline compare shows a before and after, and the renders browser keeps the outputs together. User pipelines are yours to build and keep.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/09_pipelines_asip3.jpg" alt="Pipelines editor showing the locked ASIP 3.0.0 graph" width="100%"><br><em>The Pipelines editor showing the locked ASIP 3.0.0 graph.</em></td>
+<td width="50%"><img src="docs/screenshots/10_node_inspector.jpg" alt="A node inspector" width="100%"><br><em>A node's inspector in the Pipelines editor.</em></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/11_node_manual.jpg" alt="Node manual" width="100%"><br><em>The node manual.</em></td>
+<td width="50%"><img src="docs/screenshots/12_pipeline_compare.jpg" alt="Pipeline compare" width="100%"><br><em>Pipeline compare, before and after.</em></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="60%"><img src="docs/screenshots/13_renders_browser.jpg" alt="Renders browser" width="100%"><br><em>The renders browser.</em></td>
+<td width="40%"><em>Renders from your pipelines stay in one browser, so you can compare versions of the same data.</em></td>
+</tr>
+</table>
+
+### Collection and storage
+
+Collection inventory lists what you have. A storage cap keeps the library within the space you allow, with warnings as it fills and a storage report. Regenerable scratch can be reclaimed safely. State backup and reset let you keep or clear the app's own state.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/17_inventory.jpg" alt="Collection inventory" width="100%"><br><em>Collection inventory.</em></td>
+<td width="50%"><img src="docs/screenshots/16_settings_system.jpg" alt="Settings: system and storage cap" width="100%"><br><em>Settings: system and storage cap.</em></td>
+</tr>
+</table>
+
+### Settings
+
+Settings cover display, sky and location, system, the manual, and about, where the credits live.
+
+![Settings: display](docs/screenshots/15_settings_display.jpg)
+
+*Settings: display.*
+
+### Science (preview)
+
+The Science drawer exists in the app today, but the science tools behind it are a later phase. Treat what you see there as a preview.
+
+![Science drawer, later-phase preview](docs/screenshots/18_science.jpg)
+
+*Science drawer, a later-phase preview.*
+
+## Requirements
+
+| Platform | Requirement |
+| --- | --- |
+| Windows | Windows 10 or 11, x64. Installer, unsigned in v1. |
+| macOS | macOS 13 Ventura or newer. Apple Silicon first. `.dmg`, unsigned in v1. |
+| Ubuntu | Ubuntu 24.04 LTS, x86_64. `.deb`; an AppImage for 22.04 is best-effort. |
+
+A CPU is enough to run the app. GPU acceleration is optional, and only where GraXpert or StarNet support it.
+
+The app uses four free external tools. It detects them, shows their versions and opens their download pages, but it does not bundle them and never installs them silently. You install them yourself from their official pages:
+
+| Tool | Where to get it |
+| --- | --- |
+| Siril 1.4 | <https://siril.org> |
+| GraXpert | <https://www.graxpert.com> |
+| StarNet2 command-line tool | <https://www.starnetastro.com> |
+| ASTAP with its star database | <https://www.hnsky.org/astap.htm> |
+
+Colour calibration uses the Gaia DR3 SPCC catalogue through Siril. It is about 21 GB once downloaded.
+
+Skipping the tools is fine: the app then works in album-only mode.
+
+## Install
+
+Installers are coming soon. Until they are published, the [latest release page](https://github.com/nfikes/astro-album-control-center/releases/latest) is the place to watch. The steps below are what to expect for each platform.
+
+### Windows
+
+Download the `.exe` installer and run it. Windows may say "Windows protected your PC". Click More info -> Run anyway. The installer is unsigned in v1; the SHA-256 is on the release page.
+
+### macOS
+
+Download the `.dmg` and open it. The app is unsigned in v1, so macOS will not open it with a double-click the first time. Right-click the app and choose Open, then confirm. You can also allow it from System Settings -> Privacy & Security -> Open Anyway.
+
+### Ubuntu
+
+Download the `.deb` and install it with your usual package tool. Ubuntu 24.04 LTS on x86_64 is the supported target. An AppImage for Ubuntu 22.04 is best-effort.
+
+## First run
+
+This is the plan for version 1.0.0. The first-run wizard has six steps, and every one of them can be skipped.
+
+1. **Welcome and privacy.** What the app is and how it treats your data.
+2. **Telescope or camera.** Pick a smart telescope, a camera plus scope, or a DSLR and lens, or choose "set up later". Nothing is preselected.
+3. **Location.** Type it manually. It is not set by default.
+4. **Library folder and storage cap.** Choose where the library lives and how much space it may use.
+5. **Tools.** The app detects Siril, GraXpert, StarNet2 and ASTAP, shows their versions and opens their download pages. It never installs them silently. Skip this and the app runs in album-only mode.
+6. **Optional sample data.** Offered at the end, and skipped by default.
+
+### Scope profiles
+
+Profiles are starting points, and every field in them can be edited. Pixel scale and field of view are computed from the profile.
+
+| Profile | Notes |
+| --- | --- |
+| Seestar S30 | Smart telescope. |
+| Seestar S30 Pro | Smart telescope. |
+| Seestar S50 | Smart telescope. |
+| Dwarf 3 | Smart telescope. |
+| 12-inch SCT with ASI585MC Pro | Camera and scope. |
+| Generic one-shot-colour camera + any scope | Camera and scope. |
+| DSLR/mirrorless + lens | Camera and lens. |
+| Set up later | Decide another time. |
+
+Mono cameras with filter wheels are not part of v1. Mono support is on the roadmap.
+
+## Where your files live
+
+The app uses two folders: the program, which every update replaces, and your library (`Pictures/AstroAlbum` unless
+you choose another place in step 4). Your library holds everything that is yours: raw subs sorted by target and
+night, stacks, every render with a record of how it was made, the review queue, the album, your settings and logs. It
+is the one folder to back up. The full map, with a "where do I find…" table, is in
+[folder_structure/README.md](folder_structure/README.md).
+
+## Privacy
+
+The app is localhost only. There is no account and no telemetry, and nothing network-bound runs before you ask for it.
+
+Weather, map tiles and ephemerides are fetched from their services only when you use those features, and only for the location you typed. There is no automatic geolocation and no default location. The app also has no default telescope: it waits for you to choose a profile.
+
+## Roadmap
+
+These features are planned for later phases. They are not part of v1.
+
+- Science tools: transits, light curves and reports.
+- Transit timelapse.
+- Geostationary-belt and satellite-trail warnings.
+- Mosaics and wide-field tools.
+- Calibration frames (darks, flats and bias) for non-smart scopes.
+- Telescope offload with verification.
+- ASIAIR import.
+- In-app updates from GitHub Releases, with checksums.
+- A scrubbed diagnostics bundle for bug reports.
+- An optional sample dataset of about 1 h of M 31, licensed CC BY-NC 4.0.
+- Mono support.
+
+## Credits and licences
+
+ASIP runs and credits [Siril](https://siril.org), [ASTAP](https://www.hnsky.org/astap.htm), [GraXpert](https://www.graxpert.com), [StarNet](https://www.starnetastro.com), [Gaia DR3 (ESA/Gaia/DPAC)](https://cosmos.esa.int), [Astropy](https://www.astropy.org), [NumPy](https://numpy.org), [OpenCV](https://opencv.org) and [PyTorch](https://pytorch.org).
+
+Data and services:
+
+- [OpenNGC](https://github.com/mattiaverga/openngc), licensed CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/)).
+- [IAU Catalog of Star Names](https://www.iau.org), licensed CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0/)).
+- Weather data by [Open-Meteo.com](https://open-meteo.com), licensed CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0/)).
+- [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/).
+- [Leaflet](https://leafletjs.com).
+- Map tiles by [Esri](https://www.esri.com) and [CARTO](https://carto.com).
+
+### Licence
+
+- **Code:** [Apache License 2.0](LICENSE). Copyright 2026 Nathan Fikes.
+- **Documentation** (this README and the text in `docs/` and `folder_structure/`):
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **Screenshots and the astrophotographs shown in them:**
+  [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), credit Nathan Fikes.
+- **The optional sample dataset (planned):** CC BY-NC 4.0, credit Nathan Fikes.
+- Third-party tools, libraries and data keep their own licences (see Credits above). The app does not bundle Siril,
+  GraXpert, StarNet2 or ASTAP.
+
+## Feedback
+
+There is no release to report bugs against yet, but ideas and feature requests are welcome on [GitHub Issues](https://github.com/nfikes/astro-album-control-center/issues).
