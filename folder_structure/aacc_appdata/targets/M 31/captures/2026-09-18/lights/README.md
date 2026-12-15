@@ -15,6 +15,6 @@ the site's latitude and longitude are removed, the telescope's serial number is 
 replaced by a 20 s sequence from 18:00 (the field rotation of an alt-az mount, read against the real times, would give the
 place away).
 
-All three nights download from the release, one zip per night: https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1
+All three nights download from the release, one zip per night (the bigger nights in parts of about 430 MB): https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1
 Unpack them into `aacc_appdata/targets/` and each night lands in its own `M 31/captures/<night>/lights/`, so the first
 **Condition images** press works on real data.
