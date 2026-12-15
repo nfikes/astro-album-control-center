@@ -29,8 +29,12 @@ aacc_appdata/
 │   └── M 31/
 │       ├── target.json                    framing pin, chosen pipeline, notes
 │       ├── captures/
-│       │   └── 2026-12-07/                one night, named by the evening's date
-│       │       ├── lights/                raw subs, never edited (the sample dataset unpacks here)
+│       │   ├── 2026-09-18/                one night, named by the evening's date
+│       │   │   └── lights/                raw subs, never edited (4 sample subs included)
+│       │   ├── 2026-11-30/
+│       │   │   └── lights/                the sample's 68 subs unpack here (release download)
+│       │   └── 2026-12-01/
+│       │       ├── lights/                the sample's 108 subs unpack here (release download)
 │       │       └── flats/                 only if your scope needs them
 │       ├── work/                       3  Condition works on the raw data here (Siril's scratch, cleared after)
 │       ├── stack/                         the master stack + subs.json (what is in it)
