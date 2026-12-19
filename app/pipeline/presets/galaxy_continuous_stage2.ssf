@@ -1,0 +1,97 @@
+# Stage 2 VARIANT — continuous lift (no layer compositing)
+#
+# Same tonal design as galaxy_full_stage2.ssf, but the two mask-blended
+# layer composites are replaced by spatially-varying operations, so no
+# layer boundary exists anywhere in the image.
+#
+# Why: the layered version builds bright_galaxy (sqrt-lifted) and
+# clean_sky (not lifted) and blends them across the mask. A power curve
+# applied per channel changes colour ratios, so the two layers differ in
+# saturation — and the blend renders that difference as a coloured ring
+# around every galaxy body (M110 chroma std 5.8 vs June's 3.5; six
+# chroma filters failed to remove it because it is real large-scale
+# colour, not noise). One continuous curve cannot produce a ring.
+#
+# Input:  {{LABEL}}_denoised.fits
+# Output: {{LABEL}}_step12_galaxy_with_stars.tif (+ intermediates)
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+denoise -mod={{DENOISE_MOD}}
+{{DUMP_NLBAYES}}
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+{{DUMP_PCC}}
+autostretch -linked -1.0 {{MIDTONE}}
+{{DUMP_AUTOSTRETCH}}
+subsky -rbf -samples=20 -tolerance=1.0 -smooth=0.3
+save {{LABEL}}_prestarnet
+
+# FIRST STARNET SPLIT — starless loaded, starmask saved
+starnet
+
+# Base curve (identical to the layered version's first mtf)
+mtf {{LAYER_LOW}} 0.5 1.0
+save {{LABEL}}_post_crush
+
+# TWO MASKS, decoupled — they serve different jobs and want different
+# steepness:
+#
+#  lift_mask (soft): drives the exponent gradient. A steep mask makes
+#    the exponent change fast, which is a layer boundary in disguise and
+#    the coloured ring comes straight back. Built from the un-lifted
+#    post_crush, so it rises gently.
+#  mask (matched): drives the sky pedestal. Must match the layered
+#    version's mask or the pedestal covers too much frame and crushes
+#    the sky (measured: 75% of pixels to pure black).
+pm "${{LABEL}}_post_crush$^{{LIFT_GAMMA}}"
+mtf {{LAYER_LOW}} {{LAYER_MID}} 1.0
+satu {{SATU}} 1 6
+save {{LABEL}}_mask_src
+gauss {{MASK_BLUR}}
+mtf 0.028 0.20 0.50
+save {{LABEL}}_mask
+
+# lift_mask = the SAME mask, blurred again. Keeps its levels (so the
+# galaxy still gets the full lift and the brightness geometry is
+# unchanged) but widens the transition, so the exponent gradient is
+# gentle enough that no boundary — and therefore no ring — can form.
+gauss {{LIFT_MASK_BLUR}}
+save {{LABEL}}_lift_mask
+
+# CONTINUOUS LIFT — the exponent itself varies across the frame:
+#   LIFT_GAMMA where mask=1 (galaxy body, the old sqrt lift)
+#   1.0        where mask=0 (sky, untouched, the old clean_sky)
+# and interpolates smoothly between. Replaces composite #1 entirely.
+load {{LABEL}}_post_crush
+pm "${{LABEL}}_post_crush$^({{LIFT_GAMMA}} + (1 - {{LIFT_GAMMA}})*(1 - ${{LABEL}}_lift_mask$))"
+mtf {{LAYER_LOW}} {{LAYER_MID}} 1.0
+satu {{SATU}} 1 6
+save {{LABEL}}_lifted_starless
+
+# Stars — unchanged from the layered version
+load starmask_{{LABEL}}_prestarnet
+pm "max($starmask_{{LABEL}}_prestarnet$ - {{STAR_FLOOR}}, 0)"
+asinh -human 1.0
+save {{LABEL}}_stars_g
+
+# Screen stars over the lifted starless
+pm "1 - (1 - ${{LABEL}}_lifted_starless$) * (1 - ${{LABEL}}_stars_g$)"
+save {{LABEL}}_step12_composite
+
+# CONTINUOUS SKY PEDESTAL — replaces composite #2 (which blended a
+# shadow-crushed copy by mask^2). The subtracted pedestal scales from 0
+# in the galaxy to SKY_LOW in the sky, then the range is renormalised,
+# so the shadow handling is continuous instead of a blend of two curves.
+pm "max(${{LABEL}}_step12_composite$ - {{SKY_LOW}}*(1 - ${{LABEL}}_mask$*${{LABEL}}_mask$), 0) / (1 - {{SKY_LOW}}*(1 - ${{LABEL}}_mask$*${{LABEL}}_mask$))"
+
+# The layered version's `mtf SKY_LOW SKY_MID` carried a midtone lift as
+# well as the shadow clip. The pedestal above reproduces only the clip,
+# so without this the sky collapses to pure black (measured: 79% of the
+# frame at zero) — apply the midtone globally to restore it.
+mtf 0.0 {{SKY_MID}} 1.0
+savetif {{LABEL}}_step12_galaxy_with_stars
+close

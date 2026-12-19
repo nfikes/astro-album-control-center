@@ -1,0 +1,19 @@
+# Protected chain, Siril part B: the single star/starless split.
+#
+# `subsky -rbf` is deliberately ABSENT. GraXpert already removed the
+# background at the linear stage, so subsky was a second background
+# extraction — and its RBF sample points land on the galaxy, so the model
+# absorbed galaxy flux and subtracting it dug a dark moat around the
+# object (the "weird dark halo" at stage 07). Redundant, not mistuned.
+#
+# Input:  {{LABEL}}_stretched.fits
+# Output: {{LABEL}}_prot_starless.fits + starmask_{{LABEL}}_stretched.fits
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_stretched
+starnet
+save {{LABEL}}_prot_starless
+close

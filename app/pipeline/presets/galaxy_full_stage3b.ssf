@@ -1,0 +1,16 @@
+# M31_RECIPE.md Stage 3b — StarNet split on Cosmic-Clarity-denoised image
+#
+# Input:  {{LABEL}}_step15.tif  (from Cosmic Clarity separate-mode denoise)
+# Output: {{LABEL}}_step16_starless.tif  +  {{LABEL}}_step16_stars.tif
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_step15
+starnet
+savetif {{LABEL}}_step16_starless
+
+load starmask_{{LABEL}}_step15
+savetif {{LABEL}}_step16_stars
+close

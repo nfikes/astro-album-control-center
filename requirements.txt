@@ -1,0 +1,22 @@
+# Astro Album Control Center, run from source. Tested on Windows 11 with Python 3.13 and the versions below.
+#   python -m pip install -r requirements.txt
+numpy>=2.2
+astropy>=7.0
+scipy>=1.14
+opencv-python>=4.10
+pillow>=11.0
+matplotlib>=3.9
+psutil>=6.0
+scikit-learn>=1.5
+skyfield>=1.49
+imageio>=2.36
+imageio-ffmpeg>=0.5
+bm3d>=4.0
+requests>=2.32
+truststore>=0.10
+tzlocal>=5.2
+python-dateutil>=2.9
+PyYAML>=6.0
+jpeglib>=1.0
+pywebview>=5.3          # the app's own window; without it the app opens in your browser
+torch>=2.5              # the denoiser steps; for an NVIDIA GPU install the CUDA build from pytorch.org instead

@@ -1,0 +1,487 @@
+/* Pipeline recipes window (pipeline_nodes.js). Blender-compositor-like:
+   header colour = what kind of stage, dashed = not on by default for this family. */
+.pipe-win {
+  position: fixed; inset: 2vh 2vw; z-index: 1100;
+  zoom: calc(1 / var(--app-scale, 1));          /* immune to the page-zoom slider */
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 12px 48px rgba(0,0,0,0.6);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.pipe-win.hidden { display: none; }
+.pipe-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line);
+}
+.pipe-title { font-weight: 700; font-size: 14px; color: var(--ink); margin-right: 6px; }
+.pipe-tabs { display: flex; gap: 4px; }
+.pipe-tab .pipe-n { color: var(--ink-mute); margin-left: 2px; }
+.pipe-tab.active .pipe-n { color: #0a0d1a; }
+.pipe-problem { font-size: 11px; color: var(--ink-dim); display: flex; align-items: center; gap: 6px; margin-left: 10px; }
+.pipe-problem select { max-width: 240px; }
+.pipe-spacer { flex: 1; }
+.pipe-gen { font-size: 10px; color: var(--ink-mute); margin-right: 6px; }
+.pipe-zoom { font-size: 11px; color: var(--ink-dim); min-width: 38px; text-align: center; }
+.pipe-main { flex: 1; display: flex; min-height: 0; }
+.pipe-canvas {
+  flex: 1; position: relative; overflow: hidden; cursor: grab; outline: none;
+  background-color: #0c1022;
+  background-image:
+    linear-gradient(rgba(122,162,255,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122,162,255,0.05) 1px, transparent 1px),
+    linear-gradient(rgba(122,162,255,0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(122,162,255,0.09) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;   /* the 20 px snap grid; applyView scales it */
+  touch-action: none; user-select: none;
+}
+.pipe-canvas.panning { cursor: grabbing; }
+.pipe-canvas.moving-node { cursor: move; }
+.pipe-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.pipe-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.pipe-frame {
+  position: absolute; left: 0; top: 0; pointer-events: none;
+  background: rgba(122,162,255,0.045); border: 1px solid rgba(122,162,255,0.16); border-radius: 10px;
+}
+.pipe-frame span {
+  position: absolute; left: 12px; top: 8px; font-size: 13px; font-weight: 700;
+  color: rgba(200,210,255,0.55); letter-spacing: 0.03em; white-space: nowrap;
+}
+.pipe-link { fill: none; stroke: #8c96c8; stroke-width: 2.2; opacity: 0.85; }
+.pipe-link.dev { stroke: #c084fc; stroke-dasharray: 6 5; }
+.pipe-link.pt { stroke: #facc15; stroke-dasharray: 4 4; opacity: 0.7; }
+.pipe-link.off { opacity: 0.25; }
+.pipe-ll { fill: var(--ink-dim); font-size: 11px; text-anchor: middle; }
+.pipe-legend {
+  position: absolute; left: 10px; bottom: 8px; display: flex; gap: 4px; flex-wrap: wrap;
+  pointer-events: none; opacity: 0.85;
+}
+
+.pipe-node {
+  position: absolute; left: 0; top: 0; width: 186px;
+  background: #1b2036; border: 1px solid #2c3458; border-radius: 7px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.45); font-size: 11px; color: var(--ink);
+  cursor: pointer;
+}
+.pipe-node.sel { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(255,255,255,0.35), 0 3px 12px rgba(0,0,0,0.45); }
+.pipe-node.hit { border-color: var(--good); box-shadow: 0 0 0 3px rgba(74,222,128,0.45), 0 0 22px rgba(74,222,128,0.35); }
+.pipe-node.dim { opacity: 0.28; }
+/* owner 2026-12-13: the nodes a photo's labels point to, yellow (fine-tune advice) */
+.pipe-node.tune { border-color: #facc15; box-shadow: 0 0 0 3px rgba(250,204,21,0.55), 0 0 22px rgba(250,204,21,0.35); }
+.pipe-node.tune.sel { border-color: #fde047; }
+.pipe-tune-h { color: #facc15; }
+.pipe-tune-t td b { color: #fde047; }
+.pipe-tune-t tr.pipe-tune-ev td { color: var(--muted, #9aa3b2); font-size: 0.92em; padding-top: 0; border-top: 0; }
+.pipe-node.st-off, .pipe-node.st-pending, .pipe-node.st-dev { border-style: dashed; }
+.pipe-node.st-off { opacity: 0.45; }
+.pipe-node.st-off.hit { opacity: 1; }
+.pipe-nh {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  padding: 6px 9px; border-radius: 6px 6px 0 0; font-weight: 700; color: #f4f6ff;
+  cursor: move;
+}
+.pipe-nt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipe-nb { padding: 6px 9px 8px; }
+.pipe-where { color: var(--ink-mute); font-size: 10px; margin-bottom: 4px; }
+.pipe-p { display: flex; justify-content: space-between; gap: 6px; line-height: 1.55; }
+.pipe-p span { color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pipe-p b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pipe-more, .pipe-ov { color: var(--ink-mute); font-size: 10px; margin-top: 2px; }
+.pipe-ov { color: #facc15; }
+.pipe-sock {
+  position: absolute; top: 16px; width: 11px; height: 11px; border-radius: 50%;
+  background: #c9d1f5; border: 2px solid #1b2036;
+}
+.pipe-sock.in { left: -6px; }
+.pipe-sock.out { right: -6px; }
+/* owner 2026-12-03: a circle on every side, where the vertical connectors leave and arrive */
+.pipe-sock.top, .pipe-sock.bottom { left: 50%; margin-left: -6px; pointer-events: none; }
+.pipe-sock.top { top: -6px; }
+.pipe-sock.bottom { top: auto; bottom: -6px; }
+.pipe-arrow { pointer-events: none; }
+.pipe-sock.unused { opacity: 0.1; }   /* no connector on this side (owner 2026-12-03) */
+.pipe-badge {
+  font-size: 9px; font-weight: 600; padding: 1px 6px; border-radius: 999px;
+  background: rgba(0,0,0,0.35); color: #fff; text-transform: uppercase; letter-spacing: 0.04em;
+}
+
+/* header colours by kind of stage */
+.cat-input   .pipe-nh, .pipe-ih.cat-input   { background: #8a3b3b; }
+.cat-stack   .pipe-nh, .pipe-ih.cat-stack   { background: #6b4a2a; }
+.cat-linear  .pipe-nh, .pipe-ih.cat-linear  { background: #2f5d73; }
+.cat-colour  .pipe-nh, .pipe-ih.cat-colour  { background: #7a6a1f; }
+.cat-noise   .pipe-nh, .pipe-ih.cat-noise   { background: #23665a; }
+.cat-stretch .pipe-nh, .pipe-ih.cat-stretch { background: #3c4f9a; }
+.cat-split   .pipe-nh, .pipe-ih.cat-split   { background: #5b3f86; }
+.cat-tone    .pipe-nh, .pipe-ih.cat-tone    { background: #2d5f9a; }
+.cat-finish  .pipe-nh, .pipe-ih.cat-finish  { background: #4b5263; }
+.cat-output  .pipe-nh, .pipe-ih.cat-output  { background: #2e6b3a; }
+.cat-dev     .pipe-nh, .pipe-ih.cat-dev     { background: #6d2f7a; }
+.pipe-chip {
+  font-size: 10px; padding: 2px 7px; border-radius: 999px; color: #f4f6ff;
+  background: var(--bg-3); border: 1px solid var(--line);
+}
+.pipe-chip.cat-input { background: #8a3b3b; } .pipe-chip.cat-stack { background: #6b4a2a; }
+.pipe-chip.cat-linear { background: #2f5d73; } .pipe-chip.cat-colour { background: #7a6a1f; }
+.pipe-chip.cat-noise { background: #23665a; } .pipe-chip.cat-stretch { background: #3c4f9a; }
+.pipe-chip.cat-split { background: #5b3f86; } .pipe-chip.cat-tone { background: #2d5f9a; }
+.pipe-chip.cat-finish { background: #4b5263; } .pipe-chip.cat-output { background: #2e6b3a; }
+.pipe-chip.cat-dev { background: #6d2f7a; }
+.pipe-chip.st-off, .pipe-chip.st-per-target, .pipe-chip.st-pending { border-style: dashed; background: transparent; }
+.pipe-chip.st-per-target { border-color: #facc15; color: #facc15; }
+.pipe-chip.fix.hit { background: rgba(74,222,128,0.25); border-color: var(--good); }
+
+/* right-hand recipe panel */
+.pipe-info {
+  width: 340px; flex: none; overflow-y: auto; background: var(--bg-2);
+  border-left: 1px solid var(--line); padding: 12px 14px; font-size: 12px; color: var(--ink);
+}
+.pipe-info-empty { color: var(--ink-mute); padding: 20px 0; }
+.pipe-ih {
+  font-weight: 700; font-size: 14px; padding: 7px 10px; border-radius: 6px;
+  background: var(--bg-3); display: flex; justify-content: space-between; align-items: center;
+  text-transform: none;
+}
+.pipe-ih .pipe-n { font-weight: 500; font-size: 11px; color: var(--ink-dim); }
+.pipe-kv { display: grid; grid-template-columns: 56px 1fr; gap: 3px 8px; margin: 10px 0 6px; font-size: 11px; }
+.pipe-kv span { color: var(--ink-mute); }
+.pipe-kv b { font-weight: 500; word-break: break-word; }
+.pipe-does { color: var(--ink-dim); margin: 6px 0 4px; line-height: 1.45; }
+/* owner 2026-12-12: the node GIFs as a glossary in the app (the same animations as the public site's tour) */
+.pipe-gif { margin: 10px 0 4px; }
+.pipe-gif img { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 6px; background: var(--bg-3); }
+.pipe-glossary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pipe-gl-item { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 6px; border-radius: 6px;
+  border: 1px solid var(--line); background: var(--bg-3); color: var(--ink); cursor: pointer; font: inherit; }
+.pipe-gl-item:hover, .pipe-gl-item:focus-visible { border-color: var(--accent, #facc15); }
+.pipe-gl-item img { width: 100%; aspect-ratio: 3 / 2; border-radius: 4px; background: var(--bg-2); }
+.pipe-gl-item b { font-size: 11px; font-weight: 600; }
+.pipe-gl-item span { font-size: 10px; color: var(--ink-mute); }
+.pipe-gl-item em { font-style: normal; font-size: 10px; color: var(--ink-dim); line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) { .pipe-gif img, .pipe-gl-item img { content-visibility: auto; } }
+.pipe-sh {
+  margin: 12px 0 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-mute);
+}
+.pipe-t { width: 100%; border-collapse: collapse; font-size: 11px; }
+.pipe-t th { text-align: left; color: var(--ink-mute); font-weight: 500; padding: 2px 4px; border-bottom: 1px solid var(--line); }
+.pipe-t td { padding: 2px 4px; border-bottom: 1px solid rgba(35,42,74,0.6); font-variant-numeric: tabular-nums; word-break: break-word; }
+.pipe-none { color: var(--ink-mute); font-size: 11px; }
+.pipe-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.pipe-facts { margin: 0; padding-left: 16px; color: var(--ink-dim); line-height: 1.45; }
+.pipe-knobs { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: var(--ink-dim); word-break: break-word; }
+.pipe-members { font-size: 11px; color: var(--ink-dim); line-height: 1.5; }
+.pipe-foot { margin-top: 14px; font-size: 10px; color: var(--ink-mute); }
+.dev-head-right { display: flex; align-items: center; gap: 8px; }
+
+/* Target images: the chosen photo after each stage (data/stage_previews/<id>/) */
+.pipe-target select { max-width: 170px; }
+.pipe-node.has-img { width: 262px; min-height: 140px; }
+.pipe-node.has-img .pipe-nb { margin-right: 74px; }
+.pipe-node .pipe-img {
+  position: absolute; right: 7px; top: 30px; width: 66px; aspect-ratio: 1960 / 3640;
+  object-fit: cover; border-radius: 3px; background: #000; border: 1px solid #2c3458;
+}
+.pipe-node .pipe-img.none {
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 9px; color: var(--ink-mute); background: rgba(255,255,255,0.03); border-style: dashed;
+}
+.pipe-stage-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-bottom: 4px; }
+.pipe-stage-imgs figure { margin: 0; cursor: zoom-in; }
+.pipe-stage-imgs img { width: 100%; border-radius: 4px; background: #000; display: block; }
+.pipe-stage-imgs figcaption { font-size: 10px; color: var(--ink-mute); margin-top: 3px; }
+
+/* passing through (a step off for this photo): its input, dimmed */
+.pipe-node .pipe-img.pass { opacity: 0.8; border-style: dashed; border-color: #8b93b8; }
+/* before / after compare in the info panel */
+.ba { position: relative; line-height: 0; cursor: ew-resize; user-select: none; touch-action: none; margin-top: 4px; }
+.ba img { width: 100%; display: block; border-radius: 4px; background: #000; }
+.ba .ba-a { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--p)); }
+.ba .ba-line { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; margin-left: -1px;
+  background: rgba(255,255,255,0.85); box-shadow: 0 0 4px #000; pointer-events: none; }
+.ba.zoom img { image-rendering: pixelated; }
+.ba-r { width: 100%; margin: 6px 0 2px; }
+.ba-legend { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--ink-mute); }
+.ba-modes { display: flex; gap: 6px; margin: 6px 0; }
+.ba-modes .btn.on { border-color: #7dd3fc; color: #e0f2fe; }
+.pipe-info figure.pipe-extra, .pipe-info figure.pipe-pass { margin: 8px 0 0; cursor: zoom-in; }
+.pipe-info figure img { width: 100%; display: block; border-radius: 4px; background: #000; }
+.pipe-info figure figcaption { font-size: 10px; color: var(--ink-mute); margin-top: 3px; }
+.pipe-info figure.pipe-pass img { opacity: 0.6; }
+.pipe-load { font-size: 11px; color: #7dd3fc; max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pipe-node .pipe-img[src*="_zoom"] { aspect-ratio: 1 / 1; height: auto; }
+/* Target list: photos whose stage images are already made */
+#pipe-target option.made { color: #4ade80; font-weight: 600; }
+#pipe-target.made { color: #4ade80; }
+/* a step that is OFF for the chosen photo: dotted, so it reads as not happening */
+.pipe-node.for-target.st-off { border-style: dotted; border-width: 2px; border-color: #8b93b8; opacity: 0.55; }
+.pipe-node.for-target.st-on { opacity: 1; }
+
+/* 2026-11-26: each step shows only its own information (shipping_review/pipeline_suggestions.md) */
+.pipe-info { width: 440px; }
+.pipe-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pipe-pair figure.pipe-extra { margin: 0; }
+.pipe-info figure img { width: 100%; display: block; }
+.pipe-blend canvas { width: 100%; display: block; border-radius: 4px; }
+.blend-r { width: 100%; margin: 6px 0 2px; }
+.pipe-full { margin: 0; cursor: zoom-in; }
+.pipe-warn { margin: 10px 0; padding: 6px 8px; border: 1px solid #facc15; border-radius: 6px; color: #fde68a; font-size: 11px; }
+.pipe-chart { position: relative; margin: 4px 0; }
+.pipe-chart svg { display: block; overflow: visible; }
+.pipe-chart .ax { fill: #9c9c9c; font-size: 10px; font-variant-numeric: tabular-nums; }
+.pipe-chart .axt { fill: #9c9c9c; font-size: 10px; }
+.pipe-chart .lab { fill: #efefef; font-size: 10px; font-weight: 600; }
+.pipe-tip { position: absolute; display: none; pointer-events: none; z-index: 2; max-width: 240px;
+  background: #0b0b0b; color: #efefef; border: 1px solid rgba(255,255,255,0.10); border-radius: 6px;
+  padding: 4px 7px; font-size: 11px; line-height: 1.35; }
+.pipe-legend2 { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10.5px; color: #9c9c9c; margin: 2px 0 4px; }
+.pipe-legend2 i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: -1px; }
+.pipe-legend2 i.hollow { border: 2px solid #9c9c9c; width: 6px; height: 6px; }
+.pipe-legend2 i.hollow.o { border-color: #e76624; }
+.pipe-legend2 i.ring { border: 2px solid #efefef; width: 9px; height: 9px; }
+.pipe-tv summary { cursor: pointer; color: var(--ink-mute); font-size: 10.5px; }
+.pipe-tv tr.me td { color: #efefef; font-weight: 700; }
+.pipe-chip.st-wip, .pipe-node.st-wip .pipe-badge { border-color: #f59e0b; color: #fbbf24; }
+.pipe-node.st-wip { border-style: dashed; border-color: #f59e0b; }
+.pipe-fullview { cursor: default; }
+.pipe-fullview .fv-scroll { position: absolute; inset: 0 0 28px 0; overflow: auto; cursor: grab; }
+.pipe-fullview .fv-scroll img { display: block; max-width: none; image-rendering: pixelated; }
+.pipe-fullview .fv-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 28px; line-height: 28px; text-align: center;
+  font-size: 12px; color: #9c9c9c; background: #0b0b0b; }
+
+/* planned steps (2026-11-27): in review, the chain does not run them yet */
+.pipe-node.st-planned { border-style: dashed; border-color: #7dd3fc; opacity: 0.72; }
+.pipe-chip.st-planned, .pipe-node.st-planned .pipe-badge { border-color: #7dd3fc; color: #7dd3fc; }
+.pipe-link.planned { stroke-dasharray: 6 5; stroke: #7dd3fc; opacity: 0.7; }
+
+/* the plan view (2026-11-27) */
+.pipe-view { display: inline-flex; gap: 2px; margin-right: 6px; }
+.pipe-view .btn.on { border-color: #7dd3fc; color: #e0f2fe; }
+.pipe-node.st-new { border-style: dashed; border-color: #4ade80; }
+.pipe-chip.st-new, .pipe-node.st-new .pipe-badge { border-color: #4ade80; color: #4ade80; }
+.pipe-node.st-blocked { border-style: dashed; border-color: #f87171; opacity: 0.6; }
+.pipe-chip.st-blocked, .pipe-node.st-blocked .pipe-badge { border-color: #f87171; color: #f87171; }
+/* the page behind the editor takes no pointer, wheel or scroll (owner 2026-11-29) */
+.pipe-scrim { position: fixed; inset: 0; z-index: 1099; background: rgba(4, 6, 14, 0.55); }
+.pipe-scrim[hidden] { display: none; }
+html.pipe-open, html.pipe-open body { overflow: hidden; }
+.pipe-palette, .pipe-info, .pipe-canvas { overscroll-behavior: contain; }
+/* one-graph pipelines (owner 2026-11-29): the Category node, hand-drawn wires */
+.pipe-node.cat-category { border-color: #f59e0b; }
+.pipe-node.cat-category .pipe-nh { background: rgba(245, 158, 11, 0.22); }
+.pipe-cat-rows { display: flex; flex-direction: column; gap: 3px; padding: 6px 8px 8px; }
+.pipe-cat-row { position: relative; display: flex; justify-content: space-between; gap: 8px; font-size: 12px;
+                padding: 3px 8px; border-radius: 5px; background: rgba(245, 158, 11, 0.08); }
+.pipe-cat-base { color: var(--ink-mute); font-size: 10.5px; }
+.pipe-cat-row .pipe-sock.out { right: -14px; top: 50%; margin-top: -6px; }
+.pipe-sock.out { cursor: crosshair; pointer-events: auto; }
+.pipe-links path.pipe-link.user { pointer-events: stroke; cursor: pointer; stroke-width: 2.6; }
+.pipe-links path.pipe-link.user.sel { stroke: #f59e0b; stroke-width: 3.4; opacity: 1; }
+.pipe-links path.pipe-wire { stroke: #f59e0b; stroke-dasharray: 6 4; pointer-events: none; }
+.pipe-cats input { width: 100%; min-width: 0; }
+.pipe-cats .pc-size input { width: 44px; }
+.pipe-cats .pc-n { font-size: 10px; color: var(--ink-mute); }
+.pipe-cats td { vertical-align: top; }
+.pipe-tpl { display: block; margin: 4px 0 10px; font-size: 12.5px; }
+.pipe-tabs[hidden] { display: none; }
+.pipe-cats select.pc-types { width: 100%; max-width: 190px; }
+/* testing: the bar, the stage it is in, the stages it has passed, the picture that stays */
+.pt-bar { height: 8px; border-radius: 4px; background: var(--bg-3); border: 1px solid var(--line); overflow: hidden; margin: 8px 0 4px; }
+.pt-bar[hidden] { display: none; }
+.pt-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #38bdf8, #a78bfa); transition: width 0.6s ease; }
+.pipe-node.testing { box-shadow: 0 0 0 2px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.6); }
+.pipe-node.tested { box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.7); }
+.pipe-node.has-test .pipe-test-img { border-top: 2px solid #4ade80; }
+/* the last test's picture: under the node at full width, not the stage-image side column */
+/* a test picture sits UNDER the node at the node's own width, landscape -- the node never widens */
+.pipe-node.has-test { min-height: 0; }
+.pipe-node.has-test .pipe-nb { margin-right: 0; }
+.pipe-node.has-test .pipe-img.pipe-test-img { position: static; display: block; width: calc(100% - 12px); height: auto;
+  max-height: 140px; margin: 0 6px 6px; object-fit: contain; background: #000; border-radius: 6px; border: 1px solid #4ade80; }
+.pipe-node.has-test .pipe-img.pipe-snap { border-color: #38bdf8; }
+/* node trace: the pure self-check's answer for the image just rendered */
+.pipe-trace { margin: 6px 0; padding: 5px 8px; border-radius: 6px; font-size: 12px; font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line); background: var(--bg-3); }
+.pipe-trace.is-ok { color: #4ade80; border-color: rgba(74, 222, 128, 0.5); }
+.pipe-trace.is-bad { color: var(--bad, #f87171); border-color: rgba(248, 113, 113, 0.5); }
+/* image adjustments (Brightness, HSV, Combine ...) */
+.cat-adjust .pipe-nh, .pipe-ih.cat-adjust { background: #8a3f74; }
+.pipe-chip.cat-adjust { background: #8a3f74; }
+.pipe-pal-item.cat-adjust { border-left-color: #c2549f; }
+.pipe-edit select.pe-v { width: 100%; }
+/* a test picture and its "stretch" switch (the picture itself is the stage's exact output) */
+.pipe-pic { position: relative; }
+.pipe-view-tog { position: absolute; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 5px;
+  padding: 2px 7px 2px 4px; border-radius: 999px; background: rgba(8, 10, 20, 0.82); border: 1px solid rgba(255,255,255,0.18);
+  font-size: 10px; color: #cbd5e1; cursor: pointer; user-select: none; z-index: 2; }
+.pipe-view-tog input { position: absolute; opacity: 0; pointer-events: none; }
+.pipe-tog-track { width: 22px; height: 12px; border-radius: 999px; background: #475569; position: relative; transition: background 0.15s; }
+.pipe-tog-track i { position: absolute; top: 2px; left: 2px; width: 8px; height: 8px; border-radius: 50%; background: #e2e8f0; transition: left 0.15s; }
+.pipe-view-tog input:checked + .pipe-tog-track { background: #38bdf8; }
+.pipe-view-tog input:checked + .pipe-tog-track i { left: 12px; }
+.pipe-view-tog b { font-weight: 600; }
+.pipe-info .pipe-pic .pipe-view-tog { right: 10px; bottom: 10px; font-size: 11px; }
+.pipe-info .pipe-pic img.pt-preview { position: static; display: block; width: 100%; height: auto; max-height: none; margin: 0; }
+/* pictures from a test the pipeline has changed since */
+.pipe-pic.stale img { opacity: 0.4; filter: grayscale(0.6); }
+.pipe-pic.stale::after { content: "changed since this test"; position: absolute; left: 12px; top: 8px; font-size: 9.5px;
+  padding: 1px 6px; border-radius: 999px; background: rgba(245, 158, 11, 0.85); color: #111; }
+/* owner 2026-11-29: "the nodes should be a fixed size and the images just appear without bloating the nodes" --
+   in a user pipeline every node is one size: title, two lines of settings, a fixed picture area */
+/* height 180 (was 170): a whole number of 20px grid steps, so a node's bottom edge sits on the grid (owner 12-12) */
+.pipe-win.graph-mode .pipe-node { width: 200px; height: 180px; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.pipe-win.graph-mode .pipe-node.cat-category { height: auto; overflow: visible; }
+.pipe-win.graph-mode .pipe-node .pipe-nb { flex: 0 0 auto; max-height: 46px; overflow: hidden; margin-right: 0; }
+.pipe-win.graph-mode .pipe-node .pipe-more, .pipe-win.graph-mode .pipe-node .pipe-ov { display: none; }
+.pipe-win.graph-mode .pipe-node .pipe-pic { flex: 1 1 auto; min-height: 0; height: 92px; margin: 4px 6px 6px; display: flex; }
+.pipe-win.graph-mode .pipe-node.cat-category .pipe-pic { flex: 0 0 92px; }
+.pipe-win.graph-mode .pipe-node .pipe-pic img.pipe-test-img { width: 100%; height: 100%; max-height: none; margin: 0;
+  object-fit: contain; border-radius: 6px; }
+.pipe-win.graph-mode .pipe-node .pipe-pic .pipe-view-tog { right: 5px; bottom: 5px; }
+.pipe-pic-empty { align-items: center; justify-content: center; border: 1px dashed rgba(148, 163, 184, 0.35); border-radius: 6px;
+  color: var(--ink-mute, #8b93b8); font-size: 10.5px; background: rgba(0, 0, 0, 0.25); }
+/* the palette in the colours of its kinds (owner 2026-11-29: "group nodes by color by similar operation") */
+.pipe-pal-item.cat-input { border-left-color: #c05252; }   .pipe-pal-item.cat-category { border-left-color: #f59e0b; }
+.pipe-pal-item.cat-stack { border-left-color: #a8743f; }   .pipe-pal-item.cat-linear { border-left-color: #4a90b3; }
+.pipe-pal-item.cat-colour { border-left-color: #c2a62e; }  .pipe-pal-item.cat-noise { border-left-color: #35a08c; }
+.pipe-pal-item.cat-stretch { border-left-color: #5b74d6; } .pipe-pal-item.cat-tone { border-left-color: #4a8fd6; }
+.pipe-pal-item.cat-split { border-left-color: #8b63c7; }   .pipe-pal-item.cat-finish { border-left-color: #7a8396; }
+.pipe-pal-item.cat-adjust { border-left-color: #c2549f; }  .pipe-pal-item.cat-output { border-left-color: #46a85a; }
+.pipe-pal-item.cat-dev { border-left-color: #a64bb8; }
+.pipe-sw { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.pipe-sw.cat-input { background: #8a3b3b; }  .pipe-sw.cat-category { background: #b7791f; } .pipe-sw.cat-stack { background: #6b4a2a; }
+.pipe-sw.cat-linear { background: #2f5d73; } .pipe-sw.cat-colour { background: #7a6a1f; }   .pipe-sw.cat-noise { background: #23665a; }
+.pipe-sw.cat-stretch { background: #3c4f9a; } .pipe-sw.cat-tone { background: #2d5f9a; }    .pipe-sw.cat-split { background: #5b3f86; }
+.pipe-sw.cat-finish { background: #4b5263; } .pipe-sw.cat-adjust { background: #8a3f74; }   .pipe-sw.cat-output { background: #2e6b3a; }
+.pipe-sw.cat-dev { background: #6d2f7a; }
+.pipe-chip.cat-category { background: #b7791f; }
+.cat-category .pipe-nh, .pipe-ih.cat-category { background: #8a5a12; }
+
+/* owner 2026-12-04: the StarNet split's two layers -- blue behind the Star layer's stages, red behind the Dust layer's */
+.pipe-lane { position: absolute; left: 0; top: 0; border-radius: 10px; pointer-events: none; }
+.pipe-lane span { display: block; padding: 4px 10px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.pipe-lane.lane-stars { background: rgba(59, 130, 246, 0.10); border: 1px solid rgba(96, 165, 250, 0.55); }
+.pipe-lane.lane-stars span { color: #93c5fd; }
+.pipe-lane.lane-dust { background: rgba(239, 68, 68, 0.09); border: 1px solid rgba(248, 113, 113, 0.55); }
+.pipe-lane.lane-dust span { color: #fca5a5; }
+.pipe-cat-row.split-stars { color: #93c5fd; }
+.pipe-cat-row.split-dust { color: #fca5a5; }
+/* owner 2026-12-10: the Filter split's two lanes -- amber behind the IRCUT (base) subs, magenta behind the LP subs */
+.pipe-lane.lane-IRCUT { background: rgba(245, 158, 11, 0.09); border: 1px solid rgba(251, 191, 36, 0.55); }
+.pipe-lane.lane-IRCUT span { color: #fcd34d; }
+.pipe-lane.lane-LP { background: rgba(217, 70, 239, 0.09); border: 1px solid rgba(232, 121, 249, 0.55); }
+.pipe-lane.lane-LP span { color: #f0abfc; }
+.pipe-cat-row.split-IRCUT { color: #fcd34d; }
+.pipe-cat-row.split-LP { color: #f0abfc; }
+/* owner 2026-12-10: Dual-band bias's three outputs: A (linear auto), HC (hydrogen), OC (oxygen) */
+.pipe-cat-row.tap-A { color: #e5e7eb; }
+.pipe-cat-row.tap-HC { color: #fca5a5; }
+.pipe-cat-row.tap-OC { color: #67e8f9; }
+.pipe-links path.pipe-link.user.lane-IRCUT { stroke: #fbbf24; }
+.pipe-links path.pipe-link.user.lane-LP { stroke: #e879f9; }
+
+/* owner 2026-12-04: nodes are ONE static size, image or not (an empty box where the picture goes) */
+.pipe-node.has-img { height: 150px; overflow: hidden; }
+/* owner 12-12 "I still can't attach node pipes": that clip cut every connector dot hanging past the node's edge in
+   half, and a press on the cut-off half grabbed the node instead of starting a pipe. The clip reaches 16px past the
+   edge now: whole dots, still-trimmed contents. (Graph-mode nodes clip the same way.) */
+.pipe-node.has-img, .pipe-win.graph-mode .pipe-node { overflow: clip; overflow-clip-margin: 16px; }
+.pipe-node .pipe-pic-empty { aspect-ratio: 1960 / 3640; display: flex; align-items: center; justify-content: center; }
+.pipe-links path.pipe-link-hit { stroke: transparent; stroke-width: 14; fill: none; pointer-events: stroke; cursor: pointer; }
+
+/* owner 2026-12-04: the top / bottom points start a vertical wire -- green on hover, then drag a leader line to a node */
+.pipe-sock.top, .pipe-sock.bottom { pointer-events: auto; cursor: crosshair; }
+.pipe-sock:hover, .pipe-sock.top:hover, .pipe-sock.bottom:hover { background: #4ade80 !important; border-color: #22c55e !important;
+  opacity: 1 !important; box-shadow: 0 0 8px rgba(74, 222, 128, 0.8); }
+.pipe-sock.in, .pipe-sock.out { pointer-events: auto; cursor: crosshair; }   /* owner 12-04: horizontal points too */
+/* owner 12-04: a wire's middle run slides across its own direction */
+.pipe-links path.pipe-link-hit[data-rt="h"], .pipe-links path.pipe-link.user[data-rt="h"] { cursor: ew-resize; }
+.pipe-links path.pipe-link-hit[data-rt="v"], .pipe-links path.pipe-link.user[data-rt="v"],
+.pipe-links path.pipe-link-hit[data-rt="c"], .pipe-links path.pipe-link.user[data-rt="c"] { cursor: ns-resize; }
+/* owner 12-04: Screen stars back's two inputs, the Star layer and the Dust layer */
+.pipe-in-rows .pipe-cat-row { justify-content: flex-start; }
+.pipe-in-rows .pipe-sock.in { left: -14px; top: 50%; margin-top: -6px; }
+/* owner 12-04: the two layers' wires apart at a glance */
+.pipe-links path.pipe-link.user.lane-stars { stroke: #60a5fa; }
+.pipe-links path.pipe-link.user.lane-dust { stroke: #f87171; }
+body.pipe-clean .pipe-node .pipe-img.none { color: transparent; }
+
+/* the Raw system pipeline (owner 2026-12-04): view only -- its settings and wiring cannot be changed */
+.pipe-locked .pipe-info select:not(.pipe-img-slot *), .pipe-locked .pipe-info input:not(.pipe-img-slot *), .pipe-locked .pipe-info button.pc-del,
+.pipe-locked .pipe-sock, .pipe-locked .pipe-flags select,
+.pipe-locked .pipe-edtools [data-ed]:not([data-ed=help]) { pointer-events: none; opacity: .4; }
+/* owner 2026-12-13 "all buttons should be grayed out" + "Same with stage on or off and Section" (but "Locked pipelines can
+   still show their per node images": the picture area stays live): every control in a
+   locked pipeline's panels (stage settings, + setting, stage on, Section, Remove, Controls, categories), the palette
+   and Reset layout; looking round (zoom, Fit, tabs, the pipeline picker, Close, whole frame / noise 1:1) stays */
+.pipe-locked .pipe-info button:not(.pipe-img-slot *):not(.ba-modes *), .pipe-locked .pipe-info select:not(.pipe-img-slot *),
+.pipe-locked .pipe-info input:not(.pipe-img-slot *), .pipe-locked .pipe-info textarea:not(.pipe-img-slot *),
+.pipe-locked label.pipe-locked-label,
+.pipe-locked [data-act=palette], .pipe-locked [data-act=reset], .pipe-locked .pipe-flags button { pointer-events: none; opacity: .4; }
+.pipe-locked .pipe-info button:disabled, .pipe-locked .pipe-info select:disabled, .pipe-locked .pipe-info input:disabled { cursor: not-allowed; }
+
+/* #pipelines&export=1: the editor alone, full-window, for the public site's picture of it (owner 2026-12-04) */
+body.pipe-export .pipe-canvas { position: fixed !important; left: 0 !important; top: 0 !important; width: 100vw !important;
+  height: 100vh !important; z-index: 2147483000; background-color: #0c1022; }
+body.pipe-export .pipe-legend, body.pipe-export .pipe-p, body.pipe-export .pipe-where, body.pipe-export .pipe-more,
+body.pipe-export .pipe-sock, body.pipe-export .pipe-rs, body.pipe-export .pipe-box-rs, body.pipe-export .pipe-ov { display: none !important; }
+body.pipe-export .pipe-node.sel { border-color: #2c3458; box-shadow: 0 3px 12px rgba(0,0,0,.45); }
+body.pipe-export #dev-tabs { display: none !important; }   /* the window's tab bar is not part of the picture */
+
+/* owner 2026-12-10: the sections hug their member nodes (pipeline_nodes.js laneSvg), drawn under the wires */
+.pipe-links path.lane-fill { stroke: none; pointer-events: none; }
+body .pipe-world .pipe-links path.lane-fill { pointer-events: fill; cursor: pointer; }   /* owner 12-10: click a section to edit it */
+.pipe-links path.lane-edge.active { stroke-width: 2.4; stroke-dasharray: 7 4; }
+.pipe-links path.lane-edge { fill: none; stroke-width: 1.2; pointer-events: none; }
+.pipe-links text.lane-label { font-size: 8px; font-weight: 700; letter-spacing: .04em; pointer-events: none; }
+.pipe-links path.lane-fill.lane-stars { fill: rgba(59, 130, 246, 0.10); }
+.pipe-links path.lane-edge.lane-stars { stroke: rgba(96, 165, 250, 0.55); }
+.pipe-links text.lane-label.lane-stars { fill: #93c5fd; }
+.pipe-links path.lane-fill.lane-dust { fill: rgba(239, 68, 68, 0.09); }
+.pipe-links path.lane-edge.lane-dust { stroke: rgba(248, 113, 113, 0.55); }
+.pipe-links text.lane-label.lane-dust { fill: #fca5a5; }
+.pipe-links path.lane-fill.lane-IRCUT { fill: rgba(245, 158, 11, 0.09); }
+.pipe-links path.lane-edge.lane-IRCUT { stroke: rgba(251, 191, 36, 0.55); }
+.pipe-links text.lane-label.lane-IRCUT { fill: #fcd34d; }
+.pipe-links path.lane-fill.lane-LP { fill: rgba(217, 70, 239, 0.09); }
+.pipe-links path.lane-edge.lane-LP { stroke: rgba(232, 121, 249, 0.55); }
+.pipe-links text.lane-label.lane-LP { fill: #f0abfc; }
+
+/* owner 2026-12-10: linear wires = thick middle + two thin solid edges; nonlinear (stretched) = the same with dotted edges */
+.pipe-links path.pipe-link-edge, .pipe-links path.pipe-link-gap, .pipe-wire-sample path { fill: none; pointer-events: none; }
+.pipe-link-edge { stroke: #8c96c8; stroke-width: 9; opacity: 0.85; }
+.pipe-link-edge.nl { stroke-dasharray: 1.6 3.2; }
+.pipe-link-gap { stroke: #0c1022; stroke-width: 6; }
+.pipe-links path.pipe-link-edge.off { opacity: 0.25; }
+.pipe-links path.pipe-link-edge.sel { stroke: #f59e0b; opacity: 1; }
+.pipe-links path.pipe-link-edge.lane-stars { stroke: #60a5fa; }
+.pipe-links path.pipe-link-edge.lane-dust { stroke: #f87171; }
+.pipe-links path.pipe-link-edge.lane-IRCUT { stroke: #fbbf24; }
+.pipe-links path.pipe-link-edge.lane-LP { stroke: #e879f9; }
+.pipe-wire-legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #aab3d6; margin: 0 10px; white-space: nowrap; }
+.pipe-wire-sample { vertical-align: middle; }
+.pipe-wire-sample path.pipe-link.user { stroke-width: 2.6; }
+
+/* owner 2026-12-10: a ? to the right of every palette node -> the glossary entry for it */
+.pipe-pal-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.pipe-pal-help { flex: none; width: 16px; height: 16px; padding: 0; border-radius: 50%; border: 1px solid #5b6694;
+  background: transparent; color: #aab3d6; font-size: 10px; font-weight: 700; line-height: 14px; cursor: help; }
+.pipe-pal-help:hover { background: #2b3560; color: #fff; border-color: #8c96c8; }
+
+/* owner 2026-12-10: the data type a pipe carries, in a circle mid-way, with the pipe's arrow on its leading edge */
+.pipe-dt { pointer-events: none; }
+.pipe-dt circle { fill: #0c1022; stroke-width: 1.6; }
+.pipe-dt text { fill: #e6e9f5; font-size: 8.5px; font-weight: 700; text-anchor: middle; font-family: inherit; }
+.pipe-type-sample { vertical-align: middle; }
+/* owner 2026-12-13 "allow me to add a bend in a node pipe line by double click": the bends a pipe runs through */
+.pipe-links circle.pipe-bend { fill: #0f172a; stroke: #94a3b8; stroke-width: 1.6; pointer-events: all; cursor: move; }
+.pipe-links circle.pipe-bend:hover, .pipe-links circle.pipe-bend.sel { stroke: #f59e0b; fill: #f59e0b; }
+.pipe-clean .pipe-links circle.pipe-bend { display: none; }
+/* owner 2026-12-13: a pipe being routed wears its lane's colour ("when I click the output of the dust layer it should be red") */
+.pipe-links path.pipe-wire.lane-dust, .pipe-links path.pipe-wire.lane-stars,
+.pipe-links path.pipe-wire.lane-IRCUT, .pipe-links path.pipe-wire.lane-LP { stroke-dasharray: none; stroke-width: 2.6; }
+.pipe-links path.pipe-wire.lane-dust { stroke: #f87171; }
+.pipe-links path.pipe-wire.lane-stars { stroke: #60a5fa; }
+.pipe-links path.pipe-wire.lane-IRCUT { stroke: #fbbf24; }
+.pipe-links path.pipe-wire.lane-LP { stroke: #e879f9; }
+.pipe-links path.pipe-wire { fill: none; }
+.pipe-links g.pipe-wire-dots circle { fill: #f59e0b; stroke: #0f172a; stroke-width: 1; pointer-events: none; }
+.pipe-links g.pipe-wire-dots circle.tip { fill: #e2e8f0; }

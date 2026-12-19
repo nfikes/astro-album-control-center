@@ -1,0 +1,145 @@
+{
+ "target": "M 31",
+ "id": "m31",
+ "generated_utc": "2026-12-19T00:35:19.435",
+ "counts": {
+  "variable": 1,
+  "mover": 0,
+  "new_source": 0,
+  "transit_candidate": 1
+ },
+ "tags": {
+  "variable": [
+   {
+    "id": "369229615362229632",
+    "ra": 10.8015637,
+    "dec": 40.7777311,
+    "g": 11.038,
+    "mag": 13.0059,
+    "n": 179,
+    "scatter": 0.243,
+    "expected": 0.0524,
+    "ratio": 4.64,
+    "amplitude": 0.886,
+    "ruwe": 1.36,
+    "gaia_variable": null,
+    "first_mjd": 61376.16975,
+    "first_utc": "2026-12-02T04:04:26.486",
+    "last_mjd": 61376.22071,
+    "last_utc": "2026-12-02T05:17:49.517",
+    "flags": [
+     "near_extended",
+     "one_night",
+     "known_variable"
+    ],
+    "flag_text": [
+     "near M32 (Galaxy; 7.8′ from its centre, halo 12.1′)",
+     "all 1 outlier points are from 2026-12-02",
+     "Gaia DR3 phot_variable_flag = VARIABLE"
+    ],
+    "credible": false,
+    "vetting": {
+     "near_extended": {
+      "kind": "extended",
+      "name": "M32",
+      "catalogue_name": "NGC221",
+      "type": "Galaxy",
+      "sep": 7.81,
+      "radius": 12.11
+     },
+     "one_night": {
+      "n_outliers": 1,
+      "nights": [
+       "2026-12-02"
+      ]
+     },
+     "known_variable": {
+      "flag": "VARIABLE"
+     }
+    }
+   }
+  ],
+  "mover": [],
+  "new_source": [],
+  "transit_candidate": [
+   {
+    "id": "375033078249501824",
+    "ra": 12.7930714,
+    "dec": 41.1981022,
+    "g": 9.87,
+    "mag": 9.0418,
+    "n": 180,
+    "scatter": 0.0151,
+    "depth_mag": 0.0496,
+    "depth_pct": 4.465,
+    "duration_h": 0.1,
+    "n_in": 3,
+    "significance": 5.68,
+    "start_mjd": 61376.21524,
+    "first_mjd": 61376.21524,
+    "first_utc": "2026-12-02T05:09:57.168",
+    "last_mjd": 61376.21934,
+    "last_utc": "2026-12-02T05:15:51.408",
+    "flags": [
+     "one_night",
+     "not_sustained"
+    ],
+    "flag_text": [
+     "all 3 in-transit outlier points are from 2026-12-02",
+     "transit is not sustained across nights: only 2026-12-02"
+    ],
+    "credible": false,
+    "vetting": {
+     "one_night": {
+      "n_outliers": 3,
+      "nights": [
+       "2026-12-02"
+      ]
+     },
+     "not_sustained": {
+      "nights": [
+       "2026-12-02"
+      ],
+      "not_photometric": [],
+      "reason": "only 2026-12-02"
+     },
+     "field_dimmed": {
+      "star_fall_pct": 5.6,
+      "field_fall_pct": 2.2,
+      "n_stars": 40,
+      "n_dimmed": 18,
+      "radius_deg": 0.5,
+      "n_subs": 3
+     }
+    }
+   }
+  ]
+ },
+ "counts_credible": {
+  "variable": 0,
+  "mover": 0,
+  "new_source": 0,
+  "transit_candidate": 0
+ },
+ "n_credible": 0,
+ "counts_ruled_out": {},
+ "vetting_rule": {
+  "credible": "no flags",
+  "flags": [
+   "near_extended",
+   "saturated",
+   "edge",
+   "one_night",
+   "cloudy",
+   "field_dimmed",
+   "known_variable",
+   "not_sustained"
+  ],
+  "near_extended": "within 3 half-axes of a catalogued galaxy/nebula or 5 arcmin of a G<=6 star",
+  "edge": "within 60 px of the frame edge in >= 30% of the points",
+  "one_night": "every dip/outlier point comes from one night",
+  "cloudy": "those subs' zero point is > 0.3 mag below the night median",
+  "field_dimmed": "in the dip subs the stars within 0.5 deg fell >= 2 % and >= half as much: cloud, not a transit",
+  "not_sustained": "a transit is seen on one night only, or on a night the photometric gate rejects"
+ }
+}

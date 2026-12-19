@@ -1,0 +1,9654 @@
+{
+ "epoch": "J2000.0",
+ "note": "RA in decimal hours, Dec in decimal degrees. magnitude is approximate visual. Solar-system bodies have computeAtRuntime=true; the app calculates their positions.",
+ "objects": [
+  {
+   "id": "10Dra",
+   "aliases": [
+    "10 Dra",
+    "HR 5226",
+    "HD 121130",
+    "HIP 67882"
+   ],
+   "name": "10 Draconis",
+   "catalog": "Stars",
+   "type": "Star (B9V)",
+   "ra": 13.85739,
+   "dec": 64.72333,
+   "magnitude": 4.65,
+   "constellation": "Draco"
+  },
+  {
+   "id": "22Boo",
+   "aliases": [
+    "22 Boo",
+    "HR 5350",
+    "HD 125161",
+    "HIP 69879"
+   ],
+   "name": "22 Boötis",
+   "catalog": "Stars",
+   "type": "Star (F0V)",
+   "ra": 14.28461,
+   "dec": 18.40889,
+   "magnitude": 5.39,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "28Aquilae",
+   "aliases": [
+    "28 Aquilae",
+    "28 Aql",
+    "28Aql"
+   ],
+   "name": "28 Aquilae",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.35167,
+   "dec": 13.04917,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": null
+  },
+  {
+   "id": "68Herculis",
+   "aliases": [
+    "68 Herculis",
+    "68 Her",
+    "u Herculis"
+   ],
+   "name": "68 Herculis",
+   "catalog": "Stars",
+   "type": "Star (eclipsing binary)",
+   "ra": 17.26078,
+   "dec": 32.95861,
+   "constellation": "Hercules"
+  },
+  {
+   "id": "Albireo",
+   "aliases": [
+    "Beta Cyg",
+    "HIP95947"
+   ],
+   "name": "Albireo",
+   "catalog": "Stars",
+   "type": "Star (K2II+B8V, color double)",
+   "ra": 19.51202,
+   "dec": 27.95967,
+   "magnitude": 3.18,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "Aldebaran",
+   "aliases": [
+    "Alpha Tau",
+    "HIP21421"
+   ],
+   "name": "Aldebaran",
+   "catalog": "Stars",
+   "type": "Star (K5III)",
+   "ra": 4.59868,
+   "dec": 16.50931,
+   "magnitude": 0.86,
+   "constellation": "Taurus"
+  },
+  {
+   "id": "Algol",
+   "aliases": [
+    "Beta Per",
+    "HIP14576"
+   ],
+   "name": "Algol",
+   "catalog": "Stars",
+   "type": "Eclipsing binary (B8V)",
+   "ra": 3.13614,
+   "dec": 40.95565,
+   "magnitude": 2.12,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "Alioth",
+   "aliases": [
+    "Epsilon UMa",
+    "HIP62956"
+   ],
+   "name": "Alioth",
+   "catalog": "Stars",
+   "type": "Star (A0p)",
+   "ra": 12.90049,
+   "dec": 55.95983,
+   "magnitude": 1.77,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "Alkaid",
+   "aliases": [
+    "Eta UMa",
+    "HIP67301"
+   ],
+   "name": "Alkaid",
+   "catalog": "Stars",
+   "type": "Star (B3V)",
+   "ra": 13.79234,
+   "dec": 49.31328,
+   "magnitude": 1.85,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "Altair",
+   "aliases": [
+    "Alpha Aql",
+    "HIP97649"
+   ],
+   "name": "Altair",
+   "catalog": "Stars",
+   "type": "Star (A7V)",
+   "ra": 19.84639,
+   "dec": 8.86833,
+   "magnitude": 0.77,
+   "constellation": "Aquila"
+  },
+  {
+   "id": "And",
+   "aliases": [
+    "Andromeda"
+   ],
+   "name": "Andromeda",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 0.8,
+   "dec": 37.4,
+   "magnitude": null,
+   "constellation": "Andromeda",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Antares",
+   "aliases": [
+    "Alpha Sco",
+    "HIP80763"
+   ],
+   "name": "Antares",
+   "catalog": "Stars",
+   "type": "Star (M1.5 supergiant)",
+   "ra": 16.49013,
+   "dec": -26.432,
+   "magnitude": 1.06,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "Aql",
+   "aliases": [
+    "Aquila"
+   ],
+   "name": "Aquila",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 19.7,
+   "dec": 3.4,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "Aqr",
+   "aliases": [
+    "Aquarius"
+   ],
+   "name": "Aquarius",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 22.3,
+   "dec": -10.8,
+   "magnitude": null,
+   "constellation": "Aquarius",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "Arcturus",
+   "aliases": [
+    "Alpha Boo",
+    "HIP69673"
+   ],
+   "name": "Arcturus",
+   "catalog": "Stars",
+   "type": "Star (K1.5 giant)",
+   "ra": 14.26102,
+   "dec": 19.18242,
+   "magnitude": -0.05,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "Ari",
+   "aliases": [
+    "Aries"
+   ],
+   "name": "Aries",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 2.6,
+   "dec": 20.8,
+   "magnitude": null,
+   "constellation": "Aries",
+   "size_arcmin": 900
+  },
+  {
+   "id": "Aur",
+   "aliases": [
+    "Auriga"
+   ],
+   "name": "Auriga",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 6.1,
+   "dec": 41.0,
+   "magnitude": null,
+   "constellation": "Auriga",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "Betelgeuse",
+   "aliases": [
+    "Alpha Ori",
+    "HIP27989"
+   ],
+   "name": "Betelgeuse",
+   "catalog": "Stars",
+   "type": "Star (M1-M2 supergiant)",
+   "ra": 5.91953,
+   "dec": 7.40707,
+   "magnitude": 0.5,
+   "constellation": "Orion"
+  },
+  {
+   "id": "Bochum13",
+   "aliases": [
+    "Bochum 13",
+    "Bo 13"
+   ],
+   "name": "Bochum 13",
+   "catalog": "Bochum",
+   "type": "Open Cluster",
+   "ra": 17.3641,
+   "dec": -34.9868,
+   "magnitude": null,
+   "constellation": "Scorpius",
+   "size_arcmin": null
+  },
+  {
+   "id": "Boo",
+   "aliases": [
+    "Boötes",
+    "Kite"
+   ],
+   "name": "Boötes",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 14.7,
+   "dec": 31.2,
+   "magnitude": null,
+   "constellation": "Boötes",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "CMa",
+   "aliases": [
+    "Canis Major",
+    "Canis-Major",
+    "CanisMajor"
+   ],
+   "name": "Canis Major",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 6.8,
+   "dec": -22.1,
+   "magnitude": null,
+   "constellation": "Canis Major",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "CMi",
+   "aliases": [
+    "Canis Minor",
+    "Canis-Minor",
+    "CanisMinor"
+   ],
+   "name": "Canis Minor",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 7.6,
+   "dec": 6.4,
+   "magnitude": null,
+   "constellation": "Canis Minor",
+   "size_arcmin": 600
+  },
+  {
+   "id": "Cap",
+   "aliases": [
+    "Capricornus"
+   ],
+   "name": "Capricornus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 21.0,
+   "dec": -18.0,
+   "magnitude": null,
+   "constellation": "Capricornus",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "Capella",
+   "aliases": [
+    "Alpha Aur",
+    "HIP24608"
+   ],
+   "name": "Capella",
+   "catalog": "Stars",
+   "type": "Star (G3III binary)",
+   "ra": 5.27815,
+   "dec": 45.99799,
+   "magnitude": 0.08,
+   "constellation": "Auriga"
+  },
+  {
+   "id": "Cas",
+   "aliases": [
+    "Cassiopeia"
+   ],
+   "name": "Cassiopeia",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 1.3,
+   "dec": 62.2,
+   "magnitude": null,
+   "constellation": "Cassiopeia",
+   "size_arcmin": 900
+  },
+  {
+   "id": "Castor",
+   "aliases": [
+    "Alpha Gem",
+    "HIP36850"
+   ],
+   "name": "Castor",
+   "catalog": "Stars",
+   "type": "Star (A1V multiple)",
+   "ra": 7.57663,
+   "dec": 31.88833,
+   "magnitude": 1.58,
+   "constellation": "Gemini"
+  },
+  {
+   "id": "Cep",
+   "aliases": [
+    "Cepheus"
+   ],
+   "name": "Cepheus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 22.0,
+   "dec": 71.0,
+   "magnitude": null,
+   "constellation": "Cepheus",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "Ceres",
+   "aliases": [],
+   "name": "Ceres",
+   "catalog": "Solar System",
+   "type": "Dwarf Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "Cet",
+   "aliases": [
+    "Cetus"
+   ],
+   "name": "Cetus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 1.7,
+   "dec": -7.2,
+   "magnitude": null,
+   "constellation": "Cetus",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "Cnc",
+   "aliases": [
+    "Cancer"
+   ],
+   "name": "Cancer",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 8.6,
+   "dec": 19.8,
+   "magnitude": null,
+   "constellation": "Cancer",
+   "size_arcmin": 900
+  },
+  {
+   "id": "Crv",
+   "aliases": [
+    "Corvus"
+   ],
+   "name": "Corvus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 12.4,
+   "dec": -18.4,
+   "magnitude": null,
+   "constellation": "Corvus",
+   "size_arcmin": 600
+  },
+  {
+   "id": "Cyg",
+   "aliases": [
+    "Cygnus",
+    "Northern Cross"
+   ],
+   "name": "Cygnus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 20.6,
+   "dec": 42.0,
+   "magnitude": null,
+   "constellation": "Cygnus",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Deneb",
+   "aliases": [
+    "Alpha Cyg",
+    "HIP102098"
+   ],
+   "name": "Deneb",
+   "catalog": "Stars",
+   "type": "Star (A2 supergiant)",
+   "ra": 20.69053,
+   "dec": 45.28033,
+   "magnitude": 1.25,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "Dra",
+   "aliases": [
+    "Draco"
+   ],
+   "name": "Draco",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 15.1,
+   "dec": 67.0,
+   "magnitude": null,
+   "constellation": "Draco",
+   "size_arcmin": 2400
+  },
+  {
+   "id": "Dubhe",
+   "aliases": [
+    "Alpha UMa",
+    "HIP54061"
+   ],
+   "name": "Dubhe",
+   "catalog": "Stars",
+   "type": "Star (K0III)",
+   "ra": 11.06213,
+   "dec": 61.75083,
+   "magnitude": 1.79,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "FLD0302N895",
+   "aliases": [
+    "Field 03h02m +89.5°"
+   ],
+   "name": "Field 03h02m +89.5°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 3.04278,
+   "dec": 89.5042,
+   "magnitude": null,
+   "constellation": null,
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1732N311",
+   "aliases": [
+    "Field 17h32m +31.1°"
+   ],
+   "name": "Field 17h32m +31.1°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 17.540871,
+   "dec": 31.129458,
+   "magnitude": null,
+   "constellation": "Hercules",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1739S032",
+   "aliases": [
+    "Field 17h39m −3.2°"
+   ],
+   "name": "Field 17h39m −3.2°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 17.65139,
+   "dec": -3.2006,
+   "magnitude": null,
+   "constellation": null,
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1756S181",
+   "aliases": [
+    "Field 17h56m −18.1°"
+   ],
+   "name": "Field 17h56m −18.1°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 17.935799999999997,
+   "dec": -18.089,
+   "magnitude": null,
+   "constellation": null,
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1801S270",
+   "aliases": [
+    "Field 18h01m −27.0°"
+   ],
+   "name": "Field 18h01m −27.0°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.02417,
+   "dec": -27.0398,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1805S157",
+   "aliases": [
+    "Field 18h05m −15.7°"
+   ],
+   "name": "Field 18h05m −15.7°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.08418,
+   "dec": -15.6901,
+   "magnitude": null,
+   "constellation": "Serpens",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1826S077",
+   "aliases": [
+    "Field 18h26m −7.7°"
+   ],
+   "name": "Field 18h26m −7.7°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.44444,
+   "dec": -7.6808,
+   "magnitude": null,
+   "constellation": "Scutum",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1828S174",
+   "aliases": [
+    "Field 18h28m −17.4°"
+   ],
+   "name": "Field 18h28m −17.4°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.46861,
+   "dec": -17.4231,
+   "magnitude": null,
+   "constellation": null,
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1834S133",
+   "aliases": [
+    "Field 18h34m −13.3°"
+   ],
+   "name": "Field 18h34m −13.3°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.58095,
+   "dec": -13.2719,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null,
+   "why": "Named from its own plate solve on 2026-09-20. The frame was filed as \"Unknown\" while carrying a solved position, which is a photograph of a known piece of sky with no name on it. field_identity.py mints the id from the coordinates and checks first that no catalogued field is within a degree."
+  },
+  {
+   "id": "FLD1841S144",
+   "aliases": [
+    "Field 18h41m −14.4°"
+   ],
+   "name": "Field 18h41m −14.4°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.68909,
+   "dec": -14.4138,
+   "magnitude": null,
+   "constellation": "Scutum",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1859N011",
+   "aliases": [
+    "GAIA 4268620287278693120",
+    "GAIA4268620287278693120",
+    "Field 18h59m +1.1°"
+   ],
+   "name": "Field 18h59m +1.1° (Gaia 4268620287278693120)",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 18.983889,
+   "dec": 1.146111,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1913N092",
+   "aliases": [
+    "Field 19h13m +9.2°"
+   ],
+   "name": "Field 19h13m +9.2°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 19.232565,
+   "dec": 9.211294,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD1920N130",
+   "aliases": [
+    "Field 19h20m +13.0°"
+   ],
+   "name": "Field 19h20m +13.0°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 19.34931,
+   "dec": 13.0135,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": null
+  },
+  {
+   "id": "FLD2326N617",
+   "aliases": [
+    "Field 23h26m +61.7°"
+   ],
+   "name": "Field 23h26m +61.7°",
+   "catalog": "Field",
+   "type": "Sky Field",
+   "ra": 23.435,
+   "dec": 61.7467,
+   "magnitude": null,
+   "constellation": null,
+   "size_arcmin": null
+  },
+  {
+   "id": "Fomalhaut",
+   "aliases": [
+    "Alpha PsA",
+    "HIP113368"
+   ],
+   "name": "Fomalhaut",
+   "catalog": "Stars",
+   "type": "Star (A3V)",
+   "ra": 22.96085,
+   "dec": -29.62225,
+   "magnitude": 1.16,
+   "constellation": "Piscis Aust."
+  },
+  {
+   "id": "GammaCrA",
+   "aliases": [
+    "Gamma Coronae Australis",
+    "Gamma CrA",
+    "gamCrA"
+   ],
+   "name": "Gamma Coronae Australis",
+   "catalog": "Star",
+   "type": "Star",
+   "ra": 19.097173,
+   "dec": -36.02931,
+   "magnitude": null,
+   "constellation": "Corona Australis",
+   "size_arcmin": null
+  },
+  {
+   "id": "GammaSct",
+   "aliases": [
+    "Gamma Scuti",
+    "Gamma Sct",
+    "gamSct"
+   ],
+   "name": "Gamma Scuti",
+   "catalog": "Star",
+   "type": "Star",
+   "ra": 18.569722,
+   "dec": -14.85806,
+   "magnitude": null,
+   "constellation": "Scutum",
+   "size_arcmin": null
+  },
+  {
+   "id": "Gem",
+   "aliases": [
+    "Gemini"
+   ],
+   "name": "Gemini",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 7.0,
+   "dec": 22.6,
+   "magnitude": null,
+   "constellation": "Gemini",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "HD125040",
+   "aliases": [
+    "HD 125040",
+    "HIP 69788"
+   ],
+   "name": "HD 125040",
+   "catalog": "Stars",
+   "type": "Star (K0III)",
+   "ra": 14.28833,
+   "dec": 19.475,
+   "magnitude": 6.51,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "HIP106890",
+   "aliases": [
+    "HIP 106890"
+   ],
+   "name": "HIP 106890",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.66844,
+   "dec": 57.47506,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "HIP88060",
+   "aliases": [
+    "HIP 88060"
+   ],
+   "name": "HIP 88060",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.98167,
+   "dec": -29.51278,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "Her",
+   "aliases": [
+    "Hercules",
+    "Keystone"
+   ],
+   "name": "Hercules",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 17.4,
+   "dec": 27.5,
+   "magnitude": null,
+   "constellation": "Hercules",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "Hya",
+   "aliases": [
+    "Hydra"
+   ],
+   "name": "Hydra",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 11.6,
+   "dec": -14.5,
+   "magnitude": null,
+   "constellation": "Hydra",
+   "size_arcmin": 3600
+  },
+  {
+   "id": "IC1318",
+   "aliases": [
+    "IC1318A",
+    "IC1318B",
+    "IC1318C",
+    "Butterfly Nebula",
+    "ButterflyNebula",
+    "Sadr Region",
+    "SadrRegion",
+    "Gamma Cygni Nebula",
+    "GammaCygniNebula"
+   ],
+   "name": "Butterfly Nebula (Sadr Region)",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 20.3705,
+   "dec": 40.25,
+   "magnitude": 6.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "IC434",
+   "aliases": [],
+   "name": "Horsehead Nebula (in IC 434)",
+   "catalog": "NGC",
+   "type": "Dark Nebula",
+   "ra": 5.6839,
+   "dec": -2.45,
+   "magnitude": 6.8,
+   "constellation": "Orion"
+  },
+  {
+   "id": "IC5070",
+   "aliases": [],
+   "name": "Pelican Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 20.8417,
+   "dec": 44.35,
+   "magnitude": 8.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "IC5146",
+   "aliases": [
+    "Caldwell19",
+    "C19"
+   ],
+   "name": "Cocoon Nebula",
+   "catalog": "IC",
+   "type": "Cluster + Nebula",
+   "ra": 21.89132,
+   "dec": 47.26692,
+   "magnitude": 7.2,
+   "constellation": "Cygnus",
+   "majAxisArcmin": 10.0,
+   "minAxisArcmin": 10.0
+  },
+  {
+   "id": "Jupiter",
+   "aliases": [],
+   "name": "Jupiter",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "KausBorealis",
+   "aliases": [
+    "Kaus Borealis",
+    "KausBorealis"
+   ],
+   "name": "Kaus Borealis",
+   "catalog": "Star",
+   "type": "Star",
+   "ra": 18.434722,
+   "dec": -24.823889,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "Kornephoros",
+   "aliases": [
+    "Beta Herculis",
+    "Beta Her",
+    "betHer",
+    "b Her",
+    "Rutilicus"
+   ],
+   "name": "Kornephoros (Beta Herculis)",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.5125,
+   "dec": 21.34222,
+   "magnitude": 2.78,
+   "constellation": "Hercules",
+   "size_arcmin": null
+  },
+  {
+   "id": "Leo",
+   "aliases": [
+    "Leo",
+    "Sickle"
+   ],
+   "name": "Leo",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 10.5,
+   "dec": 13.1,
+   "magnitude": null,
+   "constellation": "Leo",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "Lib",
+   "aliases": [
+    "Libra"
+   ],
+   "name": "Libra",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 15.2,
+   "dec": -15.2,
+   "magnitude": null,
+   "constellation": "Libra",
+   "size_arcmin": 900
+  },
+  {
+   "id": "Lyr",
+   "aliases": [
+    "Lyra"
+   ],
+   "name": "Lyra",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 18.8,
+   "dec": 36.7,
+   "magnitude": null,
+   "constellation": "Lyra",
+   "size_arcmin": 600
+  },
+  {
+   "id": "M1",
+   "aliases": [
+    "NGC1952"
+   ],
+   "name": "Crab Nebula",
+   "catalog": "Messier",
+   "type": "Supernova Remnant",
+   "ra": 5.5754,
+   "dec": 22.0145,
+   "magnitude": 8.4,
+   "constellation": "Taurus"
+  },
+  {
+   "id": "M10",
+   "aliases": [
+    "NGC6254"
+   ],
+   "name": "M10",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.9522,
+   "dec": -4.1006,
+   "magnitude": 6.6,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M100",
+   "aliases": [
+    "NGC4321"
+   ],
+   "name": "M100",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.3817,
+   "dec": 15.8228,
+   "magnitude": 9.3,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M101",
+   "aliases": [
+    "NGC5457"
+   ],
+   "name": "Pinwheel Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 14.0533,
+   "dec": 54.3489,
+   "magnitude": 7.9,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M102",
+   "aliases": [
+    "NGC5866"
+   ],
+   "name": "Spindle Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 15.1083,
+   "dec": 55.7633,
+   "magnitude": 9.9,
+   "constellation": "Draco"
+  },
+  {
+   "id": "M103",
+   "aliases": [
+    "NGC581"
+   ],
+   "name": "M103",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 1.5533,
+   "dec": 60.7,
+   "magnitude": 7.4,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "M104",
+   "aliases": [
+    "NGC4594"
+   ],
+   "name": "Sombrero Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.6664,
+   "dec": -11.6231,
+   "magnitude": 8.0,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M105",
+   "aliases": [
+    "NGC3379"
+   ],
+   "name": "M105",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 10.7972,
+   "dec": 12.5817,
+   "magnitude": 9.3,
+   "constellation": "Leo"
+  },
+  {
+   "id": "M106",
+   "aliases": [
+    "NGC4258"
+   ],
+   "name": "M106",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.3167,
+   "dec": 47.3036,
+   "magnitude": 8.4,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "M107",
+   "aliases": [
+    "NGC6171"
+   ],
+   "name": "M107",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.5425,
+   "dec": -13.0539,
+   "magnitude": 7.9,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M108",
+   "aliases": [
+    "NGC3556"
+   ],
+   "name": "Surfboard Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 11.1917,
+   "dec": 55.6739,
+   "magnitude": 10.0,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M109",
+   "aliases": [
+    "NGC3992"
+   ],
+   "name": "M109",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 11.9603,
+   "dec": 53.3744,
+   "magnitude": 9.8,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M11",
+   "aliases": [
+    "NGC6705"
+   ],
+   "name": "Wild Duck Cluster",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 18.8517,
+   "dec": -6.2717,
+   "magnitude": 5.8,
+   "constellation": "Scutum"
+  },
+  {
+   "id": "M110",
+   "aliases": [
+    "NGC205"
+   ],
+   "name": "M110",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 0.6731,
+   "dec": 41.6856,
+   "magnitude": 8.5,
+   "constellation": "Andromeda"
+  },
+  {
+   "id": "M12",
+   "aliases": [
+    "NGC6218"
+   ],
+   "name": "M12",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.7872,
+   "dec": -1.9483,
+   "magnitude": 6.6,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M13",
+   "aliases": [
+    "NGC6205"
+   ],
+   "name": "Hercules Globular Cluster",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.6948,
+   "dec": 36.4613,
+   "magnitude": 5.8,
+   "constellation": "Hercules"
+  },
+  {
+   "id": "M14",
+   "aliases": [
+    "NGC6402"
+   ],
+   "name": "M14",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 17.6267,
+   "dec": -3.2458,
+   "magnitude": 7.6,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M15",
+   "aliases": [
+    "NGC7078"
+   ],
+   "name": "M15",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 21.4997,
+   "dec": 12.167,
+   "magnitude": 6.2,
+   "constellation": "Pegasus"
+  },
+  {
+   "id": "M16",
+   "aliases": [
+    "NGC6611"
+   ],
+   "name": "Eagle Nebula",
+   "catalog": "Messier",
+   "type": "Open Cluster + Nebula",
+   "ra": 18.3133,
+   "dec": -13.7872,
+   "magnitude": 6.0,
+   "constellation": "Serpens"
+  },
+  {
+   "id": "M17",
+   "aliases": [
+    "NGC6618"
+   ],
+   "name": "Omega Nebula",
+   "catalog": "Messier",
+   "type": "Emission Nebula",
+   "ra": 18.3461,
+   "dec": -16.1717,
+   "magnitude": 6.0,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M18",
+   "aliases": [
+    "NGC6613"
+   ],
+   "name": "M18",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 18.3322,
+   "dec": -17.1006,
+   "magnitude": 6.9,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M19",
+   "aliases": [
+    "NGC6273"
+   ],
+   "name": "M19",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 17.0428,
+   "dec": -26.2683,
+   "magnitude": 6.8,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M2",
+   "aliases": [
+    "NGC7089"
+   ],
+   "name": "M2",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 21.5583,
+   "dec": -0.8231,
+   "magnitude": 6.5,
+   "constellation": "Aquarius"
+  },
+  {
+   "id": "M20",
+   "aliases": [
+    "NGC6514"
+   ],
+   "name": "Trifid Nebula",
+   "catalog": "Messier",
+   "type": "Emission/Reflection Nebula",
+   "ra": 18.0428,
+   "dec": -23.0306,
+   "magnitude": 6.3,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M21",
+   "aliases": [
+    "NGC6531"
+   ],
+   "name": "M21",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 18.0772,
+   "dec": -22.505,
+   "magnitude": 5.9,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M22",
+   "aliases": [
+    "NGC6656"
+   ],
+   "name": "Sagittarius Cluster",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 18.6067,
+   "dec": -23.9047,
+   "magnitude": 5.1,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M23",
+   "aliases": [
+    "NGC6494"
+   ],
+   "name": "M23",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 17.9472,
+   "dec": -19.0167,
+   "magnitude": 6.9,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M24",
+   "aliases": [
+    "IC4715"
+   ],
+   "name": "Sagittarius Star Cloud",
+   "catalog": "Messier",
+   "type": "Star Cloud",
+   "ra": 18.2817,
+   "dec": -18.4833,
+   "magnitude": 4.6,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M25",
+   "aliases": [
+    "IC4725"
+   ],
+   "name": "M25",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 18.5278,
+   "dec": -19.25,
+   "magnitude": 4.6,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M26",
+   "aliases": [
+    "NGC6694"
+   ],
+   "name": "M26",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 18.7533,
+   "dec": -9.3833,
+   "magnitude": 8.0,
+   "constellation": "Scutum"
+  },
+  {
+   "id": "M27",
+   "aliases": [
+    "NGC6853"
+   ],
+   "name": "Dumbbell Nebula",
+   "catalog": "Messier",
+   "type": "Planetary Nebula",
+   "ra": 19.9933,
+   "dec": 22.7211,
+   "magnitude": 7.5,
+   "constellation": "Vulpecula"
+  },
+  {
+   "id": "M28",
+   "aliases": [
+    "NGC6626"
+   ],
+   "name": "M28",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 18.4092,
+   "dec": -24.87,
+   "magnitude": 6.8,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M29",
+   "aliases": [
+    "NGC6913"
+   ],
+   "name": "M29",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 20.3983,
+   "dec": 38.5217,
+   "magnitude": 6.6,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "M3",
+   "aliases": [
+    "NGC5272"
+   ],
+   "name": "M3",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 13.7033,
+   "dec": 28.3772,
+   "magnitude": 6.2,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "M30",
+   "aliases": [
+    "NGC7099"
+   ],
+   "name": "M30",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 21.6731,
+   "dec": -23.1789,
+   "magnitude": 7.2,
+   "constellation": "Capricornus"
+  },
+  {
+   "id": "M31",
+   "aliases": [
+    "NGC224"
+   ],
+   "name": "Andromeda Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 0.7122,
+   "dec": 41.2692,
+   "magnitude": 3.4,
+   "constellation": "Andromeda"
+  },
+  {
+   "id": "M32",
+   "aliases": [
+    "NGC221"
+   ],
+   "name": "M32",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 0.7117,
+   "dec": 40.8653,
+   "magnitude": 8.1,
+   "constellation": "Andromeda"
+  },
+  {
+   "id": "M33",
+   "aliases": [
+    "NGC598"
+   ],
+   "name": "Triangulum Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 1.5644,
+   "dec": 30.6603,
+   "magnitude": 5.7,
+   "constellation": "Triangulum"
+  },
+  {
+   "id": "M34",
+   "aliases": [
+    "NGC1039"
+   ],
+   "name": "M34",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 2.7,
+   "dec": 42.7833,
+   "magnitude": 5.2,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "M35",
+   "aliases": [
+    "NGC2168"
+   ],
+   "name": "M35",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 6.1483,
+   "dec": 24.3333,
+   "magnitude": 5.1,
+   "constellation": "Gemini"
+  },
+  {
+   "id": "M36",
+   "aliases": [
+    "NGC1960"
+   ],
+   "name": "M36",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 5.6033,
+   "dec": 34.1333,
+   "magnitude": 6.0,
+   "constellation": "Auriga"
+  },
+  {
+   "id": "M37",
+   "aliases": [
+    "NGC2099"
+   ],
+   "name": "M37",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 5.8722,
+   "dec": 32.55,
+   "magnitude": 5.6,
+   "constellation": "Auriga"
+  },
+  {
+   "id": "M38",
+   "aliases": [
+    "NGC1912"
+   ],
+   "name": "M38",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 5.4778,
+   "dec": 35.8333,
+   "magnitude": 6.4,
+   "constellation": "Auriga"
+  },
+  {
+   "id": "M39",
+   "aliases": [
+    "NGC7092"
+   ],
+   "name": "M39",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 21.535,
+   "dec": 48.4333,
+   "magnitude": 4.6,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "M4",
+   "aliases": [
+    "NGC6121"
+   ],
+   "name": "M4",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.3933,
+   "dec": -26.5258,
+   "magnitude": 5.9,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "M40",
+   "aliases": [
+    "WNC4"
+   ],
+   "name": "Winnecke 4",
+   "catalog": "Messier",
+   "type": "Double Star",
+   "ra": 12.3717,
+   "dec": 58.0828,
+   "magnitude": 8.4,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M41",
+   "aliases": [
+    "NGC2287"
+   ],
+   "name": "M41",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 6.7833,
+   "dec": -20.7333,
+   "magnitude": 4.5,
+   "constellation": "Canis Major"
+  },
+  {
+   "id": "M42",
+   "aliases": [
+    "NGC1976"
+   ],
+   "name": "Orion Nebula",
+   "catalog": "Messier",
+   "type": "Emission/Reflection Nebula",
+   "ra": 5.5883,
+   "dec": -5.3911,
+   "magnitude": 4.0,
+   "constellation": "Orion"
+  },
+  {
+   "id": "M43",
+   "aliases": [
+    "NGC1982"
+   ],
+   "name": "De Mairan's Nebula",
+   "catalog": "Messier",
+   "type": "Emission Nebula",
+   "ra": 5.5933,
+   "dec": -5.27,
+   "magnitude": 9.0,
+   "constellation": "Orion"
+  },
+  {
+   "id": "M44",
+   "aliases": [
+    "NGC2632"
+   ],
+   "name": "Beehive Cluster",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 8.67,
+   "dec": 19.9833,
+   "magnitude": 3.7,
+   "constellation": "Cancer"
+  },
+  {
+   "id": "M45",
+   "aliases": [
+    "Pleiades"
+   ],
+   "name": "Pleiades",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 3.7833,
+   "dec": 24.1167,
+   "magnitude": 1.6,
+   "constellation": "Taurus",
+   "majAxisArcmin": 110.0,
+   "minAxisArcmin": 110.0,
+   "sizeSource": "SEDS Messier catalogue: apparent dimension 110'"
+  },
+  {
+   "id": "M46",
+   "aliases": [
+    "NGC2437"
+   ],
+   "name": "M46",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 7.6967,
+   "dec": -14.8167,
+   "magnitude": 6.1,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "M47",
+   "aliases": [
+    "NGC2422"
+   ],
+   "name": "M47",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 7.61,
+   "dec": -14.5,
+   "magnitude": 4.4,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "M48",
+   "aliases": [
+    "NGC2548"
+   ],
+   "name": "M48",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 8.23,
+   "dec": -5.8,
+   "magnitude": 5.5,
+   "constellation": "Hydra"
+  },
+  {
+   "id": "M49",
+   "aliases": [
+    "NGC4472"
+   ],
+   "name": "M49",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.4967,
+   "dec": 8.0,
+   "magnitude": 8.4,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M5",
+   "aliases": [
+    "NGC5904"
+   ],
+   "name": "M5",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 15.3092,
+   "dec": 2.0811,
+   "magnitude": 5.6,
+   "constellation": "Serpens"
+  },
+  {
+   "id": "M50",
+   "aliases": [
+    "NGC2323"
+   ],
+   "name": "M50",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 7.0533,
+   "dec": -8.3333,
+   "magnitude": 5.9,
+   "constellation": "Monoceros"
+  },
+  {
+   "id": "M51",
+   "aliases": [
+    "NGC5194"
+   ],
+   "name": "Whirlpool Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 13.4978,
+   "dec": 47.1953,
+   "magnitude": 8.4,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "M52",
+   "aliases": [
+    "NGC7654"
+   ],
+   "name": "M52",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 23.4033,
+   "dec": 61.5833,
+   "magnitude": 5.0,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "M53",
+   "aliases": [
+    "NGC5024"
+   ],
+   "name": "M53",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 13.2153,
+   "dec": 18.1683,
+   "magnitude": 7.6,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M54",
+   "aliases": [
+    "NGC6715"
+   ],
+   "name": "M54",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 18.9183,
+   "dec": -30.4781,
+   "magnitude": 7.6,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M55",
+   "aliases": [
+    "NGC6809"
+   ],
+   "name": "M55",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 19.6664,
+   "dec": -30.9636,
+   "magnitude": 6.3,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M56",
+   "aliases": [
+    "NGC6779"
+   ],
+   "name": "M56",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 19.2767,
+   "dec": 30.1833,
+   "magnitude": 8.3,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "M57",
+   "aliases": [
+    "NGC6720"
+   ],
+   "name": "Ring Nebula",
+   "catalog": "Messier",
+   "type": "Planetary Nebula",
+   "ra": 18.8933,
+   "dec": 33.0297,
+   "magnitude": 8.8,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "M58",
+   "aliases": [
+    "NGC4579"
+   ],
+   "name": "M58",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.6283,
+   "dec": 11.8181,
+   "magnitude": 9.7,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M59",
+   "aliases": [
+    "NGC4621"
+   ],
+   "name": "M59",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.7,
+   "dec": 11.65,
+   "magnitude": 9.6,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M6",
+   "aliases": [
+    "NGC6405"
+   ],
+   "name": "Butterfly Cluster",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 17.6683,
+   "dec": -32.2161,
+   "magnitude": 4.2,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "M60",
+   "aliases": [
+    "NGC4649"
+   ],
+   "name": "M60",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.7283,
+   "dec": 11.5528,
+   "magnitude": 8.8,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M61",
+   "aliases": [
+    "NGC4303"
+   ],
+   "name": "M61",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.365,
+   "dec": 4.4736,
+   "magnitude": 9.7,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M62",
+   "aliases": [
+    "NGC6266"
+   ],
+   "name": "M62",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 17.0203,
+   "dec": -30.1128,
+   "magnitude": 6.5,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M63",
+   "aliases": [
+    "NGC5055"
+   ],
+   "name": "Sunflower Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 13.2636,
+   "dec": 42.0297,
+   "magnitude": 8.6,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "M64",
+   "aliases": [
+    "NGC4826"
+   ],
+   "name": "Black Eye Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.9456,
+   "dec": 21.6828,
+   "magnitude": 8.5,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M65",
+   "aliases": [
+    "NGC3623"
+   ],
+   "name": "M65",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 11.3158,
+   "dec": 13.0925,
+   "magnitude": 9.3,
+   "constellation": "Leo"
+  },
+  {
+   "id": "M66",
+   "aliases": [
+    "NGC3627"
+   ],
+   "name": "M66",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 11.3372,
+   "dec": 12.9914,
+   "magnitude": 8.9,
+   "constellation": "Leo"
+  },
+  {
+   "id": "M67",
+   "aliases": [
+    "NGC2682"
+   ],
+   "name": "M67",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 8.8567,
+   "dec": 11.8,
+   "magnitude": 6.9,
+   "constellation": "Cancer"
+  },
+  {
+   "id": "M68",
+   "aliases": [
+    "NGC4590"
+   ],
+   "name": "M68",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 12.6578,
+   "dec": -26.7444,
+   "magnitude": 7.8,
+   "constellation": "Hydra"
+  },
+  {
+   "id": "M69",
+   "aliases": [
+    "NGC6637"
+   ],
+   "name": "M69",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 18.5231,
+   "dec": -32.3481,
+   "magnitude": 7.6,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M7",
+   "aliases": [
+    "NGC6475"
+   ],
+   "name": "Ptolemy Cluster",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 17.8975,
+   "dec": -34.8158,
+   "magnitude": 3.3,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "M70",
+   "aliases": [
+    "NGC6681"
+   ],
+   "name": "M70",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 18.7211,
+   "dec": -32.2917,
+   "magnitude": 7.9,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M71",
+   "aliases": [
+    "NGC6838"
+   ],
+   "name": "M71",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 19.8961,
+   "dec": 18.7792,
+   "magnitude": 8.2,
+   "constellation": "Sagitta"
+  },
+  {
+   "id": "M72",
+   "aliases": [
+    "NGC6981"
+   ],
+   "name": "M72",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 20.8911,
+   "dec": -12.5372,
+   "magnitude": 9.3,
+   "constellation": "Aquarius"
+  },
+  {
+   "id": "M73",
+   "aliases": [
+    "NGC6994"
+   ],
+   "name": "M73",
+   "catalog": "Messier",
+   "type": "Asterism",
+   "ra": 20.9817,
+   "dec": -12.6333,
+   "magnitude": 9.0,
+   "constellation": "Aquarius"
+  },
+  {
+   "id": "M74",
+   "aliases": [
+    "NGC628"
+   ],
+   "name": "Phantom Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 1.6111,
+   "dec": 15.7833,
+   "magnitude": 9.4,
+   "constellation": "Pisces"
+  },
+  {
+   "id": "M75",
+   "aliases": [
+    "NGC6864"
+   ],
+   "name": "M75",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 20.1011,
+   "dec": -21.9222,
+   "magnitude": 8.5,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M76",
+   "aliases": [
+    "NGC650"
+   ],
+   "name": "Little Dumbbell Nebula",
+   "catalog": "Messier",
+   "type": "Planetary Nebula",
+   "ra": 1.705,
+   "dec": 51.575,
+   "magnitude": 10.1,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "M77",
+   "aliases": [
+    "NGC1068"
+   ],
+   "name": "Cetus A",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 2.7117,
+   "dec": -0.0133,
+   "magnitude": 8.9,
+   "constellation": "Cetus"
+  },
+  {
+   "id": "M78",
+   "aliases": [
+    "NGC2068"
+   ],
+   "name": "M78",
+   "catalog": "Messier",
+   "type": "Reflection Nebula",
+   "ra": 5.7783,
+   "dec": 0.05,
+   "magnitude": 8.3,
+   "constellation": "Orion"
+  },
+  {
+   "id": "M79",
+   "aliases": [
+    "NGC1904"
+   ],
+   "name": "M79",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 5.4025,
+   "dec": -24.5247,
+   "magnitude": 7.7,
+   "constellation": "Lepus"
+  },
+  {
+   "id": "M8",
+   "aliases": [
+    "NGC6523"
+   ],
+   "name": "Lagoon Nebula",
+   "catalog": "Messier",
+   "type": "Emission Nebula",
+   "ra": 18.0628,
+   "dec": -24.3867,
+   "magnitude": 6.0,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "M80",
+   "aliases": [
+    "NGC6093"
+   ],
+   "name": "M80",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 16.2839,
+   "dec": -22.9758,
+   "magnitude": 7.3,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "M81",
+   "aliases": [
+    "NGC3031"
+   ],
+   "name": "Bode's Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 9.9256,
+   "dec": 69.0653,
+   "magnitude": 6.9,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M82",
+   "aliases": [
+    "NGC3034"
+   ],
+   "name": "Cigar Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 9.9311,
+   "dec": 69.6792,
+   "magnitude": 8.4,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M83",
+   "aliases": [
+    "NGC5236"
+   ],
+   "name": "Southern Pinwheel Galaxy",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 13.6167,
+   "dec": -29.8667,
+   "magnitude": 7.5,
+   "constellation": "Hydra"
+  },
+  {
+   "id": "M84",
+   "aliases": [
+    "NGC4374"
+   ],
+   "name": "M84",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.4178,
+   "dec": 12.8869,
+   "magnitude": 9.1,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M85",
+   "aliases": [
+    "NGC4382"
+   ],
+   "name": "M85",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.4233,
+   "dec": 18.1911,
+   "magnitude": 9.1,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M86",
+   "aliases": [
+    "NGC4406"
+   ],
+   "name": "M86",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.4367,
+   "dec": 12.9461,
+   "magnitude": 8.9,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M87",
+   "aliases": [
+    "NGC4486"
+   ],
+   "name": "Virgo A",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.5136,
+   "dec": 12.3911,
+   "magnitude": 8.6,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M88",
+   "aliases": [
+    "NGC4501"
+   ],
+   "name": "M88",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.5333,
+   "dec": 14.4203,
+   "magnitude": 9.6,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M89",
+   "aliases": [
+    "NGC4552"
+   ],
+   "name": "M89",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.595,
+   "dec": 12.5561,
+   "magnitude": 9.8,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M9",
+   "aliases": [
+    "NGC6333"
+   ],
+   "name": "M9",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 17.3197,
+   "dec": -18.5161,
+   "magnitude": 7.9,
+   "constellation": "Ophiuchus"
+  },
+  {
+   "id": "M90",
+   "aliases": [
+    "NGC4569"
+   ],
+   "name": "M90",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.6133,
+   "dec": 13.1628,
+   "magnitude": 9.5,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "M91",
+   "aliases": [
+    "NGC4548"
+   ],
+   "name": "M91",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.5906,
+   "dec": 14.4961,
+   "magnitude": 10.1,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M92",
+   "aliases": [
+    "NGC6341"
+   ],
+   "name": "M92",
+   "catalog": "Messier",
+   "type": "Globular Cluster",
+   "ra": 17.2853,
+   "dec": 43.1356,
+   "magnitude": 6.4,
+   "constellation": "Hercules"
+  },
+  {
+   "id": "M93",
+   "aliases": [
+    "NGC2447"
+   ],
+   "name": "M93",
+   "catalog": "Messier",
+   "type": "Open Cluster",
+   "ra": 7.7417,
+   "dec": -23.85,
+   "magnitude": 6.0,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "M94",
+   "aliases": [
+    "NGC4736"
+   ],
+   "name": "M94",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.8483,
+   "dec": 41.1203,
+   "magnitude": 8.2,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "M95",
+   "aliases": [
+    "NGC3351"
+   ],
+   "name": "M95",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 10.7333,
+   "dec": 11.7036,
+   "magnitude": 9.7,
+   "constellation": "Leo"
+  },
+  {
+   "id": "M96",
+   "aliases": [
+    "NGC3368"
+   ],
+   "name": "M96",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 10.7794,
+   "dec": 11.82,
+   "magnitude": 9.2,
+   "constellation": "Leo"
+  },
+  {
+   "id": "M97",
+   "aliases": [
+    "NGC3587"
+   ],
+   "name": "Owl Nebula",
+   "catalog": "Messier",
+   "type": "Planetary Nebula",
+   "ra": 11.2467,
+   "dec": 55.0192,
+   "magnitude": 9.9,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "M98",
+   "aliases": [
+    "NGC4192"
+   ],
+   "name": "M98",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.23,
+   "dec": 14.9,
+   "magnitude": 10.1,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "M99",
+   "aliases": [
+    "NGC4254"
+   ],
+   "name": "Coma Pinwheel",
+   "catalog": "Messier",
+   "type": "Galaxy",
+   "ra": 12.3133,
+   "dec": 14.4161,
+   "magnitude": 9.9,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "Mars",
+   "aliases": [],
+   "name": "Mars",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "Mercury",
+   "aliases": [],
+   "name": "Mercury",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "MilkyWay",
+   "aliases": [
+    "Milky-Way",
+    "Milky Way",
+    "MW"
+   ],
+   "name": "Milky Way",
+   "catalog": "Region",
+   "type": "Galactic Region",
+   "ra": 17.75,
+   "dec": -29.0,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": 3600
+  },
+  {
+   "id": "Mirfak",
+   "aliases": [
+    "Alpha Per",
+    "HIP15863"
+   ],
+   "name": "Mirfak",
+   "catalog": "Stars",
+   "type": "Star (F5Ib supergiant)",
+   "ra": 3.4054,
+   "dec": 49.86124,
+   "magnitude": 1.79,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "Mizar",
+   "aliases": [
+    "Zeta UMa",
+    "HIP65378"
+   ],
+   "name": "Mizar",
+   "catalog": "Stars",
+   "type": "Star (A1V multiple)",
+   "ra": 13.39876,
+   "dec": 54.92536,
+   "magnitude": 2.23,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "Moon",
+   "aliases": [],
+   "name": "Moon",
+   "catalog": "Solar System",
+   "type": "Moon",
+   "computeAtRuntime": true,
+   "subgalleries": [
+    {
+     "id": "full",
+     "name": "Full Moon",
+     "description": "Brightest phase. Fully illuminated disk."
+    },
+    {
+     "id": "new",
+     "name": "New Moon",
+     "description": "Dark Moon. Earthshine and faint glow only."
+    },
+    {
+     "id": "crescent",
+     "name": "Crescent",
+     "description": "Thin sliver, waxing or waning."
+    },
+    {
+     "id": "first-quarter",
+     "name": "First Quarter",
+     "description": "Half-lit disk, waxing."
+    },
+    {
+     "id": "last-quarter",
+     "name": "Last Quarter",
+     "description": "Half-lit disk, waning."
+    },
+    {
+     "id": "gibbous",
+     "name": "Gibbous",
+     "description": "Between quarter and full, waxing or waning."
+    },
+    {
+     "id": "blood",
+     "name": "Blood Moon",
+     "description": "Total lunar eclipse — reddish from refracted sunlight."
+    },
+    {
+     "id": "super",
+     "name": "Supermoon",
+     "description": "Full Moon near perigee. ~14% larger than average."
+    },
+    {
+     "id": "blue",
+     "name": "Blue Moon",
+     "description": "Second full Moon in a calendar month (or third of four in a season)."
+    },
+    {
+     "id": "harvest",
+     "name": "Harvest / Hunter Moon",
+     "description": "Full Moon nearest autumnal equinox (Harvest) or following (Hunter)."
+    },
+    {
+     "id": "earthshine",
+     "name": "Earthshine",
+     "description": "Faint sunlight reflected off Earth, illuminating the dark side."
+    },
+    {
+     "id": "day",
+     "name": "Daytime",
+     "description": "Moon visible during the day."
+    },
+    {
+     "id": "occultation",
+     "name": "Occultation",
+     "description": "Moon passing in front of a planet or bright star."
+    }
+   ]
+  },
+  {
+   "id": "Muphrid",
+   "aliases": [
+    "Eta Boo",
+    "HR 5235",
+    "HD 121370",
+    "HIP 67927"
+   ],
+   "name": "Muphrid",
+   "catalog": "Stars",
+   "type": "Star (G0IV)",
+   "ra": 13.91143,
+   "dec": 18.39772,
+   "magnitude": 2.68,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "NGC1023",
+   "aliases": [],
+   "name": "NGC 1023",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 2.6772,
+   "dec": 39.0633,
+   "magnitude": 9.4,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "NGC1097",
+   "aliases": [
+    "Caldwell67"
+   ],
+   "name": "NGC 1097",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 2.7783,
+   "dec": -30.275,
+   "magnitude": 9.5,
+   "constellation": "Fornax"
+  },
+  {
+   "id": "NGC1232",
+   "aliases": [],
+   "name": "NGC 1232",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 3.1611,
+   "dec": -20.5797,
+   "magnitude": 9.9,
+   "constellation": "Eridanus"
+  },
+  {
+   "id": "NGC129",
+   "aliases": [],
+   "name": "NGC 129",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 0.4995,
+   "dec": 60.2112,
+   "magnitude": 6.5,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC1300",
+   "aliases": [],
+   "name": "NGC 1300",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 3.3308,
+   "dec": -19.4111,
+   "magnitude": 10.4,
+   "constellation": "Eridanus"
+  },
+  {
+   "id": "NGC1316",
+   "aliases": [
+    "Caldwell62"
+   ],
+   "name": "Fornax A",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 3.3781,
+   "dec": -37.2083,
+   "magnitude": 8.5,
+   "constellation": "Fornax"
+  },
+  {
+   "id": "NGC1333",
+   "aliases": [],
+   "name": "NGC 1333",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 3.4783,
+   "dec": 31.3667,
+   "magnitude": 5.6,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "NGC1365",
+   "aliases": [
+    "Caldwell51"
+   ],
+   "name": "Great Barred Spiral Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 3.5611,
+   "dec": -36.1403,
+   "magnitude": 9.6,
+   "constellation": "Fornax"
+  },
+  {
+   "id": "NGC1499",
+   "aliases": [
+    "Caldwell31"
+   ],
+   "name": "California Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 4.0333,
+   "dec": 36.4167,
+   "magnitude": 6.0,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "NGC1535",
+   "aliases": [],
+   "name": "Cleopatra's Eye",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 4.2272,
+   "dec": -12.7361,
+   "magnitude": 9.6,
+   "constellation": "Eridanus"
+  },
+  {
+   "id": "NGC1788",
+   "aliases": [],
+   "name": "NGC 1788",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 5.1217,
+   "dec": -3.3667,
+   "magnitude": 9.0,
+   "constellation": "Orion"
+  },
+  {
+   "id": "NGC188",
+   "aliases": [],
+   "name": "NGC 188",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 0.791,
+   "dec": 85.2696,
+   "magnitude": 8.1,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC1893",
+   "aliases": [],
+   "name": "NGC 1893 (Tadpoles)",
+   "catalog": "NGC",
+   "type": "Open Cluster + Nebula",
+   "ra": 5.3833,
+   "dec": 33.4333,
+   "magnitude": 7.5,
+   "constellation": "Auriga"
+  },
+  {
+   "id": "NGC1977",
+   "aliases": [],
+   "name": "Running Man Nebula",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 5.5917,
+   "dec": -4.85,
+   "magnitude": 7.0,
+   "constellation": "Orion"
+  },
+  {
+   "id": "NGC2024",
+   "aliases": [],
+   "name": "Flame Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 5.6822,
+   "dec": -1.8467,
+   "magnitude": 2.0,
+   "constellation": "Orion"
+  },
+  {
+   "id": "NGC2070",
+   "aliases": [
+    "Caldwell103"
+   ],
+   "name": "Tarantula Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 5.6383,
+   "dec": -69.1003,
+   "magnitude": 8.0,
+   "constellation": "Dorado"
+  },
+  {
+   "id": "NGC2080",
+   "aliases": [],
+   "name": "Ghost Head Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 5.6178,
+   "dec": -69.6486,
+   "magnitude": 11.0,
+   "constellation": "Dorado"
+  },
+  {
+   "id": "NGC2170",
+   "aliases": [],
+   "name": "Angel Nebula",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 6.1228,
+   "dec": -6.3933,
+   "magnitude": 8.0,
+   "constellation": "Monoceros"
+  },
+  {
+   "id": "NGC2174",
+   "aliases": [],
+   "name": "Monkey Head Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 6.1583,
+   "dec": 20.5,
+   "magnitude": 6.8,
+   "constellation": "Orion",
+   "majAxisArcmin": 40.0,
+   "minAxisArcmin": 30.0,
+   "sizeSource": "Wikipedia apparent dimensions 40' x 30' (absent from the local OpenNGC copy)"
+  },
+  {
+   "id": "NGC2207",
+   "aliases": [],
+   "name": "NGC 2207 / IC 2163",
+   "catalog": "NGC",
+   "type": "Galaxy Pair",
+   "ra": 6.27,
+   "dec": -21.3756,
+   "magnitude": 11.5,
+   "constellation": "Canis Major"
+  },
+  {
+   "id": "NGC2237",
+   "aliases": [
+    "Caldwell49"
+   ],
+   "name": "Rosette Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 6.5333,
+   "dec": 5.05,
+   "magnitude": 9.0,
+   "constellation": "Monoceros"
+  },
+  {
+   "id": "NGC2244",
+   "aliases": [
+    "Caldwell50"
+   ],
+   "name": "Rosette Cluster",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 6.5367,
+   "dec": 4.9333,
+   "magnitude": 4.8,
+   "constellation": "Monoceros"
+  },
+  {
+   "id": "NGC2264",
+   "aliases": [],
+   "name": "Christmas Tree / Cone Nebula",
+   "catalog": "NGC",
+   "type": "Open Cluster + Nebula",
+   "ra": 6.6783,
+   "dec": 9.8833,
+   "magnitude": 3.9,
+   "constellation": "Monoceros"
+  },
+  {
+   "id": "NGC2359",
+   "aliases": [
+    "Caldwell59"
+   ],
+   "name": "Thor's Helmet",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 7.305,
+   "dec": -13.2167,
+   "magnitude": 11.5,
+   "constellation": "Canis Major"
+  },
+  {
+   "id": "NGC2392",
+   "aliases": [
+    "Caldwell39"
+   ],
+   "name": "Lion / Clown Face Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 7.4717,
+   "dec": 20.9117,
+   "magnitude": 9.2,
+   "constellation": "Gemini"
+  },
+  {
+   "id": "NGC2403",
+   "aliases": [
+    "Caldwell7"
+   ],
+   "name": "NGC 2403",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 7.6181,
+   "dec": 65.6028,
+   "magnitude": 8.9,
+   "constellation": "Camelopardalis"
+  },
+  {
+   "id": "NGC2438",
+   "aliases": [],
+   "name": "NGC 2438",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 7.7028,
+   "dec": -14.7383,
+   "magnitude": 10.1,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "NGC2440",
+   "aliases": [],
+   "name": "NGC 2440",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 7.7167,
+   "dec": -18.2117,
+   "magnitude": 9.4,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "NGC253",
+   "aliases": [
+    "Caldwell65"
+   ],
+   "name": "Sculptor Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 0.7925,
+   "dec": -25.2883,
+   "magnitude": 7.2,
+   "constellation": "Sculptor"
+  },
+  {
+   "id": "NGC2566",
+   "aliases": [],
+   "name": "NGC 2566",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 8.3,
+   "dec": -25.5,
+   "magnitude": 11.4,
+   "constellation": "Puppis"
+  },
+  {
+   "id": "NGC2683",
+   "aliases": [
+    "Caldwell48"
+   ],
+   "name": "UFO Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 8.8783,
+   "dec": 33.4192,
+   "magnitude": 9.8,
+   "constellation": "Lynx"
+  },
+  {
+   "id": "NGC281",
+   "aliases": [],
+   "name": "Pacman Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 0.88,
+   "dec": 56.6256,
+   "magnitude": 7.4,
+   "constellation": "Cassiopeia",
+   "majAxisArcmin": 35.0,
+   "minAxisArcmin": 30.0,
+   "sizeSource": "Wikipedia apparent dimensions 35' x 30'"
+  },
+  {
+   "id": "NGC2818",
+   "aliases": [],
+   "name": "NGC 2818",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 9.2683,
+   "dec": -36.6258,
+   "magnitude": 11.6,
+   "constellation": "Pyxis"
+  },
+  {
+   "id": "NGC2841",
+   "aliases": [],
+   "name": "NGC 2841",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 9.3672,
+   "dec": 50.9764,
+   "magnitude": 9.2,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "NGC3079",
+   "aliases": [],
+   "name": "NGC 3079",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 10.0322,
+   "dec": 55.6797,
+   "magnitude": 10.9,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "NGC3115",
+   "aliases": [
+    "Caldwell53"
+   ],
+   "name": "Spindle Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 10.0875,
+   "dec": -7.7186,
+   "magnitude": 8.9,
+   "constellation": "Sextans"
+  },
+  {
+   "id": "NGC3242",
+   "aliases": [
+    "Caldwell59"
+   ],
+   "name": "Ghost of Jupiter",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 10.4133,
+   "dec": -18.6333,
+   "magnitude": 7.7,
+   "constellation": "Hydra"
+  },
+  {
+   "id": "NGC3344",
+   "aliases": [],
+   "name": "NGC 3344",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 10.7283,
+   "dec": 24.9219,
+   "magnitude": 9.8,
+   "constellation": "Leo Minor"
+  },
+  {
+   "id": "NGC3372",
+   "aliases": [
+    "Caldwell92"
+   ],
+   "name": "Carina Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 10.7383,
+   "dec": -59.8703,
+   "magnitude": 1.0,
+   "constellation": "Carina"
+  },
+  {
+   "id": "NGC3521",
+   "aliases": [],
+   "name": "NGC 3521",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 11.0972,
+   "dec": -0.0361,
+   "magnitude": 9.0,
+   "constellation": "Leo"
+  },
+  {
+   "id": "NGC3628",
+   "aliases": [],
+   "name": "Hamburger Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 11.3433,
+   "dec": 13.5894,
+   "magnitude": 10.3,
+   "constellation": "Leo"
+  },
+  {
+   "id": "NGC4038",
+   "aliases": [
+    "Caldwell60"
+   ],
+   "name": "Antennae Galaxies (NGC 4038)",
+   "catalog": "NGC",
+   "type": "Galaxy Pair",
+   "ra": 12.0294,
+   "dec": -18.8678,
+   "magnitude": 10.5,
+   "constellation": "Corvus"
+  },
+  {
+   "id": "NGC4039",
+   "aliases": [
+    "Caldwell61"
+   ],
+   "name": "Antennae Galaxies (NGC 4039)",
+   "catalog": "NGC",
+   "type": "Galaxy Pair",
+   "ra": 12.0297,
+   "dec": -18.8869,
+   "magnitude": 10.7,
+   "constellation": "Corvus"
+  },
+  {
+   "id": "NGC4214",
+   "aliases": [],
+   "name": "NGC 4214",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.2614,
+   "dec": 36.3267,
+   "magnitude": 9.7,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4216",
+   "aliases": [],
+   "name": "NGC 4216",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.2625,
+   "dec": 13.1492,
+   "magnitude": 10.0,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "NGC4244",
+   "aliases": [
+    "Caldwell26"
+   ],
+   "name": "Silver Needle Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.295,
+   "dec": 37.8081,
+   "magnitude": 10.2,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4395",
+   "aliases": [],
+   "name": "NGC 4395",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.4308,
+   "dec": 33.5469,
+   "magnitude": 10.6,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4449",
+   "aliases": [],
+   "name": "NGC 4449 (Box Galaxy)",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.4625,
+   "dec": 44.0961,
+   "magnitude": 9.6,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4490",
+   "aliases": [],
+   "name": "Cocoon Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.5133,
+   "dec": 41.6447,
+   "magnitude": 9.8,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4527",
+   "aliases": [],
+   "name": "NGC 4527",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.5683,
+   "dec": 2.6536,
+   "magnitude": 10.5,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "NGC4559",
+   "aliases": [
+    "Caldwell36"
+   ],
+   "name": "NGC 4559",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.5994,
+   "dec": 27.9606,
+   "magnitude": 10.0,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "NGC4565",
+   "aliases": [
+    "Caldwell38"
+   ],
+   "name": "Needle Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.6056,
+   "dec": 25.9872,
+   "magnitude": 9.6,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "NGC457",
+   "aliases": [
+    "Caldwell13"
+   ],
+   "name": "Owl Cluster",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 1.3267,
+   "dec": 58.35,
+   "magnitude": 6.4,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC4631",
+   "aliases": [
+    "Caldwell32"
+   ],
+   "name": "Whale Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.7008,
+   "dec": 32.5417,
+   "magnitude": 9.2,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4656",
+   "aliases": [],
+   "name": "Hockey Stick Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.7367,
+   "dec": 32.1681,
+   "magnitude": 10.5,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC4666",
+   "aliases": [],
+   "name": "Superwind Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.7517,
+   "dec": -0.4636,
+   "magnitude": 10.7,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "NGC4725",
+   "aliases": [],
+   "name": "NGC 4725",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 12.8333,
+   "dec": 25.5008,
+   "magnitude": 9.4,
+   "constellation": "Coma Berenices"
+  },
+  {
+   "id": "NGC5005",
+   "aliases": [
+    "Caldwell29"
+   ],
+   "name": "NGC 5005",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 13.1828,
+   "dec": 37.0594,
+   "magnitude": 9.8,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC5033",
+   "aliases": [],
+   "name": "NGC 5033",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 13.2733,
+   "dec": 36.5928,
+   "magnitude": 10.1,
+   "constellation": "Canes Venatici"
+  },
+  {
+   "id": "NGC5128",
+   "aliases": [
+    "Caldwell77"
+   ],
+   "name": "Centaurus A",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 13.4244,
+   "dec": -43.0192,
+   "magnitude": 6.8,
+   "constellation": "Centaurus"
+  },
+  {
+   "id": "NGC5139",
+   "aliases": [
+    "Caldwell80"
+   ],
+   "name": "Omega Centauri",
+   "catalog": "NGC",
+   "type": "Globular Cluster",
+   "ra": 13.4467,
+   "dec": -47.4769,
+   "magnitude": 3.7,
+   "constellation": "Centaurus"
+  },
+  {
+   "id": "NGC520",
+   "aliases": [
+    "Arp157"
+   ],
+   "name": "NGC 520",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 1.4097,
+   "dec": 3.7924,
+   "magnitude": 11.4,
+   "constellation": "Pisces",
+   "majAxisArcmin": 4.5,
+   "minAxisArcmin": 1.8,
+   "sizeSource": "RC3/NED D25 4.5' x 1.8' (absent from the local OpenNGC copy)"
+  },
+  {
+   "id": "NGC5474",
+   "aliases": [],
+   "name": "NGC 5474",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 14.0833,
+   "dec": 53.6608,
+   "magnitude": 10.8,
+   "constellation": "Ursa Major"
+  },
+  {
+   "id": "NGC5907",
+   "aliases": [],
+   "name": "Splinter Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 15.2625,
+   "dec": 56.3286,
+   "magnitude": 10.4,
+   "constellation": "Draco"
+  },
+  {
+   "id": "NGC6217",
+   "aliases": [],
+   "name": "NGC 6217",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 16.5447,
+   "dec": 78.1989,
+   "magnitude": 11.2,
+   "constellation": "Ursa Minor"
+  },
+  {
+   "id": "NGC6231",
+   "aliases": [
+    "Caldwell76"
+   ],
+   "name": "Northern Jewel Box",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 16.9,
+   "dec": -41.8,
+   "magnitude": 2.6,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "NGC6302",
+   "aliases": [
+    "Caldwell69"
+   ],
+   "name": "Bug Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 17.2289,
+   "dec": -37.1031,
+   "magnitude": 9.6,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "NGC6334",
+   "aliases": [],
+   "name": "Cat's Paw Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 17.3667,
+   "dec": -36.1167,
+   "magnitude": 10.0,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "NGC6357",
+   "aliases": [],
+   "name": "War and Peace Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 17.4,
+   "dec": -34.1167,
+   "magnitude": 10.0,
+   "constellation": "Scorpius"
+  },
+  {
+   "id": "NGC6383",
+   "aliases": [
+    "NGC 6383",
+    "NGC6383"
+   ],
+   "name": "NGC 6383",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 17.58,
+   "dec": -32.566667,
+   "magnitude": 5.5,
+   "constellation": "Scorpius",
+   "size_arcmin": 20.0
+  },
+  {
+   "id": "NGC6503",
+   "aliases": [],
+   "name": "Lost-in-Space Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 17.8242,
+   "dec": 70.1442,
+   "magnitude": 10.2,
+   "constellation": "Draco"
+  },
+  {
+   "id": "NGC6539",
+   "aliases": [
+    "NGC 6539"
+   ],
+   "name": "NGC 6539",
+   "catalog": "NGC",
+   "type": "Globular Cluster",
+   "ra": 18.10528,
+   "dec": -7.5667,
+   "magnitude": 8.9,
+   "constellation": "Serpens",
+   "size_arcmin": 7.9
+  },
+  {
+   "id": "NGC654",
+   "aliases": [],
+   "name": "NGC 654",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 1.7332,
+   "dec": 61.8827,
+   "magnitude": 6.5,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC6543",
+   "aliases": [
+    "Caldwell6"
+   ],
+   "name": "Cat's Eye Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 17.9758,
+   "dec": 66.6331,
+   "magnitude": 8.1,
+   "constellation": "Draco"
+  },
+  {
+   "id": "NGC660",
+   "aliases": [],
+   "name": "NGC 660 (Polar Ring)",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 1.7156,
+   "dec": 13.645,
+   "magnitude": 11.2,
+   "constellation": "Pisces"
+  },
+  {
+   "id": "NGC6624",
+   "aliases": [
+    "NGC 6624"
+   ],
+   "name": "NGC 6624",
+   "catalog": "NGC",
+   "type": "Globular Cluster",
+   "ra": 18.3993,
+   "dec": -30.2817,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null,
+   "majAxisArcmin": 8.8,
+   "minAxisArcmin": 8.8,
+   "sizeSource": "Wikipedia / Harris catalogue apparent diameter 8.8'"
+  },
+  {
+   "id": "NGC663",
+   "aliases": [
+    "Caldwell10"
+   ],
+   "name": "Horseshoe Cluster",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 1.77,
+   "dec": 61.25,
+   "magnitude": 7.1,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC6664",
+   "aliases": [],
+   "name": "NGC 6664",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 18.6093,
+   "dec": -8.2208,
+   "magnitude": 7.8,
+   "constellation": "Scutum"
+  },
+  {
+   "id": "NGC6712",
+   "aliases": [],
+   "name": "NGC 6712",
+   "catalog": "NGC",
+   "type": "Globular Cluster",
+   "ra": 18.8847,
+   "dec": -8.7055,
+   "magnitude": 8.69,
+   "constellation": "Scutum"
+  },
+  {
+   "id": "NGC6742",
+   "aliases": [],
+   "name": "NGC 6742",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 18.9889,
+   "dec": 48.4653,
+   "magnitude": 13.4,
+   "constellation": "Draco"
+  },
+  {
+   "id": "NGC6744",
+   "aliases": [
+    "Caldwell101"
+   ],
+   "name": "NGC 6744",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 19.1647,
+   "dec": -63.8575,
+   "magnitude": 9.0,
+   "constellation": "Pavo"
+  },
+  {
+   "id": "NGC6755",
+   "aliases": [],
+   "name": "NGC 6755",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 19.1303,
+   "dec": 4.2664,
+   "magnitude": 7.5,
+   "constellation": "Aquila"
+  },
+  {
+   "id": "NGC6791",
+   "aliases": [],
+   "name": "NGC 6791",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 19.3481,
+   "dec": 37.7719,
+   "magnitude": 9.5,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "NGC6822",
+   "aliases": [
+    "Caldwell57"
+   ],
+   "name": "Barnard's Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 19.7475,
+   "dec": -14.8028,
+   "magnitude": 8.7,
+   "constellation": "Sagittarius"
+  },
+  {
+   "id": "NGC6826",
+   "aliases": [
+    "Caldwell15"
+   ],
+   "name": "Blinking Planetary",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 19.7522,
+   "dec": 50.5197,
+   "magnitude": 8.8,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6834",
+   "aliases": [],
+   "name": "NGC 6834",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 19.8702,
+   "dec": 29.4082,
+   "magnitude": 7.8,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6866",
+   "aliases": [],
+   "name": "NGC 6866",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 20.0653,
+   "dec": 44.1591,
+   "magnitude": 7.6,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6888",
+   "aliases": [
+    "Caldwell27"
+   ],
+   "name": "Crescent Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 20.2017,
+   "dec": 38.35,
+   "magnitude": 7.4,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6939",
+   "aliases": [],
+   "name": "NGC 6939",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 20.5283,
+   "dec": 60.675,
+   "magnitude": 7.8,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC6946",
+   "aliases": [
+    "Caldwell12"
+   ],
+   "name": "Fireworks Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 20.5806,
+   "dec": 60.1539,
+   "magnitude": 9.0,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC6960",
+   "aliases": [
+    "Caldwell34"
+   ],
+   "name": "Western Veil Nebula",
+   "catalog": "NGC",
+   "type": "Supernova Remnant",
+   "ra": 20.76,
+   "dec": 30.7167,
+   "magnitude": 7.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6992",
+   "aliases": [
+    "Caldwell33"
+   ],
+   "name": "Eastern Veil Nebula",
+   "catalog": "NGC",
+   "type": "Supernova Remnant",
+   "ra": 20.9356,
+   "dec": 31.7167,
+   "magnitude": 7.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC6995",
+   "aliases": [],
+   "name": "Network Nebula",
+   "catalog": "NGC",
+   "type": "Supernova Remnant",
+   "ra": 20.9333,
+   "dec": 31.2,
+   "magnitude": 7.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC7000",
+   "aliases": [
+    "Caldwell20"
+   ],
+   "name": "North America Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 20.9883,
+   "dec": 44.3328,
+   "magnitude": 4.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC7008",
+   "aliases": [],
+   "name": "Fetus Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 21.0078,
+   "dec": 54.545,
+   "magnitude": 12.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC7009",
+   "aliases": [
+    "Caldwell55"
+   ],
+   "name": "Saturn Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 21.0617,
+   "dec": -11.3636,
+   "magnitude": 8.0,
+   "constellation": "Aquarius"
+  },
+  {
+   "id": "NGC7023",
+   "aliases": [
+    "Caldwell4"
+   ],
+   "name": "Iris Nebula",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 21.015,
+   "dec": 68.1683,
+   "magnitude": 6.8,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC7027",
+   "aliases": [],
+   "name": "Magic Carpet Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 21.1183,
+   "dec": 42.2367,
+   "magnitude": 10.4,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC7063",
+   "aliases": [],
+   "name": "NGC 7063",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 21.406,
+   "dec": 36.4875,
+   "magnitude": 7.0,
+   "constellation": "Cygnus"
+  },
+  {
+   "id": "NGC7129",
+   "aliases": [],
+   "name": "NGC 7129",
+   "catalog": "NGC",
+   "type": "Reflection Nebula",
+   "ra": 21.7283,
+   "dec": 66.1167,
+   "magnitude": 11.5,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC7142",
+   "aliases": [],
+   "name": "NGC 7142",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 21.7526,
+   "dec": 65.7744,
+   "magnitude": 9.3,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC7209",
+   "aliases": [],
+   "name": "NGC 7209",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 22.0855,
+   "dec": 46.4835,
+   "magnitude": 7.7,
+   "constellation": "Lacerta"
+  },
+  {
+   "id": "NGC7217",
+   "aliases": [],
+   "name": "NGC 7217",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 22.1283,
+   "dec": 31.3597,
+   "magnitude": 10.1,
+   "constellation": "Pegasus"
+  },
+  {
+   "id": "NGC7261",
+   "aliases": [],
+   "name": "NGC 7261",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 22.3351,
+   "dec": 58.0518,
+   "magnitude": 8.4,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC7293",
+   "aliases": [
+    "Caldwell63"
+   ],
+   "name": "Helix Nebula",
+   "catalog": "NGC",
+   "type": "Planetary Nebula",
+   "ra": 22.4944,
+   "dec": -20.8372,
+   "magnitude": 7.6,
+   "constellation": "Aquarius"
+  },
+  {
+   "id": "NGC7331",
+   "aliases": [
+    "Caldwell30"
+   ],
+   "name": "Deer Lick Group",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 22.6181,
+   "dec": 34.4153,
+   "magnitude": 9.5,
+   "constellation": "Pegasus"
+  },
+  {
+   "id": "NGC7380",
+   "aliases": [],
+   "name": "Wizard Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 22.7867,
+   "dec": 58.1167,
+   "magnitude": 7.2,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC7479",
+   "aliases": [
+    "Caldwell44"
+   ],
+   "name": "Superman Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 23.0817,
+   "dec": 12.3228,
+   "magnitude": 10.9,
+   "constellation": "Pegasus"
+  },
+  {
+   "id": "NGC7635",
+   "aliases": [
+    "Caldwell11"
+   ],
+   "name": "Bubble Nebula",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 23.3433,
+   "dec": 61.2008,
+   "magnitude": 10.0,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC7789",
+   "aliases": [
+    "Caldwell41"
+   ],
+   "name": "Caroline's Rose",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 23.965,
+   "dec": 56.7167,
+   "magnitude": 6.7,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "NGC7793",
+   "aliases": [],
+   "name": "NGC 7793",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 23.9633,
+   "dec": -32.5908,
+   "magnitude": 9.1,
+   "constellation": "Sculptor"
+  },
+  {
+   "id": "NGC7822",
+   "aliases": [],
+   "name": "NGC 7822",
+   "catalog": "NGC",
+   "type": "Emission Nebula",
+   "ra": 0.0333,
+   "dec": 67.4167,
+   "magnitude": 9.0,
+   "constellation": "Cepheus"
+  },
+  {
+   "id": "NGC869",
+   "aliases": [
+    "Caldwell14a"
+   ],
+   "name": "Double Cluster (h Persei)",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 2.3367,
+   "dec": 57.1333,
+   "magnitude": 5.3,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "NGC884",
+   "aliases": [
+    "Caldwell14b"
+   ],
+   "name": "Double Cluster (chi Persei)",
+   "catalog": "NGC",
+   "type": "Open Cluster",
+   "ra": 2.3733,
+   "dec": 57.15,
+   "magnitude": 6.1,
+   "constellation": "Perseus"
+  },
+  {
+   "id": "NGC891",
+   "aliases": [
+    "Caldwell23"
+   ],
+   "name": "Silver Sliver Galaxy",
+   "catalog": "NGC",
+   "type": "Galaxy",
+   "ra": 2.3756,
+   "dec": 42.3492,
+   "magnitude": 9.9,
+   "constellation": "Andromeda"
+  },
+  {
+   "id": "Neptune",
+   "aliases": [],
+   "name": "Neptune",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "OCl1039",
+   "aliases": [
+    "OCl 1039",
+    "OCl1039"
+   ],
+   "name": "OCl 1039",
+   "catalog": "OCl",
+   "type": "Open Cluster",
+   "ra": 17.844722,
+   "dec": -28.336111,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "OmicronCas",
+   "aliases": [
+    "OmicronCassiopeiae",
+    "omiCas"
+   ],
+   "name": "Omicron Cassiopeiae",
+   "catalog": "Star",
+   "type": "Star",
+   "ra": 0.6507,
+   "dec": 48.3271,
+   "magnitude": 4.5,
+   "constellation": "Cassiopeia"
+  },
+  {
+   "id": "Ori",
+   "aliases": [
+    "Orion",
+    "Orion's Belt"
+   ],
+   "name": "Orion",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 5.6,
+   "dec": 5.9,
+   "magnitude": null,
+   "constellation": "Orion",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Peg",
+   "aliases": [
+    "Great Square",
+    "Pegasus"
+   ],
+   "name": "Pegasus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 22.7,
+   "dec": 19.5,
+   "magnitude": null,
+   "constellation": "Pegasus",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Per",
+   "aliases": [
+    "Perseus"
+   ],
+   "name": "Perseus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 3.1,
+   "dec": 45.0,
+   "magnitude": null,
+   "constellation": "Perseus",
+   "size_arcmin": 1200
+  },
+  {
+   "id": "Pluto",
+   "aliases": [],
+   "name": "Pluto",
+   "catalog": "Solar System",
+   "type": "Dwarf Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "Polaris",
+   "aliases": [
+    "Alpha UMi",
+    "HIP11767"
+   ],
+   "name": "Polaris",
+   "catalog": "Stars",
+   "type": "Star (F7Ib supergiant)",
+   "ra": 2.5303,
+   "dec": 89.26411,
+   "magnitude": 1.98,
+   "constellation": "Ursa Minor"
+  },
+  {
+   "id": "Pollux",
+   "aliases": [
+    "Beta Gem",
+    "HIP37826"
+   ],
+   "name": "Pollux",
+   "catalog": "Stars",
+   "type": "Star (K0III)",
+   "ra": 7.75526,
+   "dec": 28.0262,
+   "magnitude": 1.16,
+   "constellation": "Gemini"
+  },
+  {
+   "id": "Procyon",
+   "aliases": [
+    "Alpha CMi",
+    "HIP37279"
+   ],
+   "name": "Procyon",
+   "catalog": "Stars",
+   "type": "Star (F5IV-V)",
+   "ra": 7.65503,
+   "dec": 5.225,
+   "magnitude": 0.34,
+   "constellation": "Canis Minor"
+  },
+  {
+   "id": "Psc",
+   "aliases": [
+    "Pisces"
+   ],
+   "name": "Pisces",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 0.3,
+   "dec": 13.7,
+   "magnitude": null,
+   "constellation": "Pisces",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "Regulus",
+   "aliases": [
+    "Alpha Leo",
+    "HIP49669"
+   ],
+   "name": "Regulus",
+   "catalog": "Stars",
+   "type": "Star (B8IV-V)",
+   "ra": 10.13953,
+   "dec": 11.96719,
+   "magnitude": 1.35,
+   "constellation": "Leo"
+  },
+  {
+   "id": "Rigel",
+   "aliases": [
+    "Beta Ori",
+    "HIP24436"
+   ],
+   "name": "Rigel",
+   "catalog": "Stars",
+   "type": "Star (B8 supergiant)",
+   "ra": 5.2423,
+   "dec": -8.20163,
+   "magnitude": 0.13,
+   "constellation": "Orion"
+  },
+  {
+   "id": "Saturn",
+   "aliases": [],
+   "name": "Saturn",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "Sco",
+   "aliases": [
+    "Scorpius"
+   ],
+   "name": "Scorpius",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 16.9,
+   "dec": -27.0,
+   "magnitude": null,
+   "constellation": "Scorpius",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Seginus",
+   "aliases": [
+    "Gamma Bootis",
+    "Gamma Boo",
+    "gamBoo",
+    "Seginus"
+   ],
+   "name": "Seginus (Gamma Bootis)",
+   "catalog": "Star",
+   "type": "Star",
+   "ra": 14.636944,
+   "dec": 38.502778,
+   "magnitude": 3.03,
+   "constellation": "Bootes",
+   "size_arcmin": null
+  },
+  {
+   "id": "Sgr",
+   "aliases": [
+    "Sagittarius",
+    "Teapot"
+   ],
+   "name": "Sagittarius",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 19.1,
+   "dec": -28.5,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "Sheliak",
+   "aliases": [
+    "Beta Lyr",
+    "HIP92420"
+   ],
+   "name": "Sheliak",
+   "catalog": "Stars",
+   "type": "Eclipsing binary (B7Ve)",
+   "ra": 18.83466,
+   "dec": 33.36267,
+   "magnitude": 3.52,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "SigmaBoo",
+   "aliases": [
+    "Sigma Boo",
+    "HR 5447",
+    "HD 128167",
+    "HIP 71284"
+   ],
+   "name": "Sigma Boötis",
+   "catalog": "Stars",
+   "type": "Star (F2V)",
+   "ra": 14.58931,
+   "dec": 29.74583,
+   "magnitude": 4.46,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "Spica",
+   "aliases": [
+    "Alpha Vir",
+    "HIP65474"
+   ],
+   "name": "Spica",
+   "catalog": "Stars",
+   "type": "Star (B1III-IV)",
+   "ra": 13.41988,
+   "dec": -11.16133,
+   "magnitude": 0.97,
+   "constellation": "Virgo"
+  },
+  {
+   "id": "Sulafat",
+   "aliases": [
+    "Gamma Lyr",
+    "HIP93194"
+   ],
+   "name": "Sulafat",
+   "catalog": "Stars",
+   "type": "Star (B9III)",
+   "ra": 18.98239,
+   "dec": 32.68956,
+   "magnitude": 3.25,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "Sun",
+   "aliases": [
+    "Sol"
+   ],
+   "name": "Sun",
+   "catalog": "Solar System",
+   "type": "Star",
+   "computeAtRuntime": true,
+   "subgalleries": [
+    {
+     "id": "whitelight",
+     "name": "White light",
+     "description": "Standard solar filter view. Photosphere and sunspots."
+    },
+    {
+     "id": "sunspot",
+     "name": "Sunspot close-up",
+     "description": "Zoomed on active regions — umbra, penumbra, granulation."
+    },
+    {
+     "id": "halpha",
+     "name": "Hydrogen-alpha",
+     "description": "656 nm narrowband. Prominences, filaments, chromosphere."
+    },
+    {
+     "id": "eclipse-partial",
+     "name": "Partial eclipse",
+     "description": "Moon partially covering the Sun's disc."
+    },
+    {
+     "id": "eclipse-total",
+     "name": "Total eclipse",
+     "description": "Corona visible during totality."
+    },
+    {
+     "id": "eclipse-annular",
+     "name": "Annular eclipse",
+     "description": "Ring of fire — Moon inside the solar disc but too small to cover it."
+    },
+    {
+     "id": "transit",
+     "name": "Transit",
+     "description": "Mercury or Venus crossing the solar disc."
+    },
+    {
+     "id": "sunrise-sunset",
+     "name": "Sunrise / Sunset",
+     "description": "Horizon shot. Atmospheric reddening, green flash."
+    }
+   ]
+  },
+  {
+   "id": "TR34",
+   "aliases": [
+    "Trumpler 34",
+    "Tr 34"
+   ],
+   "name": "Trumpler 34",
+   "catalog": "Trumpler",
+   "type": "Open Cluster",
+   "ra": 18.68694,
+   "dec": -9.3833,
+   "magnitude": 8.6,
+   "constellation": "Scutum",
+   "size_arcmin": 7.0
+  },
+  {
+   "id": "Tau",
+   "aliases": [
+    "Taurus"
+   ],
+   "name": "Taurus",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 4.7,
+   "dec": 14.9,
+   "magnitude": null,
+   "constellation": "Taurus",
+   "size_arcmin": 1500
+  },
+  {
+   "id": "TauBoo",
+   "aliases": [
+    "Tau Boo",
+    "HR 5185",
+    "HD 120136",
+    "HIP 67275"
+   ],
+   "name": "Tau Boötis",
+   "catalog": "Stars",
+   "type": "Star (F6IV)",
+   "ra": 13.78814,
+   "dec": 17.45691,
+   "magnitude": 4.5,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "ThetaDra",
+   "aliases": [
+    "Theta Draconis",
+    "Theta Dra"
+   ],
+   "name": "Theta Draconis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.04234,
+   "dec": 58.43596,
+   "constellation": "Draco"
+  },
+  {
+   "id": "Thuban",
+   "aliases": [
+    "Alpha Dra",
+    "HIP68756"
+   ],
+   "name": "Thuban",
+   "catalog": "Stars",
+   "type": "Star (A0III, former pole star)",
+   "ra": 14.07315,
+   "dec": 64.37583,
+   "magnitude": 3.65,
+   "constellation": "Draco"
+  },
+  {
+   "id": "Tri",
+   "aliases": [
+    "Triangulum"
+   ],
+   "name": "Triangulum",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 2.0,
+   "dec": 31.5,
+   "magnitude": null,
+   "constellation": "Triangulum",
+   "size_arcmin": 600
+  },
+  {
+   "id": "UMa",
+   "aliases": [
+    "Big Dipper",
+    "Plough",
+    "Ursa Major",
+    "Ursa-Major",
+    "UrsaMajor"
+   ],
+   "name": "Ursa Major",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 11.0,
+   "dec": 50.7,
+   "magnitude": null,
+   "constellation": "Ursa Major",
+   "size_arcmin": 1800
+  },
+  {
+   "id": "UMi",
+   "aliases": [
+    "Little Dipper",
+    "Ursa Minor",
+    "Ursa-Minor",
+    "UrsaMinor"
+   ],
+   "name": "Ursa Minor",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 15.0,
+   "dec": 77.7,
+   "magnitude": null,
+   "constellation": "Ursa Minor",
+   "size_arcmin": 900
+  },
+  {
+   "id": "Unknown",
+   "aliases": [
+    "Unknown",
+    "不明"
+   ],
+   "name": "Unidentified field",
+   "catalog": "Field",
+   "type": "Unidentified",
+   "ra": 18.671805,
+   "dec": -13.593472,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "UpsilonBoo",
+   "aliases": [
+    "Upsilon Boo",
+    "HR 5200",
+    "HD 120477",
+    "HIP 67459"
+   ],
+   "name": "Upsilon Boötis",
+   "catalog": "Stars",
+   "type": "Star (K5III)",
+   "ra": 13.82061,
+   "dec": 15.79753,
+   "magnitude": 4.06,
+   "constellation": "Boötes"
+  },
+  {
+   "id": "Uranus",
+   "aliases": [],
+   "name": "Uranus",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "V1331AQL",
+   "aliases": [
+    "V1331 Aquilae",
+    "V1331 Aql"
+   ],
+   "name": "V1331 Aquilae",
+   "catalog": "Variable Star",
+   "type": "Star",
+   "ra": 18.730269,
+   "dec": -2.27584,
+   "magnitude": null,
+   "constellation": "Aquila",
+   "size_arcmin": null
+  },
+  {
+   "id": "V379Vul",
+   "aliases": [
+    "V379 Vulpeculae",
+    "V379Vulpeculae",
+    "V379 Vul"
+   ],
+   "name": "V379 Vulpeculae",
+   "catalog": "Variable Star",
+   "type": "Star",
+   "ra": 19.7832,
+   "dec": 28.515,
+   "magnitude": null,
+   "constellation": "Vulpecula",
+   "size_arcmin": null
+  },
+  {
+   "id": "V3879Sgr",
+   "aliases": [
+    "V3879 Sagittarii",
+    "V3879Sagittarii"
+   ],
+   "name": "V3879 Sagittarii",
+   "catalog": "Star",
+   "type": "Variable Star",
+   "ra": 18.7,
+   "dec": -20.044444,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "V430SCT",
+   "aliases": [
+    "V430 Scuti",
+    "V430 Sct"
+   ],
+   "name": "V430 Scuti",
+   "catalog": "Variable Star",
+   "type": "Star",
+   "ra": 18.50806,
+   "dec": -13.25,
+   "magnitude": 6.9,
+   "constellation": "Scutum",
+   "size_arcmin": null
+  },
+  {
+   "id": "V4381Sgr",
+   "aliases": [
+    "V4381 Sagittarii",
+    "V4381Sagittarii",
+    "V4381 Sgr"
+   ],
+   "name": "V4381 Sagittarii",
+   "catalog": "Star",
+   "type": "Variable Star",
+   "ra": 17.878889,
+   "dec": -22.090278,
+   "magnitude": null,
+   "constellation": "Sagittarius",
+   "size_arcmin": null
+  },
+  {
+   "id": "Vega",
+   "aliases": [
+    "Alpha Lyr",
+    "HIP91262"
+   ],
+   "name": "Vega",
+   "catalog": "Stars",
+   "type": "Star (A0V)",
+   "ra": 18.61565,
+   "dec": 38.78369,
+   "magnitude": 0.03,
+   "constellation": "Lyra"
+  },
+  {
+   "id": "Venus",
+   "aliases": [],
+   "name": "Venus",
+   "catalog": "Solar System",
+   "type": "Planet",
+   "computeAtRuntime": true
+  },
+  {
+   "id": "Vir",
+   "aliases": [
+    "Virgo"
+   ],
+   "name": "Virgo",
+   "catalog": "Constellation",
+   "type": "Constellation",
+   "ra": 13.4,
+   "dec": -4.2,
+   "magnitude": null,
+   "constellation": "Virgo",
+   "size_arcmin": 2400
+  },
+  {
+   "id": "gHer",
+   "aliases": [
+    "g Her",
+    "30 Her",
+    "HR 6146",
+    "HD 148783",
+    "HIP 80704",
+    "V* g Her"
+   ],
+   "name": "g Herculis",
+   "catalog": "Stars",
+   "type": "Star (M6III, semi-regular variable)",
+   "ra": 16.4773,
+   "dec": 41.8817,
+   "magnitude": 5.0,
+   "constellation": "Hercules"
+  },
+  {
+   "id": "IC2118",
+   "aliases": [],
+   "name": "Witch Head Nebula",
+   "catalog": "IC",
+   "type": "Reflection Nebula",
+   "ra": 5.0333,
+   "dec": -7.9,
+   "magnitude": null,
+   "constellation": "Eridanus",
+   "majAxisArcmin": 180.0,
+   "minAxisArcmin": 60.0,
+   "sizeSource": "commonly cited apparent size 3 x 1 deg (Wikipedia / SIMBAD-era literature)"
+  },
+  {
+   "id": "Acamar",
+   "aliases": [
+    "HIP13847",
+    "HD18622",
+    "HR 897"
+   ],
+   "name": "Acamar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.97102,
+   "dec": -40.30467,
+   "magnitude": 2.88,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Achernar",
+   "aliases": [
+    "Alpha Eri",
+    "HIP7588",
+    "HD10144",
+    "HR 472"
+   ],
+   "name": "Achernar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.62857,
+   "dec": -57.23675,
+   "magnitude": 0.45,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Achird",
+   "aliases": [
+    "Eta Cas",
+    "HIP3821",
+    "HD4614",
+    "HR 219"
+   ],
+   "name": "Achird",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.81841,
+   "dec": 57.81519,
+   "magnitude": 3.46,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Acrab",
+   "aliases": [
+    "Beta Sco",
+    "HIP78820",
+    "HD144217",
+    "HR 5984"
+   ],
+   "name": "Acrab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.09062,
+   "dec": -19.80545,
+   "magnitude": 2.56,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Acrux",
+   "aliases": [
+    "Alpha Cru",
+    "HIP60718",
+    "HD108248",
+    "HR 4730"
+   ],
+   "name": "Acrux",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.4433,
+   "dec": -63.09909,
+   "magnitude": 1.33,
+   "constellation": "Crux",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Acubens",
+   "aliases": [
+    "Alpha Cnc",
+    "HIP44066",
+    "HD76756",
+    "HR 3572"
+   ],
+   "name": "Acubens",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.97478,
+   "dec": 11.8577,
+   "magnitude": 4.26,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Adhafera",
+   "aliases": [
+    "Zeta Leo",
+    "HIP50335",
+    "HD89025",
+    "HR 4031"
+   ],
+   "name": "Adhafera",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.27817,
+   "dec": 23.41731,
+   "magnitude": 3.43,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Adhara",
+   "aliases": [
+    "Epsilon CMa",
+    "HIP33579",
+    "HD52089",
+    "HR 2618"
+   ],
+   "name": "Adhara",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.9771,
+   "dec": -28.97209,
+   "magnitude": 1.5,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Adhil",
+   "aliases": [
+    "Xi And",
+    "HIP6411",
+    "HD8207",
+    "HR 390"
+   ],
+   "name": "Adhil",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.37234,
+   "dec": 45.52878,
+   "magnitude": 4.87,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ain",
+   "aliases": [
+    "Epsilon Tau",
+    "HIP20889",
+    "HD28305",
+    "HR 1409"
+   ],
+   "name": "Ain",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.47694,
+   "dec": 19.18043,
+   "magnitude": 3.53,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ainalrami",
+   "aliases": [
+    "HIP92761",
+    "HD174974",
+    "HR 7116"
+   ],
+   "name": "Ainalrami",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.90283,
+   "dec": -22.74484,
+   "magnitude": 4.86,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aladfar",
+   "aliases": [
+    "Eta Lyr",
+    "HIP94481",
+    "HD180163",
+    "HR 7298"
+   ],
+   "name": "Aladfar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.2293,
+   "dec": 39.14597,
+   "magnitude": 4.43,
+   "constellation": "Lyra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Albaldah",
+   "aliases": [
+    "Pi Sgr",
+    "HIP94141",
+    "HD178524",
+    "HR 7264"
+   ],
+   "name": "Albaldah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.16273,
+   "dec": -21.02361,
+   "magnitude": 2.88,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Albali",
+   "aliases": [
+    "Epsilon Aqr",
+    "HIP102618",
+    "HD198001",
+    "HR 7950"
+   ],
+   "name": "Albali",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.7946,
+   "dec": -9.49578,
+   "magnitude": 3.78,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alchiba",
+   "aliases": [
+    "Alpha Crv",
+    "HIP59199",
+    "HD105452",
+    "HR 4623"
+   ],
+   "name": "Alchiba",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.14023,
+   "dec": -24.72887,
+   "magnitude": 4.02,
+   "constellation": "Corvus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alcor",
+   "aliases": [
+    "HIP65477",
+    "HD116842",
+    "HR 5062"
+   ],
+   "name": "Alcor",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 13.42043,
+   "dec": 54.98795,
+   "magnitude": 3.99,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alcyone",
+   "aliases": [
+    "Eta Tau",
+    "HIP17702",
+    "HD23630",
+    "HR 1165"
+   ],
+   "name": "Alcyone",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.79141,
+   "dec": 24.10514,
+   "magnitude": 2.85,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alderamin",
+   "aliases": [
+    "Alpha Cep",
+    "HIP105199",
+    "HD203280",
+    "HR 8162"
+   ],
+   "name": "Alderamin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.30966,
+   "dec": 62.58557,
+   "magnitude": 2.45,
+   "constellation": "Cepheus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aldhanab",
+   "aliases": [
+    "Gamma Gru",
+    "HIP108085",
+    "HD207971",
+    "HR 8353"
+   ],
+   "name": "Aldhanab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.89881,
+   "dec": -37.36485,
+   "magnitude": 3.0,
+   "constellation": "Grus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aldhibah",
+   "aliases": [
+    "Zeta Dra",
+    "HIP83895",
+    "HD155763",
+    "HR 6396"
+   ],
+   "name": "Aldhibah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.14644,
+   "dec": 65.71468,
+   "magnitude": 3.17,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aldulfin",
+   "aliases": [
+    "Epsilon Del",
+    "HIP101421",
+    "HD195810",
+    "HR 7852"
+   ],
+   "name": "Aldulfin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.55355,
+   "dec": 11.30326,
+   "magnitude": 4.03,
+   "constellation": "Delphinus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alfirk",
+   "aliases": [
+    "Beta Cep",
+    "HIP106032",
+    "HD205021",
+    "HR 8238"
+   ],
+   "name": "Alfirk",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.47767,
+   "dec": 70.56072,
+   "magnitude": 3.23,
+   "constellation": "Cepheus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Algedi",
+   "aliases": [
+    "HIP100064",
+    "HD192947",
+    "HR 7754"
+   ],
+   "name": "Algedi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.3009,
+   "dec": -12.54485,
+   "magnitude": 3.58,
+   "constellation": "Capricornus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Algenib",
+   "aliases": [
+    "Gamma Peg",
+    "HIP1067",
+    "HD886",
+    "HR 39"
+   ],
+   "name": "Algenib",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.2206,
+   "dec": 15.18359,
+   "magnitude": 2.83,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Algieba",
+   "aliases": [
+    "HIP50583",
+    "HD89484",
+    "HR 4057"
+   ],
+   "name": "Algieba",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.33288,
+   "dec": 19.84149,
+   "magnitude": 2.61,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Algorab",
+   "aliases": [
+    "Delta Crv",
+    "HIP60965",
+    "HD108767",
+    "HR 4757"
+   ],
+   "name": "Algorab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.49774,
+   "dec": -16.51543,
+   "magnitude": 2.94,
+   "constellation": "Corvus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alhena",
+   "aliases": [
+    "Gamma Gem",
+    "HIP31681",
+    "HD47105",
+    "HR 2421"
+   ],
+   "name": "Alhena",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.62853,
+   "dec": 16.39928,
+   "magnitude": 1.93,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aljanah",
+   "aliases": [
+    "Epsilon Cyg",
+    "HIP102488",
+    "HD197989",
+    "HR 7949"
+   ],
+   "name": "Aljanah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.77019,
+   "dec": 33.97026,
+   "magnitude": 2.48,
+   "constellation": "Cygnus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alkalurops",
+   "aliases": [
+    "HIP75411",
+    "HD137391",
+    "HR 5733"
+   ],
+   "name": "Alkalurops",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.40817,
+   "dec": 37.37717,
+   "magnitude": 4.31,
+   "constellation": "Bootes",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alkaphrah",
+   "aliases": [
+    "Kappa UMa",
+    "HIP44471",
+    "HD77327",
+    "HR 3594"
+   ],
+   "name": "Alkaphrah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.06042,
+   "dec": 47.15653,
+   "magnitude": 4.16,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alkarab",
+   "aliases": [
+    "Upsilon Peg",
+    "HIP115623",
+    "HD220657",
+    "HR 8905"
+   ],
+   "name": "Alkarab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.423,
+   "dec": 23.4041,
+   "magnitude": 4.42,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alkes",
+   "aliases": [
+    "Alpha Crt",
+    "HIP53740",
+    "HD95272",
+    "HR 4287"
+   ],
+   "name": "Alkes",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.99624,
+   "dec": -18.29878,
+   "magnitude": 4.08,
+   "constellation": "Crater",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Almaaz",
+   "aliases": [
+    "Epsilon Aur",
+    "HIP23416",
+    "HD31964",
+    "HR 1605"
+   ],
+   "name": "Almaaz",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.03281,
+   "dec": 43.82331,
+   "magnitude": 3.03,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Almach",
+   "aliases": [
+    "Gamma And",
+    "HIP9640",
+    "HD12533",
+    "HR 603"
+   ],
+   "name": "Almach",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.06499,
+   "dec": 42.32973,
+   "magnitude": 2.1,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alnair",
+   "aliases": [
+    "Alpha Gru",
+    "HIP109268",
+    "HD209952",
+    "HR 8425"
+   ],
+   "name": "Alnair",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.13722,
+   "dec": -46.96097,
+   "magnitude": 1.73,
+   "constellation": "Grus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alnasl",
+   "aliases": [
+    "HIP88635",
+    "HD165135",
+    "HR 6746"
+   ],
+   "name": "Alnasl",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.0968,
+   "dec": -30.4241,
+   "magnitude": 2.98,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alnilam",
+   "aliases": [
+    "Epsilon Ori",
+    "HIP26311",
+    "HD37128",
+    "HR 1903"
+   ],
+   "name": "Alnilam",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.60356,
+   "dec": -1.20192,
+   "magnitude": 1.69,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alnitak",
+   "aliases": [
+    "Zeta Ori",
+    "HIP26727",
+    "HD37742",
+    "HR 1948"
+   ],
+   "name": "Alnitak",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.67931,
+   "dec": -1.94257,
+   "magnitude": 1.74,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alniyat",
+   "aliases": [
+    "Sigma Sco",
+    "HIP80112",
+    "HD147165",
+    "HR 6084"
+   ],
+   "name": "Alniyat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.35314,
+   "dec": -25.59279,
+   "magnitude": 2.9,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alphard",
+   "aliases": [
+    "Alpha Hya",
+    "HIP46390",
+    "HD81797",
+    "HR 3748"
+   ],
+   "name": "Alphard",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.45979,
+   "dec": -8.6586,
+   "magnitude": 1.99,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alphecca",
+   "aliases": [
+    "Alpha CrB",
+    "HIP76267",
+    "HD139006",
+    "HR 5793"
+   ],
+   "name": "Alphecca",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.57813,
+   "dec": 26.71469,
+   "magnitude": 2.22,
+   "constellation": "Corona Borealis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alpheratz",
+   "aliases": [
+    "Alpha And",
+    "HIP677",
+    "HD358",
+    "HR 15"
+   ],
+   "name": "Alpheratz",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.13979,
+   "dec": 29.09043,
+   "magnitude": 2.07,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alpherg",
+   "aliases": [
+    "Eta Psc",
+    "HIP7097",
+    "HD9270",
+    "HR 437"
+   ],
+   "name": "Alpherg",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.52472,
+   "dec": 15.34582,
+   "magnitude": 3.83,
+   "constellation": "Pisces",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alrakis",
+   "aliases": [
+    "Mu Dra",
+    "HIP83608",
+    "HD154906",
+    "HR 6370"
+   ],
+   "name": "Alrakis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.08892,
+   "dec": 54.47008,
+   "magnitude": 5.55,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alrescha",
+   "aliases": [
+    "Alpha Psc",
+    "HIP9487",
+    "HD12446",
+    "HR 596"
+   ],
+   "name": "Alrescha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.03412,
+   "dec": 2.76374,
+   "magnitude": 3.82,
+   "constellation": "Pisces",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alruba",
+   "aliases": [
+    "HIP86782",
+    "HD161693",
+    "HR 6618"
+   ],
+   "name": "Alruba",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.7331,
+   "dec": 53.80172,
+   "magnitude": 5.75,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alsafi",
+   "aliases": [
+    "Sigma Dra",
+    "HIP96100",
+    "HD185144",
+    "HR 7462"
+   ],
+   "name": "Alsafi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.53933,
+   "dec": 69.66118,
+   "magnitude": 4.67,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alsciaukat",
+   "aliases": [
+    "HIP41075",
+    "HD70272",
+    "HR 3275"
+   ],
+   "name": "Alsciaukat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.38059,
+   "dec": 43.18813,
+   "magnitude": 4.25,
+   "constellation": "Lynx",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alsephina",
+   "aliases": [
+    "Delta Vel",
+    "HIP42913",
+    "HD74956",
+    "HR 3485"
+   ],
+   "name": "Alsephina",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.74506,
+   "dec": -54.70882,
+   "magnitude": 1.99,
+   "constellation": "Vela",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alshain",
+   "aliases": [
+    "Beta Aql",
+    "HIP98036",
+    "HD188512",
+    "HR 7602"
+   ],
+   "name": "Alshain",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.92189,
+   "dec": 6.40676,
+   "magnitude": 3.71,
+   "constellation": "Aquila",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alshat",
+   "aliases": [
+    "Nu Cap",
+    "HIP100310",
+    "HD193432",
+    "HR 7773"
+   ],
+   "name": "Alshat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.34439,
+   "dec": -12.75908,
+   "magnitude": 4.77,
+   "constellation": "Capricornus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Altais",
+   "aliases": [
+    "Delta Dra",
+    "HIP94376",
+    "HD180711",
+    "HR 7310"
+   ],
+   "name": "Altais",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.20925,
+   "dec": 67.66154,
+   "magnitude": 3.07,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alterf",
+   "aliases": [
+    "Lambda Leo",
+    "HIP46750",
+    "HD82308",
+    "HR 3773"
+   ],
+   "name": "Alterf",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.52867,
+   "dec": 22.96797,
+   "magnitude": 4.32,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aludra",
+   "aliases": [
+    "Eta CMa",
+    "HIP35904",
+    "HD58350",
+    "HR 2827"
+   ],
+   "name": "Aludra",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.40158,
+   "dec": -29.30311,
+   "magnitude": 2.45,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "AlulaAustralis",
+   "aliases": [
+    "Xi UMa",
+    "HIP55203",
+    "HD98231",
+    "HR 4375"
+   ],
+   "name": "Alula Australis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.30303,
+   "dec": 31.52916,
+   "magnitude": 4.41,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "AlulaBorealis",
+   "aliases": [
+    "Nu UMa",
+    "HIP55219",
+    "HD98262",
+    "HR 4377"
+   ],
+   "name": "Alula Borealis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.30798,
+   "dec": 33.0943,
+   "magnitude": 3.49,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alya",
+   "aliases": [
+    "HIP92946",
+    "HD175638",
+    "HR 7141"
+   ],
+   "name": "Alya",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.937,
+   "dec": 4.2036,
+   "magnitude": 4.62,
+   "constellation": "Serpens",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Alzirr",
+   "aliases": [
+    "Xi Gem",
+    "HIP32362",
+    "HD48737",
+    "HR 2484"
+   ],
+   "name": "Alzirr",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.75482,
+   "dec": 12.89559,
+   "magnitude": 3.35,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ancha",
+   "aliases": [
+    "Theta Aqr",
+    "HIP110003",
+    "HD211391",
+    "HR 8499"
+   ],
+   "name": "Ancha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.28057,
+   "dec": -7.78329,
+   "magnitude": 4.17,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Angetenar",
+   "aliases": [
+    "HIP13288",
+    "HD17824",
+    "HR 850"
+   ],
+   "name": "Angetenar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.85064,
+   "dec": -21.00402,
+   "magnitude": 4.76,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ankaa",
+   "aliases": [
+    "Alpha Phe",
+    "HIP2081",
+    "HD2261",
+    "HR 99"
+   ],
+   "name": "Ankaa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.43806,
+   "dec": -42.30608,
+   "magnitude": 2.4,
+   "constellation": "Phoenix",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Anser",
+   "aliases": [
+    "Alpha Vul",
+    "HIP95771",
+    "HD183439",
+    "HR 7405"
+   ],
+   "name": "Anser",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.47843,
+   "dec": 24.6649,
+   "magnitude": 4.44,
+   "constellation": "Vulpecula",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "ArkabPosterior",
+   "aliases": [
+    "HIP95294",
+    "HD181623",
+    "HR 7343"
+   ],
+   "name": "Arkab Posterior",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.38698,
+   "dec": -44.79978,
+   "magnitude": 4.27,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "ArkabPrior",
+   "aliases": [
+    "HIP95241",
+    "HD181454",
+    "HR 7337"
+   ],
+   "name": "Arkab Prior",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.3773,
+   "dec": -44.45896,
+   "magnitude": 3.96,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Arneb",
+   "aliases": [
+    "Alpha Lep",
+    "HIP25985",
+    "HD36673",
+    "HR 1865"
+   ],
+   "name": "Arneb",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.5455,
+   "dec": -17.82229,
+   "magnitude": 2.58,
+   "constellation": "Lepus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ascella",
+   "aliases": [
+    "Zeta Sgr",
+    "HIP93506",
+    "HD176687",
+    "HR 7194"
+   ],
+   "name": "Ascella",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.04354,
+   "dec": -29.88006,
+   "magnitude": 2.6,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "AsellusAustralis",
+   "aliases": [
+    "Delta Cnc",
+    "HIP42911",
+    "HD74442",
+    "HR 3461"
+   ],
+   "name": "Asellus Australis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.74475,
+   "dec": 18.15431,
+   "magnitude": 3.94,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "AsellusBorealis",
+   "aliases": [
+    "Gamma Cnc",
+    "HIP42806",
+    "HD74198",
+    "HR 3449"
+   ],
+   "name": "Asellus Borealis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.72143,
+   "dec": 21.4685,
+   "magnitude": 4.66,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ashlesha",
+   "aliases": [
+    "Epsilon Hya",
+    "HIP43109",
+    "HD74874",
+    "HR 3482"
+   ],
+   "name": "Ashlesha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.77959,
+   "dec": 6.41881,
+   "magnitude": 3.49,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Aspidiske",
+   "aliases": [
+    "Iota Car",
+    "HIP45556",
+    "HD80404",
+    "HR 3699"
+   ],
+   "name": "Aspidiske",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.28484,
+   "dec": -59.27523,
+   "magnitude": 2.21,
+   "constellation": "Carina",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Asterope",
+   "aliases": [
+    "HIP17579",
+    "HD23432",
+    "HR 1151"
+   ],
+   "name": "Asterope",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.76513,
+   "dec": 24.55451,
+   "magnitude": 5.76,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Athebyne",
+   "aliases": [
+    "Eta Dra",
+    "HIP80331",
+    "HD148387",
+    "HR 6132"
+   ],
+   "name": "Athebyne",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.39986,
+   "dec": 61.51421,
+   "magnitude": 2.73,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Atik",
+   "aliases": [
+    "Omicron Per",
+    "HIP17448",
+    "HD23180",
+    "HR 1131"
+   ],
+   "name": "Atik",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.73865,
+   "dec": 32.28824,
+   "magnitude": 3.84,
+   "constellation": "Perseus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Atlas",
+   "aliases": [
+    "HIP17847",
+    "HD23850",
+    "HR 1178"
+   ],
+   "name": "Atlas",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.81937,
+   "dec": 24.05342,
+   "magnitude": 3.62,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Atria",
+   "aliases": [
+    "Alpha TrA",
+    "HIP82273",
+    "HD150798",
+    "HR 6217"
+   ],
+   "name": "Atria",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.81108,
+   "dec": -69.02771,
+   "magnitude": 1.91,
+   "constellation": "Triangulum Australe",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Avior",
+   "aliases": [
+    "Epsilon Car",
+    "HIP41037",
+    "HD71129",
+    "HR 3307"
+   ],
+   "name": "Avior",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.37523,
+   "dec": -59.50948,
+   "magnitude": 1.86,
+   "constellation": "Carina",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Azelfafage",
+   "aliases": [
+    "HIP107136",
+    "HD206672",
+    "HR 8301"
+   ],
+   "name": "Azelfafage",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.70157,
+   "dec": 51.18962,
+   "magnitude": 4.69,
+   "constellation": "Cygnus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Azha",
+   "aliases": [
+    "Eta Eri",
+    "HIP13701",
+    "HD18322",
+    "HR 874"
+   ],
+   "name": "Azha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.94046,
+   "dec": -8.89814,
+   "magnitude": 3.89,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Azmidi",
+   "aliases": [
+    "Xi Pup",
+    "HIP38170",
+    "HD63700",
+    "HR 3045"
+   ],
+   "name": "Azmidi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.82157,
+   "dec": -24.85979,
+   "magnitude": 3.45,
+   "constellation": "Puppis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "BatenKaitos",
+   "aliases": [
+    "Zeta Cet",
+    "HIP8645",
+    "HD11353",
+    "HR 539"
+   ],
+   "name": "Baten Kaitos",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.85768,
+   "dec": -10.33504,
+   "magnitude": 3.74,
+   "constellation": "Cetus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Beemim",
+   "aliases": [
+    "HIP20535",
+    "HD28028",
+    "HR 1393"
+   ],
+   "name": "Beemim",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.40062,
+   "dec": -34.01685,
+   "magnitude": 3.97,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Beid",
+   "aliases": [
+    "HIP19587",
+    "HD26574",
+    "HR 1298"
+   ],
+   "name": "Beid",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.19776,
+   "dec": -6.83758,
+   "magnitude": 4.04,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Bellatrix",
+   "aliases": [
+    "Gamma Ori",
+    "HIP25336",
+    "HD35468",
+    "HR 1790"
+   ],
+   "name": "Bellatrix",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.41885,
+   "dec": 6.3497,
+   "magnitude": 1.64,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Bharani",
+   "aliases": [
+    "HIP13209",
+    "HD17573",
+    "HR 838"
+   ],
+   "name": "Bharani",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.83306,
+   "dec": 27.26051,
+   "magnitude": 3.61,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Biham",
+   "aliases": [
+    "Theta Peg",
+    "HIP109427",
+    "HD210418",
+    "HR 8450"
+   ],
+   "name": "Biham",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.17,
+   "dec": 6.19786,
+   "magnitude": 3.52,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Botein",
+   "aliases": [
+    "Delta Ari",
+    "HIP14838",
+    "HD19787",
+    "HR 951"
+   ],
+   "name": "Botein",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.19382,
+   "dec": 19.72667,
+   "magnitude": 4.35,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Brachium",
+   "aliases": [
+    "Sigma Lib",
+    "HIP73714",
+    "HD133216",
+    "HR 5603"
+   ],
+   "name": "Brachium",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.06784,
+   "dec": -25.28196,
+   "magnitude": 3.25,
+   "constellation": "Libra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Bunda",
+   "aliases": [
+    "Xi Aqr",
+    "HIP106786",
+    "HD205767",
+    "HR 8264"
+   ],
+   "name": "Bunda",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.6292,
+   "dec": -7.8542,
+   "magnitude": 4.8,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Canopus",
+   "aliases": [
+    "Alpha Car",
+    "HIP30438",
+    "HD45348",
+    "HR 2326"
+   ],
+   "name": "Canopus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.3992,
+   "dec": -52.69566,
+   "magnitude": -0.62,
+   "constellation": "Carina",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Caph",
+   "aliases": [
+    "Beta Cas",
+    "HIP746",
+    "HD432",
+    "HR 21"
+   ],
+   "name": "Caph",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.15297,
+   "dec": 59.14978,
+   "magnitude": 2.28,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Castula",
+   "aliases": [
+    "HIP4422",
+    "HD5395",
+    "HR 265"
+   ],
+   "name": "Castula",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.94442,
+   "dec": 59.18106,
+   "magnitude": 4.62,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Cebalrai",
+   "aliases": [
+    "Beta Oph",
+    "HIP86742",
+    "HD161096",
+    "HR 6603"
+   ],
+   "name": "Cebalrai",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.72454,
+   "dec": 4.5673,
+   "magnitude": 2.76,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Celaeno",
+   "aliases": [
+    "HIP17489",
+    "HD23288",
+    "HR 1140"
+   ],
+   "name": "Celaeno",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.74673,
+   "dec": 24.28947,
+   "magnitude": 5.45,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Cervantes",
+   "aliases": [
+    "Mu Ara",
+    "HIP86796",
+    "HD160691",
+    "HR 6585"
+   ],
+   "name": "Cervantes",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.73575,
+   "dec": -51.83405,
+   "magnitude": 5.15,
+   "constellation": "Ara",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Chalawan",
+   "aliases": [
+    "HIP53721",
+    "HD95128",
+    "HR 4277"
+   ],
+   "name": "Chalawan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.9911,
+   "dec": 40.43026,
+   "magnitude": 5.03,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Chamukuy",
+   "aliases": [
+    "HIP20894",
+    "HD28319",
+    "HR 1412"
+   ],
+   "name": "Chamukuy",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.47771,
+   "dec": 15.87088,
+   "magnitude": 3.73,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Chara",
+   "aliases": [
+    "Beta CVn",
+    "HIP61317",
+    "HD109358",
+    "HR 4785"
+   ],
+   "name": "Chara",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.56237,
+   "dec": 41.35748,
+   "magnitude": 4.24,
+   "constellation": "Canes Venatici",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Chertan",
+   "aliases": [
+    "Theta Leo",
+    "HIP54879",
+    "HD97633",
+    "HR 4359"
+   ],
+   "name": "Chertan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.23733,
+   "dec": 15.42957,
+   "magnitude": 3.33,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Copernicus",
+   "aliases": [
+    "HIP43587",
+    "HD75732",
+    "HR 3522"
+   ],
+   "name": "Copernicus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.87661,
+   "dec": 28.33082,
+   "magnitude": 5.95,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "CorCaroli",
+   "aliases": [
+    "HIP63125",
+    "HD112413",
+    "HR 4915"
+   ],
+   "name": "Cor Caroli",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.9338,
+   "dec": 38.31838,
+   "magnitude": 2.89,
+   "constellation": "Canes Venatici",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Cujam",
+   "aliases": [
+    "Omega Her",
+    "HIP80463",
+    "HD148112",
+    "HR 6117"
+   ],
+   "name": "Cujam",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.4236,
+   "dec": 14.03327,
+   "magnitude": 4.57,
+   "constellation": "Hercules",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Cursa",
+   "aliases": [
+    "Beta Eri",
+    "HIP23875",
+    "HD33111",
+    "HR 1666"
+   ],
+   "name": "Cursa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.13083,
+   "dec": -5.08645,
+   "magnitude": 2.78,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Dabih",
+   "aliases": [
+    "HIP100345",
+    "HD193495",
+    "HR 7776"
+   ],
+   "name": "Dabih",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.35019,
+   "dec": -14.7814,
+   "magnitude": 3.05,
+   "constellation": "Capricornus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Dalim",
+   "aliases": [
+    "Alpha For",
+    "HIP14879",
+    "HD20010",
+    "HR 963"
+   ],
+   "name": "Dalim",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.20126,
+   "dec": -28.98762,
+   "magnitude": 3.86,
+   "constellation": "Fornax",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "DenebAlgedi",
+   "aliases": [
+    "Delta Cap",
+    "HIP107556",
+    "HD207098",
+    "HR 8322"
+   ],
+   "name": "Deneb Algedi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.78401,
+   "dec": -16.12729,
+   "magnitude": 2.85,
+   "constellation": "Capricornus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Denebola",
+   "aliases": [
+    "Beta Leo",
+    "HIP57632",
+    "HD102647",
+    "HR 4534"
+   ],
+   "name": "Denebola",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.81766,
+   "dec": 14.57206,
+   "magnitude": 2.14,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Diadem",
+   "aliases": [
+    "Alpha Com",
+    "HIP64241",
+    "HD114378",
+    "HR 4968"
+   ],
+   "name": "Diadem",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 13.16647,
+   "dec": 17.52945,
+   "magnitude": 4.85,
+   "constellation": "Coma Berenices",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Diphda",
+   "aliases": [
+    "Beta Cet",
+    "HIP3419",
+    "HD4128",
+    "HR 188"
+   ],
+   "name": "Diphda",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.72649,
+   "dec": -17.98661,
+   "magnitude": 2.04,
+   "constellation": "Cetus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Dschubba",
+   "aliases": [
+    "Delta Sco",
+    "HIP78401",
+    "HD143275",
+    "HR 5953"
+   ],
+   "name": "Dschubba",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.00556,
+   "dec": -22.62171,
+   "magnitude": 2.29,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Dziban",
+   "aliases": [
+    "HIP86614",
+    "HD162003",
+    "HR 6636"
+   ],
+   "name": "Dziban",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.69899,
+   "dec": 72.14885,
+   "magnitude": 4.57,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Edasich",
+   "aliases": [
+    "Iota Dra",
+    "HIP75458",
+    "HD137759",
+    "HR 5744"
+   ],
+   "name": "Edasich",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.41549,
+   "dec": 58.96606,
+   "magnitude": 3.29,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Electra",
+   "aliases": [
+    "HIP17499",
+    "HD23302",
+    "HR 1142"
+   ],
+   "name": "Electra",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.74793,
+   "dec": 24.11334,
+   "magnitude": 3.72,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Elgafar",
+   "aliases": [
+    "Phi Vir",
+    "HIP70755",
+    "HD126868",
+    "HR 5409"
+   ],
+   "name": "Elgafar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.47004,
+   "dec": -2.22796,
+   "magnitude": 4.84,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Elkurud",
+   "aliases": [
+    "Theta Col",
+    "HIP29034",
+    "HD42167",
+    "HR 2177"
+   ],
+   "name": "Elkurud",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.12545,
+   "dec": -37.25292,
+   "magnitude": 5.0,
+   "constellation": "Columba",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Elnath",
+   "aliases": [
+    "Beta Tau",
+    "HIP25428",
+    "HD35497",
+    "HR 1791"
+   ],
+   "name": "Elnath",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.4382,
+   "dec": 28.60745,
+   "magnitude": 1.65,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Eltanin",
+   "aliases": [
+    "Gamma Dra",
+    "HIP87833",
+    "HD164058",
+    "HR 6705"
+   ],
+   "name": "Eltanin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.94344,
+   "dec": 51.4889,
+   "magnitude": 2.24,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Enif",
+   "aliases": [
+    "Epsilon Peg",
+    "HIP107315",
+    "HD206778",
+    "HR 8308"
+   ],
+   "name": "Enif",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.73643,
+   "dec": 9.87501,
+   "magnitude": 2.38,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Errai",
+   "aliases": [
+    "Gamma Cep",
+    "HIP116727",
+    "HD222404",
+    "HR 8974"
+   ],
+   "name": "Errai",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.65578,
+   "dec": 77.63231,
+   "magnitude": 3.21,
+   "constellation": "Cepheus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fafnir",
+   "aliases": [
+    "HIP90344",
+    "HD170693",
+    "HR 6945"
+   ],
+   "name": "Fafnir",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.43309,
+   "dec": 65.56348,
+   "magnitude": 4.82,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fang",
+   "aliases": [
+    "Pi Sco",
+    "HIP78265",
+    "HD143018",
+    "HR 5944"
+   ],
+   "name": "Fang",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.98086,
+   "dec": -26.11411,
+   "magnitude": 2.89,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fawaris",
+   "aliases": [
+    "Delta Cyg",
+    "HIP97165",
+    "HD186882",
+    "HR 7528"
+   ],
+   "name": "Fawaris",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.74958,
+   "dec": 45.13081,
+   "magnitude": 2.9,
+   "constellation": "Cygnus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Felis",
+   "aliases": [
+    "HIP48615",
+    "HD85951",
+    "HR 3923"
+   ],
+   "name": "Felis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.9145,
+   "dec": -19.00934,
+   "magnitude": 4.94,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fulu",
+   "aliases": [
+    "Zeta Cas",
+    "HIP2920",
+    "HD3360",
+    "HR 153"
+   ],
+   "name": "Fulu",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.61619,
+   "dec": 53.89691,
+   "magnitude": 3.69,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fumalsamakah",
+   "aliases": [
+    "Beta Psc",
+    "HIP113889",
+    "HD217891",
+    "HR 8773"
+   ],
+   "name": "Fumalsamakah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.06461,
+   "dec": 3.82004,
+   "magnitude": 4.48,
+   "constellation": "Pisces",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Furud",
+   "aliases": [
+    "Zeta CMa",
+    "HIP30122",
+    "HD44402",
+    "HR 2282"
+   ],
+   "name": "Furud",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.33855,
+   "dec": -30.06337,
+   "magnitude": 3.02,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Fuyue",
+   "aliases": [
+    "HIP87261",
+    "HD161892",
+    "HR 6630"
+   ],
+   "name": "Fuyue",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.83097,
+   "dec": -37.0433,
+   "magnitude": 3.19,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Gacrux",
+   "aliases": [
+    "Gamma Cru",
+    "HIP61084",
+    "HD108903",
+    "HR 4763"
+   ],
+   "name": "Gacrux",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.51943,
+   "dec": -57.11321,
+   "magnitude": 1.59,
+   "constellation": "Crux",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Giausar",
+   "aliases": [
+    "Lambda Dra",
+    "HIP56211",
+    "HD100029",
+    "HR 4434"
+   ],
+   "name": "Giausar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.52339,
+   "dec": 69.33107,
+   "magnitude": 3.82,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Gienah",
+   "aliases": [
+    "Gamma Crv",
+    "HIP59803",
+    "HD106625",
+    "HR 4662"
+   ],
+   "name": "Gienah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.26344,
+   "dec": -17.54193,
+   "magnitude": 2.58,
+   "constellation": "Corvus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ginan",
+   "aliases": [
+    "Epsilon Cru",
+    "HIP60260",
+    "HD107446",
+    "HR 4700"
+   ],
+   "name": "Ginan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.356,
+   "dec": -60.40115,
+   "magnitude": 3.59,
+   "constellation": "Crux",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Gomeisa",
+   "aliases": [
+    "Beta CMi",
+    "HIP36188",
+    "HD58715",
+    "HR 2845"
+   ],
+   "name": "Gomeisa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.45251,
+   "dec": 8.28932,
+   "magnitude": 2.89,
+   "constellation": "Canis Minor",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Grumium",
+   "aliases": [
+    "Xi Dra",
+    "HIP87585",
+    "HD163588",
+    "HR 6688"
+   ],
+   "name": "Grumium",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.89215,
+   "dec": 56.87265,
+   "magnitude": 3.73,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Gudja",
+   "aliases": [
+    "Kappa Ser",
+    "HIP77450",
+    "HD141477",
+    "HR 5879"
+   ],
+   "name": "Gudja",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.81233,
+   "dec": 18.14156,
+   "magnitude": 4.09,
+   "constellation": "Serpens",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Guniibuu",
+   "aliases": [
+    "HIP84405",
+    "HD155886",
+    "HR 6402"
+   ],
+   "name": "Guniibuu",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.25586,
+   "dec": -26.59889,
+   "magnitude": 5.07,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Hadar",
+   "aliases": [
+    "Beta Cen",
+    "HIP68702",
+    "HD122451",
+    "HR 5267"
+   ],
+   "name": "Hadar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.06372,
+   "dec": -60.37304,
+   "magnitude": 0.61,
+   "constellation": "Centaurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Haedus",
+   "aliases": [
+    "Eta Aur",
+    "HIP23767",
+    "HD32630",
+    "HR 1641"
+   ],
+   "name": "Haedus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.10858,
+   "dec": 41.23448,
+   "magnitude": 3.18,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Hamal",
+   "aliases": [
+    "Alpha Ari",
+    "HIP9884",
+    "HD12929",
+    "HR 617"
+   ],
+   "name": "Hamal",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.11956,
+   "dec": 23.46242,
+   "magnitude": 2.01,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Hassaleh",
+   "aliases": [
+    "Iota Aur",
+    "HIP23015",
+    "HD31398",
+    "HR 1577"
+   ],
+   "name": "Hassaleh",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.94989,
+   "dec": 33.1661,
+   "magnitude": 2.69,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Hatysa",
+   "aliases": [
+    "Iota Ori",
+    "HIP26241",
+    "HD37043",
+    "HR 1899"
+   ],
+   "name": "Hatysa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.59055,
+   "dec": -5.9099,
+   "magnitude": 2.8,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Helvetios",
+   "aliases": [
+    "HIP113357",
+    "HD217014",
+    "HR 8729"
+   ],
+   "name": "Helvetios",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.95777,
+   "dec": 20.76883,
+   "magnitude": 5.49,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Heze",
+   "aliases": [
+    "Zeta Vir",
+    "HIP66249",
+    "HD118098",
+    "HR 5107"
+   ],
+   "name": "Heze",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 13.57822,
+   "dec": -0.59582,
+   "magnitude": 3.38,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Homam",
+   "aliases": [
+    "Zeta Peg",
+    "HIP112029",
+    "HD214923",
+    "HR 8634"
+   ],
+   "name": "Homam",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.69103,
+   "dec": 10.83136,
+   "magnitude": 3.41,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Iklil",
+   "aliases": [
+    "Rho Sco",
+    "HIP78104",
+    "HD142669",
+    "HR 5928"
+   ],
+   "name": "Iklil",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.94808,
+   "dec": -29.21407,
+   "magnitude": 3.87,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Imai",
+   "aliases": [
+    "Delta Cru",
+    "HIP59747",
+    "HD106490",
+    "HR 4656"
+   ],
+   "name": "Imai",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.25242,
+   "dec": -58.74893,
+   "magnitude": 2.75,
+   "constellation": "Crux",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Intercrus",
+   "aliases": [
+    "HIP46471",
+    "HD81688",
+    "HR 3743"
+   ],
+   "name": "Intercrus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.47777,
+   "dec": 45.60148,
+   "magnitude": 5.41,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Izar",
+   "aliases": [
+    "Epsilon Boo",
+    "HIP72105",
+    "HD129988",
+    "HR 5506"
+   ],
+   "name": "Izar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.74978,
+   "dec": 27.07421,
+   "magnitude": 2.35,
+   "constellation": "Bootes",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Jabbah",
+   "aliases": [
+    "Nu Sco",
+    "HIP79374",
+    "HD145502",
+    "HR 6027"
+   ],
+   "name": "Jabbah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.19993,
+   "dec": -19.46071,
+   "magnitude": 4.5,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Jishui",
+   "aliases": [
+    "Omicron Gem",
+    "HIP37265",
+    "HD61110",
+    "HR 2930"
+   ],
+   "name": "Jishui",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.65276,
+   "dec": 34.58435,
+   "magnitude": 4.89,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kaffaljidhma",
+   "aliases": [
+    "Gamma Cet",
+    "HIP12706",
+    "HD16970",
+    "HR 804"
+   ],
+   "name": "Kaffaljidhma",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.72168,
+   "dec": 3.23582,
+   "magnitude": 3.56,
+   "constellation": "Cetus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kang",
+   "aliases": [
+    "Kappa Vir",
+    "HIP69427",
+    "HD124294",
+    "HR 5315"
+   ],
+   "name": "Kang",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.21493,
+   "dec": -10.2737,
+   "magnitude": 4.18,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "KausAustralis",
+   "aliases": [
+    "Epsilon Sgr",
+    "HIP90185",
+    "HD169022",
+    "HR 6879"
+   ],
+   "name": "Kaus Australis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.40287,
+   "dec": -34.38462,
+   "magnitude": 1.79,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "KausMedia",
+   "aliases": [
+    "Delta Sgr",
+    "HIP89931",
+    "HD168454",
+    "HR 6859"
+   ],
+   "name": "Kaus Media",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.3499,
+   "dec": -29.8281,
+   "magnitude": 2.72,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Keid",
+   "aliases": [
+    "HIP19849",
+    "HD26965",
+    "HR 1325"
+   ],
+   "name": "Keid",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.25453,
+   "dec": -7.65287,
+   "magnitude": 4.43,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Khambalia",
+   "aliases": [
+    "Lambda Vir",
+    "HIP69974",
+    "HD125337",
+    "HR 5359"
+   ],
+   "name": "Khambalia",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.3185,
+   "dec": -13.3711,
+   "magnitude": 4.52,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kitalpha",
+   "aliases": [
+    "Alpha Equ",
+    "HIP104987",
+    "HD202447",
+    "HR 8131"
+   ],
+   "name": "Kitalpha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.26373,
+   "dec": 5.24787,
+   "magnitude": 3.92,
+   "constellation": "Equuleus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kochab",
+   "aliases": [
+    "Beta UMi",
+    "HIP72607",
+    "HD131873",
+    "HR 5563"
+   ],
+   "name": "Kochab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.84509,
+   "dec": 74.1555,
+   "magnitude": 2.07,
+   "constellation": "Ursa Minor",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kraz",
+   "aliases": [
+    "Beta Crv",
+    "HIP61359",
+    "HD109379",
+    "HR 4786"
+   ],
+   "name": "Kraz",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.57312,
+   "dec": -23.39676,
+   "magnitude": 2.65,
+   "constellation": "Corvus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Kurhah",
+   "aliases": [
+    "Xi Cep",
+    "HIP108917",
+    "HD209790",
+    "HR 8417"
+   ],
+   "name": "Kurhah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.06318,
+   "dec": 64.62797,
+   "magnitude": 4.26,
+   "constellation": "Cepheus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "LaSuperba",
+   "aliases": [
+    "HIP62223",
+    "HD110914",
+    "HR 4846"
+   ],
+   "name": "La Superba",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.75217,
+   "dec": 45.44026,
+   "magnitude": 5.42,
+   "constellation": "Canes Venatici",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Larawag",
+   "aliases": [
+    "Epsilon Sco",
+    "HIP82396",
+    "HD151680",
+    "HR 6241"
+   ],
+   "name": "Larawag",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.83606,
+   "dec": -34.29323,
+   "magnitude": 2.29,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Lesath",
+   "aliases": [
+    "Upsilon Sco",
+    "HIP85696",
+    "HD158408",
+    "HR 6508"
+   ],
+   "name": "Lesath",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.51273,
+   "dec": -37.29581,
+   "magnitude": 2.7,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Libertas",
+   "aliases": [
+    "Xi Aql",
+    "HIP97938",
+    "HD188310",
+    "HR 7595"
+   ],
+   "name": "Libertas",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.90413,
+   "dec": 8.46145,
+   "magnitude": 4.71,
+   "constellation": "Aquila",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "LiliiBorea",
+   "aliases": [
+    "HIP13061",
+    "HD17361",
+    "HR 824"
+   ],
+   "name": "Lilii Borea",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.79848,
+   "dec": 29.24712,
+   "magnitude": 4.52,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Maasym",
+   "aliases": [
+    "Lambda Her",
+    "HIP85693",
+    "HD158899",
+    "HR 6526"
+   ],
+   "name": "Maasym",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.51231,
+   "dec": 26.11065,
+   "magnitude": 4.41,
+   "constellation": "Hercules",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mahasim",
+   "aliases": [
+    "Theta Aur",
+    "HIP28380",
+    "HD40312",
+    "HR 2095"
+   ],
+   "name": "Mahasim",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.99535,
+   "dec": 37.21258,
+   "magnitude": 2.65,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Maia",
+   "aliases": [
+    "HIP17573",
+    "HD23408",
+    "HR 1149"
+   ],
+   "name": "Maia",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.76378,
+   "dec": 24.36775,
+   "magnitude": 3.87,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Marfik",
+   "aliases": [
+    "Lambda Oph",
+    "HIP80883",
+    "HD148857",
+    "HR 6149"
+   ],
+   "name": "Marfik",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.51523,
+   "dec": 1.98389,
+   "magnitude": 3.82,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Markab",
+   "aliases": [
+    "Alpha Peg",
+    "HIP113963",
+    "HD218045",
+    "HR 8781"
+   ],
+   "name": "Markab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.07935,
+   "dec": 15.20527,
+   "magnitude": 2.49,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Markeb",
+   "aliases": [
+    "Kappa Vel",
+    "HIP45941",
+    "HD81188",
+    "HR 3734"
+   ],
+   "name": "Markeb",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.36856,
+   "dec": -55.01067,
+   "magnitude": 2.47,
+   "constellation": "Vela",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Marsic",
+   "aliases": [
+    "Kappa Her",
+    "HIP79043",
+    "HD145001",
+    "HR 6008"
+   ],
+   "name": "Marsic",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.13459,
+   "dec": 17.04698,
+   "magnitude": 5.0,
+   "constellation": "Hercules",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Matar",
+   "aliases": [
+    "Eta Peg",
+    "HIP112158",
+    "HD215182",
+    "HR 8650"
+   ],
+   "name": "Matar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.71671,
+   "dec": 30.22124,
+   "magnitude": 2.93,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mebsuta",
+   "aliases": [
+    "Epsilon Gem",
+    "HIP32246",
+    "HD48329",
+    "HR 2473"
+   ],
+   "name": "Mebsuta",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.7322,
+   "dec": 25.13113,
+   "magnitude": 3.06,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Megrez",
+   "aliases": [
+    "Delta UMa",
+    "HIP59774",
+    "HD106591",
+    "HR 4660"
+   ],
+   "name": "Megrez",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.2571,
+   "dec": 57.03261,
+   "magnitude": 3.32,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Meissa",
+   "aliases": [
+    "Lambda Ori",
+    "HIP26207",
+    "HD36861",
+    "HR 1879"
+   ],
+   "name": "Meissa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.58563,
+   "dec": 9.93416,
+   "magnitude": 3.39,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mekbuda",
+   "aliases": [
+    "Zeta Gem",
+    "HIP34088",
+    "HD52973",
+    "HR 2650"
+   ],
+   "name": "Mekbuda",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.06848,
+   "dec": 20.5703,
+   "magnitude": 4.01,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Menkalinan",
+   "aliases": [
+    "Beta Aur",
+    "HIP28360",
+    "HD40183",
+    "HR 2088"
+   ],
+   "name": "Menkalinan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.99215,
+   "dec": 44.94743,
+   "magnitude": 1.9,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Menkar",
+   "aliases": [
+    "Alpha Cet",
+    "HIP14135",
+    "HD18884",
+    "HR 911"
+   ],
+   "name": "Menkar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.03799,
+   "dec": 4.08974,
+   "magnitude": 2.54,
+   "constellation": "Cetus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Menkent",
+   "aliases": [
+    "Theta Cen",
+    "HIP68933",
+    "HD123139",
+    "HR 5288"
+   ],
+   "name": "Menkent",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.11137,
+   "dec": -36.36996,
+   "magnitude": 2.06,
+   "constellation": "Centaurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Menkib",
+   "aliases": [
+    "Xi Per",
+    "HIP18614",
+    "HD24912",
+    "HR 1228"
+   ],
+   "name": "Menkib",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.98275,
+   "dec": 35.79103,
+   "magnitude": 3.98,
+   "constellation": "Perseus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Merak",
+   "aliases": [
+    "Beta UMa",
+    "HIP53910",
+    "HD95418",
+    "HR 4295"
+   ],
+   "name": "Merak",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.03069,
+   "dec": 56.38243,
+   "magnitude": 2.34,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Merga",
+   "aliases": [
+    "HIP72487",
+    "HD130945",
+    "HR 5533"
+   ],
+   "name": "Merga",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.82185,
+   "dec": 46.11621,
+   "magnitude": 5.76,
+   "constellation": "Bootes",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Meridiana",
+   "aliases": [
+    "Alpha CrA",
+    "HIP94114",
+    "HD178253",
+    "HR 7254"
+   ],
+   "name": "Meridiana",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.15787,
+   "dec": -37.90447,
+   "magnitude": 4.11,
+   "constellation": "Corona Australis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Merope",
+   "aliases": [
+    "HIP17608",
+    "HD23480",
+    "HR 1156"
+   ],
+   "name": "Merope",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.7721,
+   "dec": 23.94835,
+   "magnitude": 4.14,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mesarthim",
+   "aliases": [
+    "HIP8832",
+    "HD11502",
+    "HR 546"
+   ],
+   "name": "Mesarthim",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.89217,
+   "dec": 19.29385,
+   "magnitude": 4.75,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Miaplacidus",
+   "aliases": [
+    "Beta Car",
+    "HIP45238",
+    "HD80007",
+    "HR 3685"
+   ],
+   "name": "Miaplacidus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.21999,
+   "dec": -69.71721,
+   "magnitude": 1.67,
+   "constellation": "Carina",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mimosa",
+   "aliases": [
+    "Beta Cru",
+    "HIP62434",
+    "HD111123",
+    "HR 4853"
+   ],
+   "name": "Mimosa",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.79535,
+   "dec": -59.68876,
+   "magnitude": 1.25,
+   "constellation": "Crux",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Minchir",
+   "aliases": [
+    "Sigma Hya",
+    "HIP42402",
+    "HD73471",
+    "HR 3418"
+   ],
+   "name": "Minchir",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.64595,
+   "dec": 3.34144,
+   "magnitude": 4.45,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Minelauva",
+   "aliases": [
+    "Delta Vir",
+    "HIP63090",
+    "HD112300",
+    "HR 4910"
+   ],
+   "name": "Minelauva",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.92672,
+   "dec": 3.39747,
+   "magnitude": 3.39,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mintaka",
+   "aliases": [
+    "Delta Ori",
+    "HIP25930",
+    "HD36486",
+    "HR 1852"
+   ],
+   "name": "Mintaka",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.53344,
+   "dec": -0.29909,
+   "magnitude": 2.25,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mirach",
+   "aliases": [
+    "Beta And",
+    "HIP5447",
+    "HD6860",
+    "HR 337"
+   ],
+   "name": "Mirach",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.1622,
+   "dec": 35.62056,
+   "magnitude": 2.07,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Miram",
+   "aliases": [
+    "Eta Per",
+    "HIP13268",
+    "HD17506",
+    "HR 834"
+   ],
+   "name": "Miram",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 2.84495,
+   "dec": 55.8955,
+   "magnitude": 3.77,
+   "constellation": "Perseus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mirzam",
+   "aliases": [
+    "Beta CMa",
+    "HIP30324",
+    "HD44743",
+    "HR 2294"
+   ],
+   "name": "Mirzam",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.37833,
+   "dec": -17.95592,
+   "magnitude": 1.98,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Misam",
+   "aliases": [
+    "Kappa Per",
+    "HIP14668",
+    "HD19476",
+    "HR 941"
+   ],
+   "name": "Misam",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.15827,
+   "dec": 44.85754,
+   "magnitude": 3.79,
+   "constellation": "Perseus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Mothallah",
+   "aliases": [
+    "Alpha Tri",
+    "HIP8796",
+    "HD11443",
+    "HR 544"
+   ],
+   "name": "Mothallah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.8847,
+   "dec": 29.57883,
+   "magnitude": 3.42,
+   "constellation": "Triangulum",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Muliphein",
+   "aliases": [
+    "Gamma CMa",
+    "HIP34045",
+    "HD53244",
+    "HR 2657"
+   ],
+   "name": "Muliphein",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.06264,
+   "dec": -15.63329,
+   "magnitude": 4.11,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Muscida",
+   "aliases": [
+    "Omicron UMa",
+    "HIP41704",
+    "HD71369",
+    "HR 3323"
+   ],
+   "name": "Muscida",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.50441,
+   "dec": 60.71817,
+   "magnitude": 3.35,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Musica",
+   "aliases": [
+    "HIP103527",
+    "HD199665",
+    "HR 8030"
+   ],
+   "name": "Musica",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.97387,
+   "dec": 10.83929,
+   "magnitude": 5.48,
+   "constellation": "Delphinus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nahn",
+   "aliases": [
+    "Xi Cnc",
+    "HIP44946",
+    "HD78515",
+    "HR 3627"
+   ],
+   "name": "Nahn",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.15598,
+   "dec": 22.04545,
+   "magnitude": 5.7,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Naos",
+   "aliases": [
+    "Zeta Pup",
+    "HIP39429",
+    "HD66811",
+    "HR 3165"
+   ],
+   "name": "Naos",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.05974,
+   "dec": -40.00315,
+   "magnitude": 2.21,
+   "constellation": "Puppis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nashira",
+   "aliases": [
+    "Gamma Cap",
+    "HIP106985",
+    "HD206088",
+    "HR 8278"
+   ],
+   "name": "Nashira",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.66818,
+   "dec": -16.66231,
+   "magnitude": 3.69,
+   "constellation": "Capricornus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nekkar",
+   "aliases": [
+    "Beta Boo",
+    "HIP73555",
+    "HD133208",
+    "HR 5602"
+   ],
+   "name": "Nekkar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.03243,
+   "dec": 40.39057,
+   "magnitude": 3.49,
+   "constellation": "Bootes",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nembus",
+   "aliases": [
+    "HIP7607",
+    "HD9927",
+    "HR 464"
+   ],
+   "name": "Nembus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.63321,
+   "dec": 48.62821,
+   "magnitude": 3.59,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nganurganity",
+   "aliases": [
+    "Sigma CMa",
+    "HIP33856",
+    "HD52877",
+    "HR 2646"
+   ],
+   "name": "Nganurganity",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.02865,
+   "dec": -27.93483,
+   "magnitude": 3.49,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nihal",
+   "aliases": [
+    "Beta Lep",
+    "HIP25606",
+    "HD36079",
+    "HR 1829"
+   ],
+   "name": "Nihal",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.47076,
+   "dec": -20.75944,
+   "magnitude": 2.83,
+   "constellation": "Lepus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nunki",
+   "aliases": [
+    "Sigma Sgr",
+    "HIP92855",
+    "HD175191",
+    "HR 7121"
+   ],
+   "name": "Nunki",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.92109,
+   "dec": -26.29672,
+   "magnitude": 2.05,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Nusakan",
+   "aliases": [
+    "Beta CrB",
+    "HIP75695",
+    "HD137909",
+    "HR 5747"
+   ],
+   "name": "Nusakan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.46381,
+   "dec": 29.1057,
+   "magnitude": 3.9,
+   "constellation": "Corona Borealis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Okab",
+   "aliases": [
+    "Zeta Aql",
+    "HIP93747",
+    "HD177724",
+    "HR 7235"
+   ],
+   "name": "Okab",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.09017,
+   "dec": 13.86348,
+   "magnitude": 2.99,
+   "constellation": "Aquila",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Paikauhale",
+   "aliases": [
+    "Tau Sco",
+    "HIP81266",
+    "HD149438",
+    "HR 6165"
+   ],
+   "name": "Paikauhale",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.59804,
+   "dec": -28.21602,
+   "magnitude": 2.82,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Peacock",
+   "aliases": [
+    "Alpha Pav",
+    "HIP100751",
+    "HD193924",
+    "HR 7790"
+   ],
+   "name": "Peacock",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.42746,
+   "dec": -56.73509,
+   "magnitude": 1.94,
+   "constellation": "Pavo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Phact",
+   "aliases": [
+    "Alpha Col",
+    "HIP26634",
+    "HD37795",
+    "HR 1956"
+   ],
+   "name": "Phact",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.66082,
+   "dec": -34.07411,
+   "magnitude": 2.65,
+   "constellation": "Columba",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Phecda",
+   "aliases": [
+    "Gamma UMa",
+    "HIP58001",
+    "HD103287",
+    "HR 4554"
+   ],
+   "name": "Phecda",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.89718,
+   "dec": 53.69476,
+   "magnitude": 2.41,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Pherkad",
+   "aliases": [
+    "Gamma UMi",
+    "HIP75097",
+    "HD137422",
+    "HR 5735"
+   ],
+   "name": "Pherkad",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.34548,
+   "dec": 71.83402,
+   "magnitude": 3.0,
+   "constellation": "Ursa Minor",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Piautos",
+   "aliases": [
+    "Lambda Cnc",
+    "HIP40881",
+    "HD70011",
+    "HR 3268"
+   ],
+   "name": "Piautos",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.34226,
+   "dec": 24.02231,
+   "magnitude": 5.92,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Pipirima",
+   "aliases": [
+    "HIP82545",
+    "HD151985",
+    "HR 6252"
+   ],
+   "name": "Pipirima",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.87226,
+   "dec": -38.01754,
+   "magnitude": 3.56,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Pleione",
+   "aliases": [
+    "HIP17851",
+    "HD23862",
+    "HR 1180"
+   ],
+   "name": "Pleione",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.81978,
+   "dec": 24.13671,
+   "magnitude": 5.05,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "PolarisAustralis",
+   "aliases": [
+    "Sigma Oct",
+    "HIP104382",
+    "HD177482",
+    "HR 7228"
+   ],
+   "name": "Polaris Australis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.14634,
+   "dec": -88.9565,
+   "magnitude": 5.45,
+   "constellation": "Octans",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Polis",
+   "aliases": [
+    "Mu Sgr",
+    "HIP89341",
+    "HD166937",
+    "HR 6812"
+   ],
+   "name": "Polis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 18.22939,
+   "dec": -21.05883,
+   "magnitude": 3.84,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Porrima",
+   "aliases": [
+    "Gamma Vir",
+    "HIP61941",
+    "HD110379",
+    "HR 4825"
+   ],
+   "name": "Porrima",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.69435,
+   "dec": -1.44937,
+   "magnitude": 3.44,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Praecipua",
+   "aliases": [
+    "HIP53229",
+    "HD94264",
+    "HR 4247"
+   ],
+   "name": "Praecipua",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.88853,
+   "dec": 34.21487,
+   "magnitude": 3.79,
+   "constellation": "Leo Minor",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "PrimaHyadum",
+   "aliases": [
+    "Gamma Tau",
+    "HIP20205",
+    "HD27371",
+    "HR 1346"
+   ],
+   "name": "Prima Hyadum",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.32989,
+   "dec": 15.62764,
+   "magnitude": 3.65,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Propus",
+   "aliases": [
+    "Eta Gem",
+    "HIP29655",
+    "HD42995",
+    "HR 2216"
+   ],
+   "name": "Propus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.24796,
+   "dec": 22.50679,
+   "magnitude": 3.32,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ran",
+   "aliases": [
+    "Epsilon Eri",
+    "HIP16537",
+    "HD22049",
+    "HR 1084"
+   ],
+   "name": "Ran",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.54885,
+   "dec": -9.45826,
+   "magnitude": 3.73,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rana",
+   "aliases": [
+    "Delta Eri",
+    "HIP17378",
+    "HD23249",
+    "HR 1136"
+   ],
+   "name": "Rana",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.72081,
+   "dec": -9.76339,
+   "magnitude": 3.53,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rasalas",
+   "aliases": [
+    "Mu Leo",
+    "HIP48455",
+    "HD85503",
+    "HR 3905"
+   ],
+   "name": "Rasalas",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.87939,
+   "dec": 26.00695,
+   "magnitude": 3.88,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rasalgethi",
+   "aliases": [
+    "HIP84345",
+    "HD156014",
+    "HR 6406"
+   ],
+   "name": "Rasalgethi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.24413,
+   "dec": 14.39033,
+   "magnitude": 3.37,
+   "constellation": "Hercules",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rasalhague",
+   "aliases": [
+    "Alpha Oph",
+    "HIP86032",
+    "HD159561",
+    "HR 6556"
+   ],
+   "name": "Rasalhague",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.58224,
+   "dec": 12.56003,
+   "magnitude": 2.08,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rastaban",
+   "aliases": [
+    "Beta Dra",
+    "HIP85670",
+    "HD159181",
+    "HR 6536"
+   ],
+   "name": "Rastaban",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.50721,
+   "dec": 52.30139,
+   "magnitude": 2.79,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Revati",
+   "aliases": [
+    "Zeta Psc",
+    "HIP5737",
+    "HD7344",
+    "HR 361"
+   ],
+   "name": "Revati",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.22886,
+   "dec": 7.57535,
+   "magnitude": 5.21,
+   "constellation": "Pisces",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "RigilKentaurus",
+   "aliases": [
+    "Alpha Cen",
+    "HIP71683",
+    "HD128620",
+    "HR 5459"
+   ],
+   "name": "Rigil Kentaurus",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.66014,
+   "dec": -60.83398,
+   "magnitude": -0.01,
+   "constellation": "Centaurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rotanev",
+   "aliases": [
+    "Beta Del",
+    "HIP101769",
+    "HD196524",
+    "HR 7882"
+   ],
+   "name": "Rotanev",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.62582,
+   "dec": 14.59511,
+   "magnitude": 3.64,
+   "constellation": "Delphinus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ruchbah",
+   "aliases": [
+    "Delta Cas",
+    "HIP6686",
+    "HD8538",
+    "HR 403"
+   ],
+   "name": "Ruchbah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.43026,
+   "dec": 60.23528,
+   "magnitude": 2.66,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Rukbat",
+   "aliases": [
+    "Alpha Sgr",
+    "HIP95347",
+    "HD181869",
+    "HR 7348"
+   ],
+   "name": "Rukbat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.3981,
+   "dec": -40.61594,
+   "magnitude": 3.96,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sabik",
+   "aliases": [
+    "Eta Oph",
+    "HIP84012",
+    "HD155125",
+    "HR 6378"
+   ],
+   "name": "Sabik",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.17297,
+   "dec": -15.72491,
+   "magnitude": 2.43,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Saclateni",
+   "aliases": [
+    "Zeta Aur",
+    "HIP23453",
+    "HD32068",
+    "HR 1612"
+   ],
+   "name": "Saclateni",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.0413,
+   "dec": 41.07584,
+   "magnitude": 3.69,
+   "constellation": "Auriga",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sadachbia",
+   "aliases": [
+    "Gamma Aqr",
+    "HIP110395",
+    "HD212061",
+    "HR 8518"
+   ],
+   "name": "Sadachbia",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.36094,
+   "dec": -1.38733,
+   "magnitude": 3.86,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sadalbari",
+   "aliases": [
+    "Mu Peg",
+    "HIP112748",
+    "HD216131",
+    "HR 8684"
+   ],
+   "name": "Sadalbari",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.83339,
+   "dec": 24.60158,
+   "magnitude": 3.51,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sadalmelik",
+   "aliases": [
+    "Alpha Aqr",
+    "HIP109074",
+    "HD209750",
+    "HR 8414"
+   ],
+   "name": "Sadalmelik",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.0964,
+   "dec": -0.31985,
+   "magnitude": 2.95,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sadalsuud",
+   "aliases": [
+    "Beta Aqr",
+    "HIP106278",
+    "HD204867",
+    "HR 8232"
+   ],
+   "name": "Sadalsuud",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 21.52598,
+   "dec": -5.57118,
+   "magnitude": 2.9,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sadr",
+   "aliases": [
+    "Gamma Cyg",
+    "HIP100453",
+    "HD194093",
+    "HR 7796"
+   ],
+   "name": "Sadr",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.37047,
+   "dec": 40.25668,
+   "magnitude": 2.23,
+   "constellation": "Cygnus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Saiph",
+   "aliases": [
+    "Kappa Ori",
+    "HIP27366",
+    "HD38771",
+    "HR 2004"
+   ],
+   "name": "Saiph",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.79594,
+   "dec": -9.66961,
+   "magnitude": 2.07,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Salm",
+   "aliases": [
+    "Tau Peg",
+    "HIP115250",
+    "HD220061",
+    "HR 8880"
+   ],
+   "name": "Salm",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.34396,
+   "dec": 23.74034,
+   "magnitude": 4.58,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sargas",
+   "aliases": [
+    "Theta Sco",
+    "HIP86228",
+    "HD159532",
+    "HR 6553"
+   ],
+   "name": "Sargas",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.62198,
+   "dec": -42.99782,
+   "magnitude": 1.86,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sarin",
+   "aliases": [
+    "Delta Her",
+    "HIP84379",
+    "HD156164",
+    "HR 6410"
+   ],
+   "name": "Sarin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.25053,
+   "dec": 24.8392,
+   "magnitude": 3.12,
+   "constellation": "Hercules",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sceptrum",
+   "aliases": [
+    "HIP21594",
+    "HD29503",
+    "HR 1481"
+   ],
+   "name": "Sceptrum",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.63634,
+   "dec": -14.30402,
+   "magnitude": 4.02,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Scheat",
+   "aliases": [
+    "Beta Peg",
+    "HIP113881",
+    "HD217906",
+    "HR 8775"
+   ],
+   "name": "Scheat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.0629,
+   "dec": 28.08279,
+   "magnitude": 2.44,
+   "constellation": "Pegasus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Schedar",
+   "aliases": [
+    "Alpha Cas",
+    "HIP3179",
+    "HD3712",
+    "HR 168"
+   ],
+   "name": "Schedar",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 0.67512,
+   "dec": 56.53733,
+   "magnitude": 2.24,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "SecundaHyadum",
+   "aliases": [
+    "HIP20455",
+    "HD27697",
+    "HR 1373"
+   ],
+   "name": "Secunda Hyadum",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.38225,
+   "dec": 17.54251,
+   "magnitude": 3.78,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Segin",
+   "aliases": [
+    "Epsilon Cas",
+    "HIP8886",
+    "HD11415",
+    "HR 0542"
+   ],
+   "name": "Segin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.90659,
+   "dec": 63.6701,
+   "magnitude": 3.35,
+   "constellation": "Cassiopeia",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sham",
+   "aliases": [
+    "Alpha Sge",
+    "HIP96757",
+    "HD185758",
+    "HR 7479"
+   ],
+   "name": "Sham",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.66828,
+   "dec": 18.01389,
+   "magnitude": 4.39,
+   "constellation": "Sagitta",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Shaula",
+   "aliases": [
+    "Lambda Sco",
+    "HIP85927",
+    "HD158926",
+    "HR 6527"
+   ],
+   "name": "Shaula",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.56014,
+   "dec": -37.10382,
+   "magnitude": 2.08,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sheratan",
+   "aliases": [
+    "Beta Ari",
+    "HIP8903",
+    "HD11636",
+    "HR 553"
+   ],
+   "name": "Sheratan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.91067,
+   "dec": 20.80803,
+   "magnitude": 2.7,
+   "constellation": "Aries",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sirius",
+   "aliases": [
+    "Alpha CMa",
+    "HIP32349",
+    "HD48915",
+    "HR 2491"
+   ],
+   "name": "Sirius",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.75248,
+   "dec": -16.71612,
+   "magnitude": -1.45,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Situla",
+   "aliases": [
+    "Kappa Aqr",
+    "HIP111710",
+    "HD214376",
+    "HR 8610"
+   ],
+   "name": "Situla",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.62927,
+   "dec": -4.22806,
+   "magnitude": 5.04,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Skat",
+   "aliases": [
+    "Delta Aqr",
+    "HIP113136",
+    "HD216627",
+    "HR 8709"
+   ],
+   "name": "Skat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.91084,
+   "dec": -15.82083,
+   "magnitude": 3.27,
+   "constellation": "Aquarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Sualocin",
+   "aliases": [
+    "Alpha Del",
+    "HIP101958",
+    "HD196867",
+    "HR 7906"
+   ],
+   "name": "Sualocin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 20.66064,
+   "dec": 15.91207,
+   "magnitude": 3.86,
+   "constellation": "Delphinus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Subra",
+   "aliases": [
+    "Omicron Leo",
+    "HIP47508",
+    "HD83808",
+    "HR 3852"
+   ],
+   "name": "Subra",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.68584,
+   "dec": 9.89231,
+   "magnitude": 3.52,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Suhail",
+   "aliases": [
+    "Lambda Vel",
+    "HIP44816",
+    "HD78647",
+    "HR 3634"
+   ],
+   "name": "Suhail",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.13327,
+   "dec": -43.43259,
+   "magnitude": 2.23,
+   "constellation": "Vela",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Syrma",
+   "aliases": [
+    "Iota Vir",
+    "HIP69701",
+    "HD124850",
+    "HR 5338"
+   ],
+   "name": "Syrma",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.26691,
+   "dec": -6.00054,
+   "magnitude": 4.07,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tabit",
+   "aliases": [
+    "HIP22449",
+    "HD30652",
+    "HR 1543"
+   ],
+   "name": "Tabit",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.83067,
+   "dec": 6.96127,
+   "magnitude": 3.19,
+   "constellation": "Orion",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Taiyangshou",
+   "aliases": [
+    "Chi UMa",
+    "HIP57399",
+    "HD102224",
+    "HR 4518"
+   ],
+   "name": "Taiyangshou",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.7675,
+   "dec": 47.77941,
+   "magnitude": 3.69,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Taiyi",
+   "aliases": [
+    "HIP63076",
+    "HD112429",
+    "HR 4916"
+   ],
+   "name": "Taiyi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.9246,
+   "dec": 65.43847,
+   "magnitude": 5.23,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Talitha",
+   "aliases": [
+    "Iota UMa",
+    "HIP44127",
+    "HD76644",
+    "HR 3569"
+   ],
+   "name": "Talitha",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.98679,
+   "dec": 48.04183,
+   "magnitude": 3.12,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "TaniaAustralis",
+   "aliases": [
+    "Mu UMa",
+    "HIP50801",
+    "HD89758",
+    "HR 4069"
+   ],
+   "name": "Tania Australis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.37215,
+   "dec": 41.49952,
+   "magnitude": 3.06,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "TaniaBorealis",
+   "aliases": [
+    "Lambda UMa",
+    "HIP50372",
+    "HD89021",
+    "HR 4033"
+   ],
+   "name": "Tania Borealis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 10.28494,
+   "dec": 42.91436,
+   "magnitude": 3.45,
+   "constellation": "Ursa Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tarazed",
+   "aliases": [
+    "Gamma Aql",
+    "HIP97278",
+    "HD186791",
+    "HR 7525"
+   ],
+   "name": "Tarazed",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.77099,
+   "dec": 10.61326,
+   "magnitude": 2.72,
+   "constellation": "Aquila",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tarf",
+   "aliases": [
+    "Beta Cnc",
+    "HIP40526",
+    "HD69267",
+    "HR 3249"
+   ],
+   "name": "Tarf",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.27526,
+   "dec": 9.18554,
+   "magnitude": 3.53,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Taygeta",
+   "aliases": [
+    "HIP17531",
+    "HD23338",
+    "HR 1145"
+   ],
+   "name": "Taygeta",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.75347,
+   "dec": 24.46727,
+   "magnitude": 4.3,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tegmine",
+   "aliases": [
+    "HIP40167",
+    "HD68255",
+    "HR 3208"
+   ],
+   "name": "Tegmine",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.20354,
+   "dec": 17.6478,
+   "magnitude": 5.24,
+   "constellation": "Cancer",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tejat",
+   "aliases": [
+    "Mu Gem",
+    "HIP30343",
+    "HD44478",
+    "HR 2286"
+   ],
+   "name": "Tejat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 6.38267,
+   "dec": 22.51358,
+   "magnitude": 2.87,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Terebellum",
+   "aliases": [
+    "Omega Sgr",
+    "HIP98066",
+    "HD188376",
+    "HR 7597"
+   ],
+   "name": "Terebellum",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 19.93066,
+   "dec": -26.29953,
+   "magnitude": 4.7,
+   "constellation": "Sagittarius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Theemin",
+   "aliases": [
+    "HIP21393",
+    "HD29291",
+    "HR 1464"
+   ],
+   "name": "Theemin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 4.59251,
+   "dec": -30.56234,
+   "magnitude": 3.81,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tiaki",
+   "aliases": [
+    "Beta Gru",
+    "HIP112122",
+    "HD214952",
+    "HR 8636"
+   ],
+   "name": "Tiaki",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 22.71113,
+   "dec": -46.88458,
+   "magnitude": 2.12,
+   "constellation": "Grus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tianguan",
+   "aliases": [
+    "Zeta Tau",
+    "HIP26451",
+    "HD37202",
+    "HR 1910"
+   ],
+   "name": "Tianguan",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.62741,
+   "dec": 21.14254,
+   "magnitude": 2.97,
+   "constellation": "Taurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tianyi",
+   "aliases": [
+    "HIP62423",
+    "HD111335",
+    "HR 4863"
+   ],
+   "name": "Tianyi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.79287,
+   "dec": 66.79031,
+   "magnitude": 5.43,
+   "constellation": "Draco",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Titawin",
+   "aliases": [
+    "Upsilon And",
+    "HIP7513",
+    "HD9826",
+    "HR 458"
+   ],
+   "name": "Titawin",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.61329,
+   "dec": 41.40546,
+   "magnitude": 4.09,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Toliman",
+   "aliases": [
+    "Alpha Cen",
+    "HIP71681",
+    "HD128621",
+    "HR 5460"
+   ],
+   "name": "Toliman",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.65974,
+   "dec": -60.83753,
+   "magnitude": 1.35,
+   "constellation": "Centaurus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tonatiuh",
+   "aliases": [
+    "HIP58952",
+    "HD104985",
+    "HR 4609"
+   ],
+   "name": "Tonatiuh",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.08753,
+   "dec": 76.90574,
+   "magnitude": 5.8,
+   "constellation": "Camelopardalis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Torcular",
+   "aliases": [
+    "Omicron Psc",
+    "HIP8198",
+    "HD10761",
+    "HR 510"
+   ],
+   "name": "Torcular",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.75656,
+   "dec": 9.15774,
+   "magnitude": 4.29,
+   "constellation": "Pisces",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Tureis",
+   "aliases": [
+    "Rho Pup",
+    "HIP39757",
+    "HD67523",
+    "HR 3185"
+   ],
+   "name": "Tureis",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 8.12574,
+   "dec": -24.30432,
+   "magnitude": 2.83,
+   "constellation": "Puppis",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Ukdah",
+   "aliases": [
+    "Iota Hya",
+    "HIP47431",
+    "HD83618",
+    "HR 3845"
+   ],
+   "name": "Ukdah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.66427,
+   "dec": -1.14281,
+   "magnitude": 3.9,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Unukalhai",
+   "aliases": [
+    "Alpha Ser",
+    "HIP77070",
+    "HD140573",
+    "HR 5854"
+   ],
+   "name": "Unukalhai",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.7378,
+   "dec": 6.42563,
+   "magnitude": 2.63,
+   "constellation": "Serpens",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Veritate",
+   "aliases": [
+    "HIP116076",
+    "HD221345",
+    "HR 8930"
+   ],
+   "name": "Veritate",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 23.5215,
+   "dec": 39.2362,
+   "magnitude": 5.22,
+   "constellation": "Andromeda",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Vindemiatrix",
+   "aliases": [
+    "Epsilon Vir",
+    "HIP63608",
+    "HD113226",
+    "HR 4932"
+   ],
+   "name": "Vindemiatrix",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 13.03628,
+   "dec": 10.95915,
+   "magnitude": 2.85,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Wasat",
+   "aliases": [
+    "Delta Gem",
+    "HIP35550",
+    "HD56986",
+    "HR 2777"
+   ],
+   "name": "Wasat",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.33538,
+   "dec": 21.98232,
+   "magnitude": 3.52,
+   "constellation": "Gemini",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Wazn",
+   "aliases": [
+    "Beta Col",
+    "HIP27628",
+    "HD39425",
+    "HR 2040"
+   ],
+   "name": "Wazn",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 5.84933,
+   "dec": -35.76831,
+   "magnitude": 3.12,
+   "constellation": "Columba",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Wezen",
+   "aliases": [
+    "Delta CMa",
+    "HIP34444",
+    "HD54605",
+    "HR 2693"
+   ],
+   "name": "Wezen",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 7.13986,
+   "dec": -26.3932,
+   "magnitude": 1.83,
+   "constellation": "Canis Major",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Wurren",
+   "aliases": [
+    "Zeta Phe",
+    "HIP5348",
+    "HD6882",
+    "HR 338"
+   ],
+   "name": "Wurren",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 1.13974,
+   "dec": -55.24576,
+   "magnitude": 4.02,
+   "constellation": "Phoenix",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Xamidimura",
+   "aliases": [
+    "HIP82514",
+    "HD151890",
+    "HR 6247"
+   ],
+   "name": "Xamidimura",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.86451,
+   "dec": -38.04738,
+   "magnitude": 3.0,
+   "constellation": "Scorpius",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Xuange",
+   "aliases": [
+    "Lambda Boo",
+    "HIP69732",
+    "HD125162",
+    "HR 5351"
+   ],
+   "name": "Xuange",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.27306,
+   "dec": 46.08831,
+   "magnitude": 4.18,
+   "constellation": "Bootes",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "YedPosterior",
+   "aliases": [
+    "Epsilon Oph",
+    "HIP79882",
+    "HD146791",
+    "HR 6075"
+   ],
+   "name": "Yed Posterior",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.30536,
+   "dec": -4.69251,
+   "magnitude": 3.23,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "YedPrior",
+   "aliases": [
+    "Delta Oph",
+    "HIP79593",
+    "HD146051",
+    "HR 6056"
+   ],
+   "name": "Yed Prior",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 16.23909,
+   "dec": -3.69432,
+   "magnitude": 2.73,
+   "constellation": "Ophiuchus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Yildun",
+   "aliases": [
+    "Delta UMi",
+    "HIP85822",
+    "HD166205",
+    "HR 6789"
+   ],
+   "name": "Yildun",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 17.53694,
+   "dec": 86.58646,
+   "magnitude": 4.35,
+   "constellation": "Ursa Minor",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zaniah",
+   "aliases": [
+    "Eta Vir",
+    "HIP60129",
+    "HD107259",
+    "HR 4689"
+   ],
+   "name": "Zaniah",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 12.33177,
+   "dec": -0.66679,
+   "magnitude": 4.6,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zaurak",
+   "aliases": [
+    "Gamma Eri",
+    "HIP18543",
+    "HD25025",
+    "HR 1231"
+   ],
+   "name": "Zaurak",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.96716,
+   "dec": -13.50852,
+   "magnitude": 2.97,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zavijava",
+   "aliases": [
+    "Beta Vir",
+    "HIP57757",
+    "HD102870",
+    "HR 4540"
+   ],
+   "name": "Zavijava",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.84492,
+   "dec": 1.76472,
+   "magnitude": 3.59,
+   "constellation": "Virgo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zhang",
+   "aliases": [
+    "HIP48356",
+    "HD85444",
+    "HR 3903"
+   ],
+   "name": "Zhang",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 9.85797,
+   "dec": -14.8466,
+   "magnitude": 4.11,
+   "constellation": "Hydra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zibal",
+   "aliases": [
+    "Zeta Eri",
+    "HIP15197",
+    "HD20320",
+    "HR 984"
+   ],
+   "name": "Zibal",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 3.2639,
+   "dec": -8.81973,
+   "magnitude": 4.8,
+   "constellation": "Eridanus",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zosma",
+   "aliases": [
+    "Delta Leo",
+    "HIP54872",
+    "HD97603",
+    "HR 4357"
+   ],
+   "name": "Zosma",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 11.23514,
+   "dec": 20.52372,
+   "magnitude": 2.56,
+   "constellation": "Leo",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zubenelgenubi",
+   "aliases": [
+    "HIP72622",
+    "HD130841",
+    "HR 5531"
+   ],
+   "name": "Zubenelgenubi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 14.84798,
+   "dec": -16.04178,
+   "magnitude": 2.75,
+   "constellation": "Libra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zubenelhakrabi",
+   "aliases": [
+    "Gamma Lib",
+    "HIP76333",
+    "HD138905",
+    "HR 5787"
+   ],
+   "name": "Zubenelhakrabi",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.59211,
+   "dec": -14.78954,
+   "magnitude": 3.91,
+   "constellation": "Libra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "Zubeneschamali",
+   "aliases": [
+    "Beta Lib",
+    "HIP74785",
+    "HD135742",
+    "HR 5685"
+   ],
+   "name": "Zubeneschamali",
+   "catalog": "Stars",
+   "type": "Star",
+   "ra": 15.28345,
+   "dec": -9.38291,
+   "magnitude": 2.61,
+   "constellation": "Libra",
+   "source": "IAU Catalog of Star Names (WGSN, CC BY 4.0)"
+  },
+  {
+   "id": "IC443",
+   "aliases": [
+    "Gem A"
+   ],
+   "name": "Jellyfish Nebula",
+   "catalog": "IC",
+   "type": "Supernova Remnant",
+   "ra": 6.27706,
+   "dec": 22.53167,
+   "magnitude": 12.0,
+   "constellation": "Gemini",
+   "majAxisArcmin": 50.0,
+   "minAxisArcmin": 40.0,
+   "sizeSource": "OpenNGC 50' x 40'; common name from Wikipedia (owner 12-17: the dome named it 'Gem A')"
+  }
+ ]
+}

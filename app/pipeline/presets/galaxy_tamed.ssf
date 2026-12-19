@@ -1,0 +1,46 @@
+# Siril preset: TAMED galaxy — middle ground between Seestar restraint
+# and Siril overprocessing. Starts from the raw stacked master.
+#
+# Reduced from galaxy.ssf:
+#   - No StarNet split (single-pass processing)
+#   - Milder GHT (D=0.4 not 0.8, B=1.2 not 2.0) — less arm-lift
+#   - Skip unsharp (that's what pushes toward "overprocessed")
+#   - Lower saturation (0.20 not 0.40)
+#   - Lighter denoise (mod=0.3 not 0.5)
+#
+# Placeholders substituted by run_preset.sh:
+#   {{WORK}}   working dir
+#   {{OUT}}    output dir
+#   {{LABEL}}  base name for outputs
+#   {{TARGET_RA}}, {{TARGET_DEC}}  J2000 coords for platesolve+PCC
+
+requires 1.4.0
+setext fits
+
+cd "{{WORK}}"
+
+# Load GraXpert-bgext master (gradient removed, per-channel)
+load {{LABEL}}_bgext
+
+# Plate-solve + Photometric Color Correction — gets real star colors
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+
+# Explicit MTF stretch on GraXpert-bgext linear input.
+#   low=0.0  — no shadow clip (sky at linear 0.005 stays present)
+#   mid=0.06 — midtone value; solved analytically to place raw sky ~0.005
+#              at output Y≈0.11 (matches Seestar reference)
+#   high=0.9 — matches the bulge peak in linear; bulge → output ~0.85
+mtf 0.0 0.06 0.9
+
+# Very light denoise — preserves dust-lane detail
+denoise -mod=0.3
+
+# Modest saturation bump — enough to make star colors and warm bulge visible
+satu 0.20
+
+# NO unsharp — that's the "overprocessed" push in galaxy.ssf
+
+savetif {{OUT}}/{{LABEL}}_16bit
+savejpg {{OUT}}/{{LABEL}}_preview
+close

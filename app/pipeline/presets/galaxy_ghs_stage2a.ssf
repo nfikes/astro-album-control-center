@@ -1,0 +1,20 @@
+# GHS pipeline stage 2a — linear phase (PIPELINE_PLAN.md Phase 2)
+#
+# Input:  {{LABEL}}_denoised.fits  (GraXpert bg-extracted, masked-BM3D'd
+#         by the driver's linear_denoise step)
+# Output: {{LABEL}}_lincal.fits              (color-calibrated linear)
+#         starless_{{LABEL}}_lincal.fits     (LINEAR starless)
+#         starmask_{{LABEL}}_lincal.fits     (LINEAR stars)
+#
+# Everything here happens on LINEAR data — color calibration and the
+# star split both belong before any stretch (canonical workflow).
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+{{COLORCAL}}
+save {{LABEL}}_lincal
+close

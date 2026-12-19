@@ -1,0 +1,28 @@
+# ============================================================================
+# presets/galaxy.yaml — galaxy preset (M31, M51, M101, ...)
+# ============================================================================
+
+extends: base.yaml
+
+stages:
+  denoise:
+    # Galaxies have bright cores + fine dust lanes; over-denoise softens
+    # structure. 0.3 is calibrated to iter 15 of the M31 recipe.
+    strength: 0.30
+  finish:
+    env:
+      # galaxy_finish.py env — auto-locate the body, build a soft
+      # protection mask, neutralize sky chroma outside it. Y is
+      # untouched. Per-star synth + selective halo denoise land in
+      # later revisions.
+      GALAXY_MASK_AUTO:      "1"
+      GALAXY_MASK_RADIUS:    "400"     # M31 body ~741px dia → σ=200 → 2σ envelope catches arms
+      GALAXY_CHROMA_F:       "0.60"
+      GALAXY_CHROMA_PROTECT: "0.90"
+
+gates:
+  puddle_gate:
+    # Galaxy dust lanes read as "structure" to the puddle detector — allow
+    # a wider area threshold, but keep a strict largest-puddle limit.
+    max_puddle_area_frac:   0.25
+    max_largest_puddle_px:  2500

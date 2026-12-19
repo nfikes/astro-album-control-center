@@ -1,0 +1,17 @@
+# GHS pipeline stage 4 — natural composite + save
+#
+# Screen-blend the stretched starless with the stretched stars and
+# save the 16-bit master for final_polish.py. No further tone
+# operators: GHS SP/LP/HP already did highlight protection and
+# background control (the legacy asinh+Reinhard pair is retired in
+# this path).
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+pm "1 - (1 - ${{LABEL}}_starless_stretched$) * (1 - ${{LABEL}}_stars_stretched$)"
+save {{LABEL}}_ghs_composite
+savetif {{OUT}}/{{LABEL}}_16bit
+savejpg {{OUT}}/{{LABEL}}_preview
+close

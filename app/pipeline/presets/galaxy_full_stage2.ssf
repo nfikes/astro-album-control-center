@@ -1,0 +1,109 @@
+# M31_RECIPE.md Stage 2 — Galaxy + stars composite (Siril, ~1 min)
+#
+# Input:  {{LABEL}}_denoised.fits  (GraXpert-processed)
+# Output: {{LABEL}}_step12_galaxy_with_stars.tif
+#         + intermediate FITS the later stages need
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+# Load GraXpert-processed input
+load {{LABEL}}_denoised
+
+# EARLY-STAGE DENOISE (NL-Bayes on linear data) — kill sub-noise before
+# the nonlinear stages (autostretch, sqrt, Reinhard) amplify it into
+# visible speckling in the final output. Once the noise gets stretched
+# it becomes structured per-pixel artifacts that post-composite
+# denoisers can't cleanly remove (the noise ends up higher-frequency
+# than they can distinguish from real detail).
+# Siril's NL-Bayes is classical + patch-based → zero hallucinations.
+# modulation=1.0 is nominal; 0.5 = milder, 1.5 = stronger.
+denoise -mod={{DENOISE_MOD}}
+{{DUMP_NLBAYES}}
+
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+{{DUMP_PCC}}
+autostretch -linked -1.0 {{MIDTONE}}
+{{DUMP_AUTOSTRETCH}}
+# Second-pass bg subtraction on the STRETCHED image. GraXpert already
+# ran once (Stage 2, on linear data), but autostretch amplifies the
+# residual gradient ~50% — this becomes the visible "sea-wave" pattern
+# in the sky. Siril's subsky RBF works on stretched data (unlike
+# GraXpert whose AI mishandles it) and knocks residual waves 22% lower
+# and chroma 27% lower on the M31 test.
+# Params picked by ablation on m31full_prestarnet.fits (siril/testing/):
+#   -rbf -samples=20 -tolerance=1.0 -smooth=0.3   → wave 2.59 → 2.02
+subsky -rbf -samples=20 -tolerance=1.0 -smooth=0.3
+save {{LABEL}}_prestarnet
+
+# FIRST STARNET SPLIT — starless loaded, starmask saved as
+# starmask_{{LABEL}}_prestarnet.fits
+starnet
+
+# BRIGHT GALAXY LAYER — power-law halo lift + midtone brighten.
+# LIFT_GAMMA 0.5 = original sqrt. Values closer to 1.0 lift less,
+# preserving highlight gradation in bright cores (overexposure fix).
+# LAYER_LOW: shadow clip for the layer curves. The old hardcoded 0.05
+# zeroed the sky median, which broke Cosmic Clarity's per-channel
+# median stretch downstream (color balance mutated) and crushed the
+# sky floor the design intent wants kept.
+mtf {{LAYER_LOW}} 0.5 1.0
+save {{LABEL}}_post_crush
+pm "${{LABEL}}_post_crush$^{{LIFT_GAMMA}}"
+mtf {{LAYER_LOW}} {{LAYER_MID}} 1.0
+satu {{SATU}} 1 6
+save {{LABEL}}_bright_galaxy_starless
+
+# Load first-pass stars. Subtract the noise floor BEFORE the stretch:
+# StarNet dumps the stretched sky noise carpet into the star mask, and
+# screening it back undoes the linear-stage denoise (noise audit:
+# clean_sky stage showed 2.2x noise gain from exactly this). Floor
+# subtraction keeps star halos (they rise above it) but zeroes the
+# carpet.
+load starmask_{{LABEL}}_prestarnet
+pm "max($starmask_{{LABEL}}_prestarnet$ - {{STAR_FLOOR}}, 0)"
+asinh -human 1.0
+save {{LABEL}}_stars_g
+
+# Screen blend: bright_galaxy_starless + stars
+pm "1 - (1 - ${{LABEL}}_bright_galaxy_starless$) * (1 - ${{LABEL}}_stars_g$)"
+save {{LABEL}}_bright_galaxy
+
+# CLEAN SKY LAYER (same but NO sqrt)
+load {{LABEL}}_prestarnet
+starnet
+mtf {{LAYER_LOW}} 0.5 1.0
+mtf {{LAYER_LOW}} {{LAYER_MID}} 1.0
+satu {{SATU}} 1 6
+save {{LABEL}}_clean_starless
+pm "1 - (1 - ${{LABEL}}_clean_starless$) * (1 - ${{LABEL}}_stars_g$)"
+save {{LABEL}}_clean_sky
+
+# GALAXY PRESENCE MASK — heavy blur + mtf on the lifted starless.
+# Shadow clip raised 0.005 → 0.020 to tighten the body region — moves
+# the mask boundary inward so the disk-edge (r=500) gets treated as sky
+# and its brightness drops to match reference (0.124).
+load {{LABEL}}_bright_galaxy_starless
+gauss {{MASK_BLUR}}
+mtf 0.028 0.20 0.50
+save {{LABEL}}_mask
+
+# COMPOSITE — bright_galaxy in body, clean_sky elsewhere
+pm "${{LABEL}}_bright_galaxy$ * ${{LABEL}}_mask$ + ${{LABEL}}_clean_sky$ * (1 - ${{LABEL}}_mask$)"
+save {{LABEL}}_step12_composite
+
+# DARKER SKY VERSION — parameterized (2026-07-28 natural-composite rework).
+# The old fixed `mtf 0.30 0.4` crushed the sky floor to near-black, which
+# broke brightness continuity between sky, faint stars, and the galaxy
+# halo. SKY_LOW ~0.10 keeps a natural raised sky floor.
+mtf {{SKY_LOW}} {{SKY_MID}} 1.0
+save {{LABEL}}_dark_sky_version
+
+# FINAL STAGE 2 COMPOSITE — step 12 in body, dark_sky in sky.
+# Use `mask * mask` (mask squared) so mid-range mask values contribute
+# less, giving dark_sky more influence at the disk edge.
+pm "${{LABEL}}_step12_composite$ * (${{LABEL}}_mask$ * ${{LABEL}}_mask$) + ${{LABEL}}_dark_sky_version$ * (1 - ${{LABEL}}_mask$ * ${{LABEL}}_mask$)"
+savetif {{LABEL}}_step12_galaxy_with_stars
+close

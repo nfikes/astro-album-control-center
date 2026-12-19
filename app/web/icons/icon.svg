@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Astro Album launcher icon. A starfield + the Big Dipper asterism, in
+     the same purple/blue palette the app uses (matches --accent-2 / --accent
+     from style.css). Designed to read at any size from 60 px up. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="75%">
+      <stop offset="0"   stop-color="#1e1b4b"/>
+      <stop offset="0.55" stop-color="#0a0d1a"/>
+      <stop offset="1"   stop-color="#050811"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded-square background. iOS will mask to a squircle anyway, so the
+       safe zone is the central 80% — keep the Dipper inside that. -->
+  <rect width="512" height="512" rx="100" ry="100" fill="url(#bg)"/>
+
+  <!-- Faint starfield -->
+  <g fill="#ffffff" opacity="0.7">
+    <circle cx="60"  cy="80"  r="1.6"/>
+    <circle cx="120" cy="180" r="1.2"/>
+    <circle cx="200" cy="60"  r="1.4"/>
+    <circle cx="430" cy="120" r="1.8"/>
+    <circle cx="470" cy="220" r="1.3"/>
+    <circle cx="92"  cy="320" r="1.5"/>
+    <circle cx="380" cy="320" r="1.6"/>
+    <circle cx="160" cy="430" r="1.4"/>
+    <circle cx="280" cy="460" r="1.2"/>
+    <circle cx="440" cy="440" r="1.5"/>
+    <circle cx="60"  cy="240" r="1.2"/>
+    <circle cx="220" cy="330" r="1.4"/>
+    <circle cx="310" cy="110" r="1.5"/>
+    <circle cx="350" cy="280" r="1.6"/>
+  </g>
+
+  <!-- Big Dipper asterism — 7 stars connected by faint lines. Positions
+       chosen to fill the 80% safe zone and look balanced inside a circle
+       mask. Star sizes scaled roughly by their real apparent magnitudes
+       (Alkaid + Dubhe are biggest). -->
+  <g stroke="#a78bfa" stroke-width="2.5" stroke-opacity="0.55" fill="none" stroke-linecap="round">
+    <polyline points="140,200 200,250 270,260 330,300 380,260 425,210 410,150"/>
+  </g>
+  <!-- Glow halos -->
+  <g>
+    <circle cx="140" cy="200" r="40" fill="url(#glow)" opacity="0.45"/>
+    <circle cx="410" cy="150" r="40" fill="url(#glow)" opacity="0.40"/>
+    <circle cx="200" cy="250" r="28" fill="url(#glow)" opacity="0.30"/>
+    <circle cx="270" cy="260" r="28" fill="url(#glow)" opacity="0.30"/>
+    <circle cx="330" cy="300" r="28" fill="url(#glow)" opacity="0.30"/>
+    <circle cx="380" cy="260" r="28" fill="url(#glow)" opacity="0.30"/>
+    <circle cx="425" cy="210" r="28" fill="url(#glow)" opacity="0.30"/>
+  </g>
+  <!-- Star centres -->
+  <g fill="#ffffff">
+    <circle cx="140" cy="200" r="10"/>
+    <circle cx="200" cy="250" r="6"/>
+    <circle cx="270" cy="260" r="6"/>
+    <circle cx="330" cy="300" r="6"/>
+    <circle cx="380" cy="260" r="7"/>
+    <circle cx="425" cy="210" r="7"/>
+    <circle cx="410" cy="150" r="9"/>
+  </g>
+</svg>

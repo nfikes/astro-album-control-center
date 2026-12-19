@@ -1,0 +1,43 @@
+# MINIMAL galaxy stage 2 — everything Siril needs to do, and nothing else.
+#
+# Replaces galaxy_full_stage2.ssf + stage3b + stage4 (~30 operations,
+# three StarNet passes, two mask composites, four chroma filters) with
+# the five operations that are actually load-bearing.
+#
+# Deliberately NOT here, and why:
+#   denoise -mod         measured a 0.06% change on this data — a no-op
+#   the ^0.5 layer lift  unbounded slope at black, per-channel -> rainbow
+#   mask composites      two seams at two radii; the tone curve replaces them
+#   satu                 applied then partly undone downstream
+#   asinh + reinhard     third and fourth compressors stacked on the core
+#   StarNet #2 and #3    one split is enough; each is an error cycle
+# Chroma noise is handled BEFORE this script by linear_chroma.py, where
+# it costs 11x less (see that file's header).
+#
+# Input:  {{LABEL}}_denoised.fits   (bg-extracted, linear, chroma-smoothed)
+# Output: {{LABEL}}_min_starless.fits + starmask_{{LABEL}}_min.fits
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+
+# Colour calibration on LINEAR data — the one place it is physically
+# meaningful. Crash-tolerant: the driver continues if siril-cli segfaults
+# in aperture photometry (known 1.4.4 issue on this machine).
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+
+# THE stretch. One nonlinear operation for the whole pipeline.
+autostretch -linked -1.0 {{MIDTONE}}
+
+# Residual gradient removal, on stretched data (Siril's RBF handles this
+# correctly where GraXpert's AI does not). Real signal, keep it.
+subsky -rbf -samples=20 -tolerance=1.0 -smooth=0.3
+save {{LABEL}}_min
+
+# The single star/starless split.
+starnet
+save {{LABEL}}_min_starless
+close

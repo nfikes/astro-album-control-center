@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="272" height="64" viewBox="0 0 272 64" role="img" aria-label="Download for Ubuntu: Coming soon · .deb package">
+  <title>Download for Ubuntu (Coming soon · .deb package)</title>
+  <rect x="0.5" y="0.5" width="271" height="63" rx="10" fill="#2d333b" stroke="#444c56"/>
+  <g transform="translate(20 20)"><g><circle cx="12" cy="12" r="8.2" fill="none" stroke="#adbac7" stroke-width="2.6"/><g fill="#2d333b"><circle cx="21.60" cy="12.00" r="3.9"/><circle cx="7.20" cy="20.31" r="3.9"/><circle cx="7.20" cy="3.69" r="3.9"/></g><g fill="#adbac7"><circle cx="21.60" cy="12.00" r="2.6"/><circle cx="7.20" cy="20.31" r="2.6"/><circle cx="7.20" cy="3.69" r="2.6"/></g></g></g>
+  <text x="60" y="30" fill="#adbac7" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" font-weight="600">Download for Ubuntu</text>
+  <text x="60" y="48" fill="#768390" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12">Coming soon · .deb package</text>
+</svg>

@@ -1,0 +1,14 @@
+# GHS pipeline stage 2a2 — linear StarNet split (separate from color
+# calibration so a PCC/SPCC crash — Siril segfaults in aperture
+# photometry on some drizzled linear masters — can be tolerated by the
+# driver without losing the star split).
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_lincal
+# StarNet in linear mode: Siril pre-stretches internally for detection
+# and de-stretches the outputs — starless and starmask stay LINEAR.
+starnet -stretch
+close

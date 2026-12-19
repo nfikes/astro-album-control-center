@@ -1,0 +1,31 @@
+# GHS pipeline stage 2b — background-protected stretches
+#
+# Rendered by the driver AFTER it measures the linear starless
+# statistics (ghs_params.py): SP sits at the object's signal level,
+# LP just above the sky floor so the background rides the LINEAR
+# low-slope segment of the curve (noise audit: MTF autostretch gave
+# the sky 224x noise gain; GHS with LP gives ~2-3x).
+#
+# Stars get a separate, gentle modasinh — PSF wings survive and no
+# noise carpet is amplified (floor already subtracted, in linear
+# units where it is tiny).
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+# ── Starless: GHS ──
+load starless_{{LABEL}}_lincal
+# -human: luminance-driven stretch — all channels get the same gain,
+# preserving color ratios (independent per-channel stretching explodes
+# the warm bulge into orange because R sits closer to SP than G/B).
+ght -D={{GHS_D}} -B={{GHS_B}} -SP={{GHS_SP}} -LP={{GHS_LP}} -HP={{GHS_HP}} -human
+satu {{SATU}} 1 6
+save {{LABEL}}_starless_stretched
+
+# ── Stars: floor-subtract + modasinh ──
+load starmask_{{LABEL}}_lincal
+pm "max($starmask_{{LABEL}}_lincal$ - {{STAR_FLOOR}}, 0)"
+modasinh -D={{STAR_D}} -SP={{STAR_SP}} -LP=0 -human
+save {{LABEL}}_stars_stretched
+close

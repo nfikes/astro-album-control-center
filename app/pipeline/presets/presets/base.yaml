@@ -1,0 +1,81 @@
+# ============================================================================
+# presets/base.yaml — shared defaults for all target-class presets.
+# Preset YAMLs (cluster.yaml, nebula.yaml, galaxy.yaml) extend this and
+# override only what differs.
+# ============================================================================
+
+extends: null   # base is the root of the chain
+
+# ─── Stage-level parameters that get read by stages.py ────────────────────
+stages:
+  denoise:
+    strength: 0.30           # GraXpert AI denoise strength (0..1)
+  render: {}                 # siril script; params live in the .ssf currently
+  finish:
+    # Env vars passed to cluster_finish.py / nebula_finish.py
+    env: {}
+
+# ─── Gate thresholds (inherited by pipeline.yaml gates block) ─────────────
+gates:
+  puddle_gate:
+    max_puddle_area_frac:    0.15
+    max_largest_puddle_px:   2500
+  sky_neutrality_gate:
+    max_dark_rb_delta:       0.005
+    max_dark_rg_delta:       0.005
+  stretch_headroom_gate:
+    min_stretch_gap:         0.05
+    sky_max_y:               0.15
+    signal_min_y:            0.25
+    safe_bp_margin:          0.010
+
+# ─── Auto-retry — tuning engine parameters ─────────────────────────────────
+auto_retry:
+  enabled:      true
+  max_attempts: 3            # per stage
+  # Ordered rule list — first match wins. See tuning_engine.py.
+  # Each rule: {when: gate_id + failure_key, action: {stage, param, op, value}}
+  rules:
+    - id:   puddle_high_area
+      when: {gate: puddle_gate, condition: "puddle_area_frac > threshold"}
+      action:
+        stage:  denoise
+        param:  strength
+        op:     multiply
+        factor: 0.5           # halve GraXpert strength
+        min:    0.05
+        max:    0.60
+      rerun_from: denoise
+
+    - id:   puddle_large_clumps
+      when: {gate: puddle_gate, condition: "largest_puddle_px > threshold"}
+      action:
+        stage:  finish
+        param:  STAR_BG_BM3D_SIGMA
+        op:     multiply
+        factor: 0.5
+        min:    0.005
+        max:    0.15
+      rerun_from: finish
+
+    - id:   sky_warm_bias
+      when: {gate: sky_neutrality_gate, condition: "r_minus_b > threshold"}
+      action:
+        stage:  finish
+        param:  WARM_MULT_R    # only R multiplier
+        op:     subtract
+        delta:  0.02
+        min:    1.00
+        max:    1.20
+      rerun_from: finish
+
+    - id:   sky_blue_bias
+      when: {gate: sky_neutrality_gate, condition: "r_minus_b < -threshold"}
+      action:
+        stage:  finish
+        param:  WARM_MULT_R
+        op:     add
+        delta:  0.02
+        min:    1.00
+        max:    1.20
+      rerun_from: finish

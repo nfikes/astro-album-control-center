@@ -1,0 +1,4 @@
+{
+ "about": "Telescope setups THE APP can load (Settings → Telescope → Profile) and save to. Fields match web/app.js DEVICES: fl/ap mm, px µm, w x h sensor px, battery_h hours (null = mains). Choices: filter switch/uvir/dual/narrow/lpbroad/none; mount altaz/eq/wedge; colour osc/mono; shield/dew ''/yes/no; flattener ''/none/flat/reducer; vanes 0/3/4/other. '' or null = not set yet. 'items' = exact make/model/item numbers; 'capture' = what the pipeline needs from the subs (not used by the app yet: docs/PLAN_2026-11-28_instrument_profiles.md).",
+ "profiles": {}
+}

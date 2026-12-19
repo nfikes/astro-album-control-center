@@ -1,0 +1,22 @@
+# ============================================================================
+# presets/nebula.yaml — emission/reflection nebula preset (M20, NGC 7000, ...)
+# ============================================================================
+
+extends: base.yaml
+
+stages:
+  denoise:
+    # Nebulae: 0.5 crushes shot noise the mag-2 stretch would amplify
+    strength: 0.50
+  finish:
+    env:
+      # nebula_finish.py currently has hardcoded MEDIAN_SIZE + GAUSSIAN_SIGMA.
+      # Reserved for M3+ when nebula_finish gets env-var parameterization.
+      MEDIAN_SIZE:     "9"
+      GAUSSIAN_SIGMA:  "5.5"
+
+gates:
+  puddle_gate:
+    # Nebulae have real diffuse structure; slightly more slack on area
+    max_puddle_area_frac:   0.20
+    max_largest_puddle_px:  3000

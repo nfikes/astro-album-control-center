@@ -1,0 +1,5061 @@
+{
+ "generated": "2026-12-12 06:02",
+ "source": "tools/pipeline_recipe.py",
+ "families": {
+  "galaxy": {
+   "members": [
+    "M 31"
+   ],
+   "member_ids": {
+    "M 31": "m31"
+   },
+   "count": 1,
+   "nodes": [
+    {
+     "id": "subs",
+     "col": 0,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "The device calibrates darks + flats itself; our darks ADD noise."
+     ],
+     "flags": [],
+     "takes": "",
+     "gives": "F linear subs",
+     "title": "Telescope subs",
+     "cat": "input",
+     "where": "deposit",
+     "file": "tools/ (ingest)",
+     "does": "Night's light frames off the telescope, staged as hard links.",
+     "fixes": []
+    },
+    {
+     "id": "discard",
+     "col": 1,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "IC 1712: 15 subs upright on the pin + 10 from another night turned 37 deg and ~1000 px off; their edge was the band (25 frames on one side, 15 on the other).",
+      "Held subs count nowhere: the master's frame count and hours are the subs used.",
+      "Tree detector scores corner darkness: misses lit foliage.",
+      "Owner 2026-12-01 (NGC 7000's thin vertical line): \"it should have been discarded at the sub organization step\". Every new sub, and every sub of a thin target (<= 300), is scanned for straight lines; one repeated in 3+ subs is sky (a filament), the pin is never dropped. NGC 7000: 1 of 46 found (+6.9 sigma); 0 false hits in 101 Veil / M 8 / M 24 subs."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Sub organization",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py organize_subs (+ _harvest_held, cloud_weight_stack)",
+     "does": "Nominates the subs that stack and sets aside the ones that would hurt the picture (owner 2026-11-29). Subs at a considerable angle or offset from the majority -- a thin stack with one odd night -- are HELD OUT (footprints from their headers; while the sub count falls >20% across a cell of the frame, the least-covering sub waits): kept staged, judged again on every re-stack so new subs can bridge the gap. Clouds: each part of each frame weighted by how clear it was (harvest, 2026-11-28); trees: the obstruction crop; satellites and planes: a sub with a trail is DISCARDED when staged (tools/satellite_trails.py, 2026-12-01), and anything left is rejected per pixel against the median of the frames.",
+     "fixes": [
+      "clouds / trees / bad frames",
+      "satellite / plane trails"
+     ]
+    },
+    {
+     "id": "register",
+     "col": 2,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "M 42 (2026-11-26): the median sub keeps 94% of the frame covered by 60% of the subs, against 73% on the old pin.",
+      "Owner 2026-11-30: \"the node should be automatic\"; \"I want better photos instead of perfectly framed photos. I can always crop and rotate.\" IC 434 59% -> 100%.",
+      "2026-12-01: the median rule had rewritten the pin inside every stack and undid the pin node on IC 434, NGC 6605, NGC 6791 and NGC 6866 (IC 434's arcs came back); it now only seeds a target with no pin."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Register",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack; tools/choose_pin.py --auto (the pin node)",
+     "does": "Star registration onto the PINNED reference frame (reference_frame.txt). The PIN NODE runs before every re-stack (rebuild_all): the candidate frame, from every night and the majority filter, that the most exposure covers (>= 90% of its frame); it re-pins when that gains >= 10 points of the exposure, or when the pin is a minority-filter frame. A pin marked '# OWNER PIN' (the owner's framing, M 8 only) is never re-pinned. The median plate-solved sub only seeds a target that has no pin yet.",
+     "fixes": [
+      "framing jumps between renders"
+     ]
+    },
+    {
+     "id": "stack",
+     "col": 3,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear master",
+     "title": "Stack",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack",
+     "does": "Today: Siril integration, winsorized rejection, addscale normalisation. Plan: CLOUD-WEIGHTED (pipeline/cloud_weight_stack.py): per frame its own sky, its clearness map (its stars against the clear frames) and its cloud glow (against a stack of the clearest frames) come off; each pixel is the mean weighted by clearness^2 / noise^2, each colour only where the frame has it, outliers rejected. NGC 6946: 13 subs back, 8% less fine noise, more of the galaxy (owner: \"looks like it improved\").",
+     "fixes": [
+      "dark dashes / bands from stacking"
+     ]
+    },
+    {
+     "id": "bgext",
+     "col": 0,
+     "row": 1.4,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Alt-az rotation triangles (12-04): the coverage map joins the fit only where its own sensors say it helps (step smaller, ripple not worse, subject and the triangles' nebula kept). The pinned reference stays the main defence: it sets how much of the frame is under-covered at all. A Gaussian-from-the-heatmap version is held back (owner: slightly worse on M 8 and the Helix; to test later).",
+      "Keeps the sky's brightness; removes the glow's gradient AND its colour (M 33 sky 1.20 : 1 : 1.31 -> 1.00 : 1 : 0.99).",
+      "GraXpert's own model followed big subjects: it took 40-45% of M 31's, M 33's and M 42's subject light; -smoothing barely helped.",
+      "Since 2026-11-26 DBE: GraXpert's model is kept as the sky OUTSIDE the subject's zone (its catalogue size placed by the plate solve, x1.75; galaxies an ellipse at their measured angle), and under it the smoothest surface that meets that sky is subtracted. Subject light taken: M 31 37% -> 8%, M 33 39% -> 28%, M 42 34% -> 0%, the sky as flat as GraXpert's. No catalogue size or plate solve: GraXpert's own. BGEXT_DBE in pipelines.py.",
+      "Rejected the same day: the half wave (4 cosine terms) kept the subject but left dark bands below M 33, M 8 and M 31; refilling a 3-sigma 'subject' mask (41-47% of the frame) left blotches."
+     ],
+     "flags": [],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dynamic Background Extraction DBE",
+     "cat": "linear",
+     "where": "condition",
+     "file": "pipeline/pipelines.py graxpert_bgext",
+     "does": "GraXpert AI background extraction on the master (the dynamic background model).",
+     "fixes": [
+      "gradients / light pollution / haze",
+      "faint galaxy disk / outer arms lost",
+      "black lines / quilt (row-band remover read coverage noise steps as sky; fixed 2026-12-01)"
+     ]
+    },
+    {
+     "id": "pcc",
+     "col": 1,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--osc-filter",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "LP filter frames fall back correctly (was calibrated as UV/IR).",
+      "SPCC catalogue = local tiles (no ~ in the Siril path on Windows)."
+     ],
+     "flags": [
+      "--osc-filter"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Spectrophotometric Colour Calibration SPCC",
+     "cat": "colour",
+     "where": "chain [1/6]",
+     "file": "pipeline/presets/galaxy_protected_a.ssf + astap_presolve.py",
+     "does": "ASTAP plate solve, then Siril SPCC/PCC: stars set the white balance.",
+     "fixes": [
+      "colour cast / wrong overall colour"
+     ]
+    },
+    {
+     "id": "sky_colour",
+     "col": 2,
+     "row": 1.4,
+     "status": "off",
+     "params": [
+      [
+       "--sky-colour",
+       0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "IC 4604 band +55 -> +3 levels."
+     ],
+     "flags": [
+      "--sky-colour"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dark-sky colour",
+     "cat": "colour",
+     "where": "chain [1a/6]",
+     "file": "pipeline/presets/sky_colour.py",
+     "does": "Makes the SKY's colour uniform while still linear; luminance unchanged.",
+     "fixes": [
+      "colour cast / wrong overall colour",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "denoise",
+     "col": 3,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--graxpert-denoise",
+       "0.80",
+       "family"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Leaves the 2-24 px 'hills' (murk) standing.",
+      "GPU 22 s vs CPU 335 s, bit-identical.",
+      "Nebula class 0.40 -> 0.80 (owner 2026-12-03: \"the linear denoise, which is what it was designed to do, fixes the anomaly\"): the model is trained on linear data; left to the stretched-frame pass, the noise became 2 px balls (popcorn). Big-frame coverage is anchored back to the 0.40 noise (line_bend._noise_to_fit).",
+      "Model: PINNED in Pipelines (Pinned dropdown), default the HIGHEST installed (3.0.2; owner 2026-12-03), not GraXpert's network-dependent 'latest'."
+     ],
+     "flags": [
+      "--graxpert-denoise"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Linear AI denoise",
+     "cat": "noise",
+     "where": "chain [1b/6]",
+     "file": "GraXpert -cmd denoising",
+     "does": "GraXpert AI denoise on the LINEAR frame; the stretch curve is frozen from the pre-denoise frame.",
+     "fixes": [
+      "grain (fine noise)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "stretch_prep",
+     "col": 4,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--pre-stretch-condition",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral-zone",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-cast-lat",
+       "20",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 33: today's step leaves 5-12x more 4-64 px deep-sky colour than a brightness-only stretch."
+     ],
+     "flags": [
+      "--pre-stretch-condition",
+      "--sky-neutral",
+      "--sky-neutral-zone",
+      "--sky-cast-lat"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Stretch prep",
+     "cat": "colour",
+     "where": "rows 33-34",
+     "file": "in review (background build)",
+     "does": "Conditions the LINEAR frame for the per-channel stretch: deep-sky colour made neutral outside the subject's zone, colour cleaned at every 4-64 px scale, the channels' sky levels equal; brightness untouched. Goal: after the stretch, no more deep-sky colour blotches than a brightness-only stretch would give.",
+     "fixes": [
+      "colour blotches in the deep sky",
+      "colourful noise after the stretch"
+     ]
+    },
+    {
+     "id": "stretch",
+     "col": 5,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--chroma-sigma",
+       "4.0",
+       "family"
+      ],
+      [
+       "--target",
+       0.2,
+       "default"
+      ],
+      [
+       "--lp-sigmas",
+       0.0,
+       "default"
+      ],
+      [
+       "--luma-bm3d",
+       0.0,
+       "default"
+      ],
+      [
+       "--colour-preserve",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--target",
+       "0.12"
+      ],
+      [
+       "M 31",
+       "--colour-preserve",
+       "1.0"
+      ],
+      [
+       "M 31",
+       "--chroma-sigma",
+       "8"
+      ]
+     ],
+     "facts": [
+      "Autostretch amplifies chroma noise ~8559x: smooth colour BEFORE.",
+      "--sky-neutral: neutral sky in the linear data (off by default)."
+     ],
+     "flags": [
+      "--chroma-sigma",
+      "--target",
+      "--lp-sigmas",
+      "--luma-bm3d",
+      "--colour-preserve",
+      "--sky-neutral"
+     ],
+     "takes": "F linear",
+     "gives": "F nonlinear",
+     "title": "Colour smooth + stretch",
+     "cat": "stretch",
+     "where": "chain [2-3/6]",
+     "file": "pipeline/presets/protected_stretch.py",
+     "does": "Pre-stretch chroma smoothing, then the shadow-protected stretch (curve from the pre-denoise frame).",
+     "fixes": [
+      "colour noise / chroma blotches",
+      "worms / lift noise"
+     ]
+    },
+    {
+     "id": "starnet",
+     "col": 0,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--skip-starnet",
+       false,
+       "default"
+      ],
+      [
+       "--starnet-upscale",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Clusters skip it: 98% of a cluster's light stays starless (M 10).",
+      "ADAPTIVE upscale (2026-12-07, starnet_rule.py): Siril 'starnet -upscale' doubles the image first (documented for very tight stars; ours are 2.3-3.0 px FWHM at 1x). auto = on at >= 500 bright stars per Mpx on the linear frame: NGC 6960 (698) leftover stars 4 -> 1/Mpx, NGC 6871 (606) 8 -> 0, NGC 6960 sky murk 0.60 -> 0.53; below 500 it is off (NGC 7000, IC 434: colour in star holes got worse). on / off = manual."
+     ],
+     "flags": [
+      "--skip-starnet",
+      "--starnet-upscale"
+     ],
+     "takes": "F nonlinear",
+     "gives": "S nonlinear + D nonlinear",
+     "title": "StarNet split",
+     "cat": "split",
+     "where": "chain [4/6]",
+     "file": "pipeline/presets/galaxy_protected_b.ssf",
+     "does": "Splits the stretched frame into starless + stars, so each is finished on its own.",
+     "fixes": [
+      "bloated stars"
+     ]
+    },
+    {
+     "id": "carpet",
+     "col": 1,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--carpet-no-dip",
+       true,
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 17: the star layer held 71-89% of the final 8-64 px mottle."
+     ],
+     "flags": [
+      "--star-carpet",
+      "--carpet-no-dip"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star-layer carpet",
+     "cat": "split",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Attenuates StarNet's faint 'carpet' in the star layer, plus its mid band.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)"
+     ]
+    },
+    {
+     "id": "star_limit",
+     "col": 2,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-colour-layer",
+       true,
+       "plan"
+      ],
+      [
+       "--star-wing-cap",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--star-colour-layer",
+       true
+      ]
+     ],
+     "facts": [
+      "--star-wing-cap M (candidate 12-07, off): a star wing's saturation capped at its own core's + M. M 33's blue star: StarNet's wing 0.07/0.16/0.95 round a 0.84/0.88/1.00 core (a chromatic halo); at 0.15 the ring's chroma 31.5 -> 20.1 (16.8 with haze relief 1.0; album 25.2), median star colour kept."
+     ],
+     "flags": [
+      "--star-colour-layer",
+      "--star-wing-cap"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star layer colour limit",
+     "cat": "split",
+     "where": "row 22",
+     "file": "in review (background build)",
+     "does": "The over-saturated-wing limit moved onto the star layer, before the screen, so nebula or galaxy colour round a star is never touched.",
+     "fixes": [
+      "crunchy over-saturated stars",
+      "coloured halo round a white star core"
+     ]
+    },
+    {
+     "id": "star_dr",
+     "col": 3,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-dr",
+       "4",
+       "plan"
+      ],
+      [
+       "--star-balance",
+       "0.7",
+       "plan"
+      ],
+      [
+       "--star-floor",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--star-balance",
+       "0.40"
+      ]
+     ],
+     "facts": [
+      "Star floor (owner's album review 2026-11-29, anchor points): the 100 brightest stars at least L 66 above their background; every nebula flagged 'stars +' measured < 63, every fine/great one >= 65. Lifted by one curve only when short.",
+      "Owner 2026-11-28 (the Veil): \"having the nebula probably more visible than the stars is better\"; \"Dynamic range just needs to be tuned so it follows this rule\". A flat gain gave \"polka dots\". APOD nebulae: a typical star 0.15-0.33 of the nebula; ours 0.5-1.9."
+     ],
+     "flags": [
+      "--star-dr",
+      "--star-balance",
+      "--star-floor"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star dynamic range",
+     "cat": "split",
+     "where": "row 39",
+     "file": "pipeline/presets/uniform_noise.py (--star-dr; nebulae: --star-balance)",
+     "does": "One curve on the whole star layer, by each pixel's own brightness (no masks); colour ratios kept. Galaxies: faint stars lifted, bright ones compressed. Nebulae (plan): the curve TUNED PER PHOTO so a typical star sits at half the nebula's bright level -- dims faint wings and faint stars to points when the stars outshine the nebula, lifts faint stars when they sit below it.",
+     "fixes": [
+      "faint stars invisible",
+      "bright stars blown",
+      "stars too bright",
+      "stars take away from the nebula"
+     ]
+    },
+    {
+     "id": "recombine",
+     "col": 4.5,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-blur",
+       0.0,
+       "default"
+      ],
+      [
+       "--star-scale",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [],
+     "flags": [
+      "--star-blur",
+      "--star-scale"
+     ],
+     "takes": "S nonlinear + D nonlinear",
+     "gives": "F nonlinear",
+     "title": "Screen stars back",
+     "cat": "finish",
+     "where": "finish",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "out = 1-(1-starless)*(1-stars), then the sky level shift.",
+     "fixes": [
+      "bloated stars"
+     ]
+    },
+    {
+     "id": "dual_band",
+     "col": 1,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--line-bend",
+       false,
+       "default"
+      ],
+      [
+       "--dualband-placement",
+       "starnet",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-30: \"take each emission line before stretching, slightly bend the color a bit, then reform\" / \"Emphasis on slightly bend\" / \"hydrogen should be a more pink and OIII should be more cyan\". Approved on NGC 7000, then on all 15 LP targets.",
+      "Owner 2026-12-01: \"if a photo is too OIII it raises the hydrogen, and if Hydrogen is too high it raises OIII\"; \"Otherwise things just get dimmer\"; then \"boosts each channel until both are vibrant and contesting each other. If one is overdone it makes the image look dull\". v7 balanced the lines' LUMINANCE and gave the Veil OIII x2.0: \"too blue dominant to my eye\" / \"You can probably measure\"; on a Veil sweep: \"1.25 looks well contested\". v8 measures the result in OKLab and stops there: OIII NGC 6604 / M 20 / M 16 x2.0, NGC 7000 x1.77, IC 1318B x1.64, M 17 x1.60, IC 1848 x1.58, the Veil x1.25, NGC 281 x1.14; hydrogen NGC 246 x1.68, NGC 7380 x1.24.",
+      "Two components, not three: through a dual-band filter white light enters by the same two windows, so a continuum term made the split singular (noise exploded).",
+      "Owner overrides: M 27 at half again (\"M27 tone down more\"). M 42 and IC 434 get a quarter by the brightness rule.",
+      "Staged: wired into the chain after the 2026-11-30 re-render, then the 15 LP targets re-rendered from their masters.",
+      "Owner 2026-12-10: \"Dual-band bias has three outputs, (A) auto, (HC) hydrogen, (OC) oxygen where in the ASIP experimental pipeline we just connect Auto to the tone solve\"; the taps are for dual-band users who want to do more with the channels. HC / OC are linear; the pipe carries the socket name as its label."
+     ],
+     "flags": [
+      "--line-bend",
+      "--dualband-placement",
+      "--taps"
+     ],
+     "takes": "D nonlinear (or the linear LP stack)",
+     "gives": "F nonlinear + HC + OC",
+     "title": "Dual-band bias",
+     "cat": "colour",
+     "where": "LP only, after the Stack",
+     "file": "pipeline/line_bend.py (--line-bend)",
+     "does": "THREE OUTPUTS (owner 2026-12-10): A (auto, the lightly conditioned straight result), HC (hydrogen) and OC (oxygen). HC / OC are LINEAR channels: the light split into its two filter windows the way dual-band users unmix colour-camera data, each extracted from the LINEAR LP stack with the filter x sensor curves (Seestar LP x IMX585 for the S30 Pro), background-flattened and star-rejected by the node itself, then written as <label>_HC.fits / <label>_OC.fits only when a downstream pipe asks. A pipe from a tap can feed Filter conditioner's Ha / OIII mode and Filter combine's ratio mixer (HOO, SHO or exact); the combine's result continues the chain. A stays LINEAR on its pipe and may only enter Tone solve's declared linear socket, which converts it through the Stretch node's recorded curve and then its own tone curve. PLACEMENT FOLLOWS THE GRAPH: a Dual-band bias fed by the Stack reads the LINEAR LP stack and runs `linear`; one after StarNet keeps today's `starnet` (v25) placement. An explicit --dualband-placement wins. linear: read the LINEAR LP stack, do the node's own stretch / star rejection / line extraction, write the HC+OC taps and carry A back to linear through the Stretch curve with v25's own gains, so Tone solve lands where the Stretch placement does. starnet: the v25 change on the finished starless just before the stars (the tuner's point). Each line's colour is moved a little toward its hue (hydrogen its true red, OIII cyan) and raised by its gain, brightness kept. ADAPTIVE (owner: \"The node just has to adapt\"): the weaker line is raised until the balance matches the owner's tuner anchors (data/dualband_anchors.json, tools/dualband_tuner.py); already-colourful photos and bright subjects bend less. Broadband (IRCUT) photos pass through untouched.",
+     "fixes": [
+      "nebulae all red (dual-band / LP filter)",
+      "OIII hidden under the hydrogen"
+     ]
+    },
+    {
+     "id": "tone",
+     "col": 2,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--tone-black",
+       0.0,
+       "default"
+      ],
+      [
+       "--tone-midtone",
+       "0.42",
+       "family"
+      ],
+      [
+       "--sky-target",
+       "0.05",
+       "family"
+      ],
+      [
+       "--subject-target",
+       "0.30",
+       "family"
+      ],
+      [
+       "--min-snr",
+       "6.0",
+       "family"
+      ],
+      [
+       "--max-mottle",
+       "0.0025",
+       "family"
+      ],
+      [
+       "--max-hump",
+       0.0,
+       "default"
+      ],
+      [
+       "--disk-core",
+       "0",
+       "family"
+      ],
+      [
+       "--wide-nebula-tone",
+       false,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--disk-core",
+       "0.092"
+      ],
+      [
+       "M 81",
+       "--disk-core",
+       "0.130"
+      ]
+     ],
+     "facts": [
+      "Owner 2026-12-01, NGC 6871 sweep of sky 0.05-0.14: \"I'm willing to sacrifice some sky darkness if it means nebula get to shine\" / \"0.11 seems like the limit before noise creeps in. Maybe do 0.1 ... You could do it for all big frame nebula\". Coverage: M 8 33%, NGC 7000 31%, NGC 6871 22%, the Veil 20% (bright tone); M 27 1%, NGC 281 2% (class tone).",
+      "Refuses below subject SNR --min-snr (keeps the fixed curve).",
+      "--max-mottle stops the solve where 32-128 px sky blotches start.",
+      "--max-hump (experiment 2026-12-03, off) stops it where the 1-2.5 px popcorn humps pass a height; the stage trace found the solve is where popcorn grows (x1.5-2.3 on the worst 8)."
+     ],
+     "flags": [
+      "--tone-black",
+      "--tone-midtone",
+      "--sky-target",
+      "--subject-target",
+      "--min-snr",
+      "--max-mottle",
+      "--max-hump",
+      "--disk-core",
+      "--wide-nebula-tone"
+     ],
+     "takes": "D nonlinear main + F linear converted (declared socket)",
+     "gives": "D nonlinear",
+     "title": "Tone solve",
+     "cat": "tone",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Solves black point + midtone so the sky lands on the sky target and the subject sits a set lift above it. BIG-FRAME NEBULAE (emission-line light above its noise over >= 15% of the frame, measured after the star split) get sky up to 0.10 and lift up to +0.47 instead of 0.05 / +0.30, scaled by depth: none at 10 clear frames, full from 300, log-linear between (anchors: NGC 7000 at 25 'a bit too much' at full, NGC 6871 at 655 good).",
+     "fixes": [
+      "crushed / too-dark sky floor",
+      "sky too bright",
+      "faint subject (not enough lift)",
+      "stretched noise on faint targets"
+     ]
+    },
+    {
+     "id": "blowout",
+     "col": 3,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--core-hdr",
+       1.0,
+       "default"
+      ],
+      [
+       "--core-hdr-knee",
+       0.6,
+       "default"
+      ],
+      [
+       "--core-hdr-peak",
+       0.0,
+       "default"
+      ],
+      [
+       "--core-hdr-detail",
+       1.0,
+       "default"
+      ],
+      [
+       "--core-hdr-auto",
+       true,
+       "plan"
+      ],
+      [
+       "--highlight-ceiling",
+       0.8,
+       "default"
+      ],
+      [
+       "--highlight-gain",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Washed cores were triple compression, not clipping.",
+      "M 42: knee 0.45, peak 0.82, detail 2.5 (owner's pick)."
+     ],
+     "flags": [
+      "--core-hdr",
+      "--core-hdr-knee",
+      "--core-hdr-peak",
+      "--core-hdr-detail",
+      "--core-hdr-auto",
+      "--highlight-ceiling",
+      "--highlight-gain"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Core HDR",
+     "cat": "tone",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py core_hdr / highlight_expand",
+     "does": "Soft shoulder for bright cores + local detail, highlight ceiling.",
+     "fixes": [
+      "blown / washed-out cores"
+     ]
+    },
+    {
+     "id": "starless_sharpen",
+     "col": 4.5,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--starless-sharpen",
+       "0.3",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [],
+     "flags": [
+      "--starless-sharpen"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Starless sharpen",
+     "cat": "finish",
+     "where": "plan v2 · owner's idea",
+     "file": "pipeline/presets/uniform_noise.py (--starless-sharpen)",
+     "does": "The starless layer sharpened whole, 2-8 px, in the split (stars are separate, so no halos): the nebula's fine detail kept crisp after the whole-frame denoise.",
+     "fixes": [
+      "soft nebulosity"
+     ]
+    },
+    {
+     "id": "handback",
+     "col": 1,
+     "row": 5.8,
+     "status": "per-target",
+     "params": [
+      [
+       "--recover-split",
+       false,
+       "default"
+      ],
+      [
+       "--recover-keep-star-halos",
+       false,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--recover-split",
+       true
+      ],
+      [
+       "M 31",
+       "--recover-keep-star-halos",
+       true
+      ]
+     ],
+     "facts": [
+      "M 31: 28% of star-layer light near the nucleus was bulge.",
+      "Halos centred on a star stay in the star layer (2026-11-26): the hand-back had moved a bright star's halo into the starless as a round blob. 3 halos kept on M 31; the hand-back is otherwise unchanged."
+     ],
+     "flags": [
+      "--recover-split",
+      "--recover-keep-star-halos"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "StarNet hand-back",
+     "cat": "split",
+     "where": "chain [4b]",
+     "file": "pipeline/presets/split_recover.py",
+     "does": "Gives the galaxy's extended light that StarNet took back to the starless layer.",
+     "fixes": [
+      "red ring at a galaxy core"
+     ]
+    },
+    {
+     "id": "haze_relief",
+     "col": 2,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--haze-relief",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Haze score (12-04): power-mean (p=4) star fall-off radius; confirmed median 7.5 px, M 31 16.7, M 33 13.7, IC 4605 13.4, NGC 6946 13.1.",
+      "Built 12-07 as a hand-back (owner: M 33's blue star 'has some weird halo', wing chroma 31.5 vs the 6.5 limit): per bright star, rings x 12 sectors of the starless minus a far-ring plane, the 2nd-lowest sector = round haze; moved screen-exact into the star layer, where the star colour, limit and curve own it. Kept M 33's pink knot 25 px away (0.004 moved)."
+     ],
+     "flags": [
+      "--haze-relief"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Haze relief",
+     "cat": "noise",
+     "where": "dust lane",
+     "file": "pipeline/presets/haze_relief.py (--haze-relief, candidate, off)",
+     "does": "Owner 2026-12-04: haze -- stars that refuse to drop off -- lands in the dust layer as well-formed round dots (StarNet always takes a halo for nebula). A circularity heat map over the starless finds them; each is shrunk while the sky colour round it is kept, so the relief leaves no defect. One rule on every pixel, no regions.",
+     "fixes": [
+      "haze (stars that refuse to drop off)"
+     ]
+    },
+    {
+     "id": "sat_prep",
+     "col": 3,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--chroma-smooth",
+       0.0,
+       "default"
+      ],
+      [
+       "--chroma-value",
+       "1",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 33: saturation raises the sky's colour noise +83% today."
+     ],
+     "flags": [
+      "--chroma-smooth",
+      "--chroma-value"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Saturation prep",
+     "cat": "colour",
+     "where": "plan v2 · row 34",
+     "file": "pipeline/presets/uniform_noise.py (--chroma-smooth, --chroma-value)",
+     "does": "Prepares the starless layer for saturation: colour blotches evened out by a filter guided by the picture's own brightness, then colour noise shrunk BY VALUE (each pixel's own chroma against the frame's colour noise); both the same everywhere, no regions, so saturation multiplies real colour only.",
+     "fixes": [
+      "saturation amplifies colour noise",
+      "leopard spots (owner 12-12)"
+     ]
+    },
+    {
+     "id": "saturation",
+     "col": 4.5,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--saturation",
+       "1.80",
+       "family"
+      ],
+      [
+       "--sat-weight",
+       "percentile",
+       "plan"
+      ],
+      [
+       "--sat-map",
+       null,
+       "default"
+      ],
+      [
+       "--sat-rolloff",
+       "0.6",
+       "plan"
+      ],
+      [
+       "--sat-space",
+       "linear",
+       "plan"
+      ],
+      [
+       "--sat-linear-boost",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--saturation",
+       "1.0"
+      ],
+      [
+       "M 31",
+       "--sat-map",
+       "0.0:1.0 1.2:1.0"
+      ]
+     ],
+     "facts": [
+      "--sat-weight subject: whole disk alike (M 31 edges were -25%)."
+     ],
+     "flags": [
+      "--saturation",
+      "--sat-weight",
+      "--sat-map",
+      "--sat-rolloff",
+      "--sat-space",
+      "--sat-linear-boost"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Saturation",
+     "cat": "colour",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Lab chroma boost, weighted by the subject's height above the sky (not the sky's chroma noise).",
+     "fixes": [
+      "dull / muted colour"
+     ]
+    },
+    {
+     "id": "final_denoise",
+     "col": 0,
+     "row": 7.199999999999999,
+     "status": "per-target",
+     "params": [
+      [
+       "--final-denoise",
+       "0",
+       "plan"
+      ],
+      [
+       "--popcorn-switch",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--final-denoise",
+       "0.9"
+      ]
+     ],
+     "facts": [
+      "M 31: ripple halved, colour undulation 0.27 -> 0.07.",
+      "Popcorn (2026-12-03): pushed to 0.95 by the leveller it turns plain grain into 2 px balls (Pac-Man ballness 1.0 -> 2.2; fixed 0.6 -> 0.97). --popcorn-switch (experiment, off) swaps it for multiscale NR when the star-free ballness grows past a factor.",
+      "The GraXpert model is PINNED in Pipelines (Pinned dropdown, data/node_settings.json): latest (3.0.2, sharpens as it denoises) or 2.0.0 (smooths only).",
+      "Before the finisher it costs dust lanes.",
+      "Owner 2026-12-01: \"We should only have denoise twice. Any noise that is still in the image is the fault of one of the denoisers or the stretch parts.\" The second final pass (0.5, 2026-11-29) is gone: it took the 1 px grain and left the 1-3 px clumps standing, the \"crunch\" (NGC 6823 clumps/grain 0.99 -> 2.33)."
+     ],
+     "flags": [
+      "--final-denoise",
+      "--popcorn-switch"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Final AI denoise",
+     "cat": "noise",
+     "where": "chain [8/10]",
+     "file": "pipeline/presets/final_denoise.py",
+     "does": "GraXpert denoise on the FINISHED frame: ONE pass (0.6; M 31 0.9). With the linear denoise before the stretch it is the second and last denoise of every photo. LEVELLED (owner 2026-12-01): the pass runs once at 0.95 and is blended (0.30-0.95) from the class strength only as far as needed to land the sky noise in the band 0.6-1.2 (tools/noise_level.py, measured the way 17 reference photographs measure: median 0.60, noisiest 1.10). Above 1.2 it denoises more, below 0.6 it gives detail back. Then the stars come back from before it; in a crowded field (over 10% of the frame) only the clearly visible ones.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "sharpen",
+     "col": 1,
+     "row": 7.199999999999999,
+     "status": "per-target",
+     "params": [
+      [
+       "--sharpen",
+       0.0,
+       "default"
+      ],
+      [
+       "--sharpen-sigma",
+       3.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 31",
+       "--sharpen",
+       "1.15"
+      ],
+      [
+       "M 31",
+       "--sharpen-sigma",
+       "12"
+      ]
+     ],
+     "facts": [],
+     "flags": [
+      "--sharpen",
+      "--sharpen-sigma"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Sharpen",
+     "cat": "finish",
+     "where": "chain [10/10]",
+     "file": "pipeline/presets/sharpen_final.py",
+     "does": "Luminance sharpen, galaxy only, stars held.",
+     "fixes": [
+      "soft / out-of-focus detail"
+     ]
+    },
+    {
+     "id": "mscale_nr",
+     "col": 2,
+     "row": 7.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--mscale-nr",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-29 (album review): noise flagged on every photo.",
+      "Album JPEGs: M 42 sky 4-32 px texture halved, stars kept; M 63 colour wander 0.73 -> 0.24.",
+      "Broad brightness bands are left to the sky fit: shrinking them thinned M 63's halo.",
+      "Nebula class 2026-12-03: replaces the AI pass after the stretch (--final-denoise 0); with linear GraXpert 0.80, equal brightness: Pac-Man ballness 2.20 -> 0.62, NGC 6823 2.42 -> 0.88.",
+      "DEPTH RULE (owner 2026-12-03, --mscale-depth 10,25): full strength up to subject SNR 10, none from 25. It measures noise over the darker half, which in a frame-filling deep nebula is nebula: M 42's core detail 0.54 -> 0.21 with it, 0.57 without; IC 434 looks good without it (owner). Thin popcorn stacks (SNR ~4-10) keep it."
+     ],
+     "flags": [
+      "--mscale-nr"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Multiscale noise reduction",
+     "cat": "noise",
+     "where": "chain [12]",
+     "file": "pipeline/presets/multiscale_nr.py",
+     "does": "Each octave band (2-32 px brightness, 1-128 px colour) shrunk by its own SNR, the same rule at every pixel; the last step, every class.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "colour noise / chroma blotches",
+      "sky not black (colour wander)"
+     ]
+    },
+    {
+     "id": "n2n",
+     "col": 3,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [
+      [
+       "--dsnd-final",
+       "1.0",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Method: Noise2Noise, Lehtinen et al., ICML 2018 (arXiv:1803.04189).",
+      "Network: U-Net (Ronneberger et al. 2015) with residual output (DnCNN, Zhang et al. 2017). See tools/n2n/CITATION.md.",
+      "OFF in production. Owner 11-24: nicer, but eats saturated colour",
+      "and softens nebula when applied everywhere. 11-25: sky-only",
+      "rejected (patchy); whole-image brightness-only is the route.",
+      "Squares (tile grid, 448 px): GroupNorm per tile -> fixed 11-25,",
+      "the frame is normalised as one image (infer.py, shared stats).",
+      "Bigger waves: blend now takes each octave from DSND only where",
+      "it is quieter than production (final_blend.py, 11-25).",
+      "Never one whole-frame GPU pass: it blue-screened (0x133).",
+      "See docs/RESUME_2026-11-24_n2n.md."
+     ],
+     "flags": [
+      "--dsnd-final"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Deep Sky Neural Denoiser DSND",
+     "cat": "dev",
+     "where": "after the finish · stretched data (owner 2026-12-04)",
+     "file": "tools/n2n (infer.py, sky_blend.py, final_blend.py)",
+     "does": "Deep Sky Neural Denoiser: our own neural network, acting as a filter on the linear frame. Trained by the Noise2Noise method on 3,542 of our own subs (20 targets: 16 train, 4 held out). --dsnd-whole applies it to the whole frame as brightness texture only (production's tone, level and colour); --dsnd-sky-only to the black sky only.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "grain (fine noise)",
+      "squares / tile grid in a denoised render"
+     ]
+    },
+    {
+     "id": "star_gaia",
+     "col": 5,
+     "row": 7.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--star-gaia",
+       false,
+       "default"
+      ],
+      [
+       "--star-gaia-cmax",
+       6.5,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-12-10 (ASIP 3 feedback): \"the stars are not GAIA color normalized\".",
+      "The script every dual-band and cluster milestone used; Siril's offline Gaia DR3 catalogue.",
+      "M 8: finished star wing colour 20.6 -> 1.97 (milestone 2.54)."
+     ],
+     "flags": [
+      "--star-gaia",
+      "--star-gaia-cmax"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Star colour from Gaia",
+     "cat": "colour",
+     "where": "after Bin 2x2 · the finished 1x picture",
+     "file": "pipeline/star_gaia.py (runs experiments/m31_colour/gaia_star_colour.py)",
+     "does": "Each small catalogued star takes its own Gaia DR3 colour (its spectrum as the eye sees it), placed by the plate solve, on the finished 1x picture; big stars keep the render's pixels, fainter stars go neutral, the brightest cores meet the star-colour cap.",
+     "fixes": [
+      "wrong star colours",
+      "over-saturated stars (the filter's colour, not the star's)"
+     ]
+    },
+    {
+     "id": "output",
+     "col": 6,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "P nonlinear",
+     "gives": "J",
+     "title": "Render JPEG",
+     "cat": "output",
+     "where": "condition",
+     "file": "<id>full_protected.jpg",
+     "does": "The finished render.",
+     "fixes": []
+    },
+    {
+     "id": "crop",
+     "col": 7,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"crop using the same aspect ratio that the native image came in as and you are allowed about maybe 30% of the bad edge\". Dry run on 99 photos: 13 cropped, keeping 64-90%; the rest need none.",
+      "Earlier rule (coverage only, any shape): 10 cropped, 3 flagged.",
+      "NGC 246 (2026-11-26): up to 20 deg of field rotation; the left/right 240 px strips are under 60% covered and carry the coloured edge glow from background extraction on. The crop keeps 75% and removes it."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Border crop",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "tools/registration_record.native_crop; pipelines._crop_shipped -> data/crops.json",
+     "does": "Plan: crops the poorly covered border at the TELESCOPE'S OWN frame shape (9:16 for the Seestar), at most 45% of the poorly covered edge left in, never a sliver; recorded so the photo can say it is cropped. Today: no crop.",
+     "fixes": [
+      "alt-az corner / border damage",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "signature",
+     "col": 8,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"put it in the bottom left of every image we condition\"; \"L shape in the lower corner, set the text to white\"."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Signature",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "pipeline/signature.py; the marks in signature/marks/",
+     "does": "The owner's English and Japanese signatures, an L in the bottom-left corner (Japanese up the edge, English along the bottom), white at 54%, 4% of the short side. Put on the shipped photo only (album, downloads, public site); the render, stage images and sky dome stay clean.",
+     "fixes": []
+    },
+    {
+     "id": "ship",
+     "col": 9,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "J",
+     "gives": "the album",
+     "title": "Ship to album",
+     "cat": "output",
+     "where": "ship",
+     "file": "pipeline/pipelines.py ship",
+     "does": "Copies the render into photos/ as <Name>_<date>_conditioned.jpg.",
+     "fixes": []
+    }
+   ],
+   "frames": [
+    [
+     "1 · Stack  (pipelines.stack)",
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "2 · Linear, conditioned, stretched  (run_galaxy_protected 1-3)",
+     0,
+     1.4,
+     5,
+     2.4
+    ],
+    [
+     "3 · Split: stars (top) and dust (bottom), each prepared, then together",
+     0,
+     3.8,
+     5,
+     5.8
+    ],
+    [
+     "4 · After the finish, back to 1x, output, signed",
+     0,
+     7.199999999999999,
+     9,
+     7.199999999999999
+    ]
+   ],
+   "links": [
+    [
+     "subs",
+     "discard",
+     ""
+    ],
+    [
+     "discard",
+     "register",
+     ""
+    ],
+    [
+     "register",
+     "stack",
+     ""
+    ],
+    [
+     "stack",
+     "bgext",
+     ""
+    ],
+    [
+     "bgext",
+     "pcc",
+     ""
+    ],
+    [
+     "pcc",
+     "sky_colour",
+     ""
+    ],
+    [
+     "sky_colour",
+     "denoise",
+     ""
+    ],
+    [
+     "denoise",
+     "stretch_prep",
+     ""
+    ],
+    [
+     "stretch_prep",
+     "stretch",
+     ""
+    ],
+    [
+     "stretch",
+     "starnet",
+     ""
+    ],
+    [
+     "starnet",
+     "carpet",
+     "stars"
+    ],
+    [
+     "carpet",
+     "star_limit",
+     ""
+    ],
+    [
+     "star_limit",
+     "star_dr",
+     ""
+    ],
+    [
+     "star_dr",
+     "recombine",
+     "stars"
+    ],
+    [
+     "starnet",
+     "handback",
+     "dust"
+    ],
+    [
+     "handback",
+     "dual_band",
+     "per-target"
+    ],
+    [
+     "dual_band",
+     "tone",
+     "LP only"
+    ],
+    [
+     "tone",
+     "blowout",
+     ""
+    ],
+    [
+     "blowout",
+     "haze_relief",
+     ""
+    ],
+    [
+     "haze_relief",
+     "sat_prep",
+     ""
+    ],
+    [
+     "sat_prep",
+     "saturation",
+     ""
+    ],
+    [
+     "saturation",
+     "starless_sharpen",
+     ""
+    ],
+    [
+     "starless_sharpen",
+     "recombine",
+     "dust"
+    ],
+    [
+     "recombine",
+     "final_denoise",
+     ""
+    ],
+    [
+     "final_denoise",
+     "sharpen",
+     ""
+    ],
+    [
+     "sharpen",
+     "mscale_nr",
+     ""
+    ],
+    [
+     "mscale_nr",
+     "n2n",
+     "dev"
+    ],
+    [
+     "n2n",
+     "star_gaia",
+     ""
+    ],
+    [
+     "star_gaia",
+     "output",
+     ""
+    ],
+    [
+     "output",
+     "crop",
+     ""
+    ],
+    [
+     "crop",
+     "signature",
+     ""
+    ],
+    [
+     "signature",
+     "ship",
+     ""
+    ]
+   ],
+   "knobs": [
+    "--graxpert-denoise",
+    "0.80",
+    "--chroma-sigma",
+    "4.0",
+    "--saturation",
+    "1.80",
+    "--tone-midtone",
+    "0.42",
+    "--sky-target",
+    "0.05",
+    "--subject-target",
+    "0.30",
+    "--disk-core",
+    "0",
+    "--sat-weight",
+    "subject",
+    "--max-mottle",
+    "0.0025",
+    "--star-chroma-max",
+    "6.5",
+    "--min-snr",
+    "6.0",
+    "--target-noise",
+    "0.016",
+    "--dsnd-final",
+    "1.0",
+    "--sky-cast-lat",
+    "20",
+    "--clip-repair",
+    "--star-restore",
+    "--highlight-rolloff",
+    "0.85",
+    "--final-denoise",
+    "0",
+    "--target-scale",
+    "100",
+    "--mid-scale",
+    "0",
+    "--star-colour-layer",
+    "--core-hdr-auto",
+    "--star-dr",
+    "4",
+    "--carpet-no-dip",
+    "--chroma-value",
+    "1",
+    "--starless-sharpen",
+    "0.3",
+    "--sat-space",
+    "linear",
+    "--sat-weight",
+    "percentile",
+    "--sat-rolloff",
+    "0.6",
+    "--final-denoise-band",
+    "0.4,0.85",
+    "--star-balance",
+    "0.7",
+    "--end-lift-off",
+    "--highlight-rolloff",
+    "0.55",
+    "--highlight-top",
+    "0.88",
+    "--core-hdr-min-off",
+    "0.3"
+   ]
+  },
+  "nebula": {
+   "members": [],
+   "member_ids": {},
+   "count": 0,
+   "nodes": [
+    {
+     "id": "subs",
+     "col": 0,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "The device calibrates darks + flats itself; our darks ADD noise."
+     ],
+     "flags": [],
+     "takes": "",
+     "gives": "F linear subs",
+     "title": "Telescope subs",
+     "cat": "input",
+     "where": "deposit",
+     "file": "tools/ (ingest)",
+     "does": "Night's light frames off the telescope, staged as hard links.",
+     "fixes": []
+    },
+    {
+     "id": "discard",
+     "col": 1,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "IC 1712: 15 subs upright on the pin + 10 from another night turned 37 deg and ~1000 px off; their edge was the band (25 frames on one side, 15 on the other).",
+      "Held subs count nowhere: the master's frame count and hours are the subs used.",
+      "Tree detector scores corner darkness: misses lit foliage.",
+      "Owner 2026-12-01 (NGC 7000's thin vertical line): \"it should have been discarded at the sub organization step\". Every new sub, and every sub of a thin target (<= 300), is scanned for straight lines; one repeated in 3+ subs is sky (a filament), the pin is never dropped. NGC 7000: 1 of 46 found (+6.9 sigma); 0 false hits in 101 Veil / M 8 / M 24 subs."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Sub organization",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py organize_subs (+ _harvest_held, cloud_weight_stack)",
+     "does": "Nominates the subs that stack and sets aside the ones that would hurt the picture (owner 2026-11-29). Subs at a considerable angle or offset from the majority -- a thin stack with one odd night -- are HELD OUT (footprints from their headers; while the sub count falls >20% across a cell of the frame, the least-covering sub waits): kept staged, judged again on every re-stack so new subs can bridge the gap. Clouds: each part of each frame weighted by how clear it was (harvest, 2026-11-28); trees: the obstruction crop; satellites and planes: a sub with a trail is DISCARDED when staged (tools/satellite_trails.py, 2026-12-01), and anything left is rejected per pixel against the median of the frames.",
+     "fixes": [
+      "clouds / trees / bad frames",
+      "satellite / plane trails"
+     ]
+    },
+    {
+     "id": "register",
+     "col": 2,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "M 42 (2026-11-26): the median sub keeps 94% of the frame covered by 60% of the subs, against 73% on the old pin.",
+      "Owner 2026-11-30: \"the node should be automatic\"; \"I want better photos instead of perfectly framed photos. I can always crop and rotate.\" IC 434 59% -> 100%.",
+      "2026-12-01: the median rule had rewritten the pin inside every stack and undid the pin node on IC 434, NGC 6605, NGC 6791 and NGC 6866 (IC 434's arcs came back); it now only seeds a target with no pin."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Register",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack; tools/choose_pin.py --auto (the pin node)",
+     "does": "Star registration onto the PINNED reference frame (reference_frame.txt). The PIN NODE runs before every re-stack (rebuild_all): the candidate frame, from every night and the majority filter, that the most exposure covers (>= 90% of its frame); it re-pins when that gains >= 10 points of the exposure, or when the pin is a minority-filter frame. A pin marked '# OWNER PIN' (the owner's framing, M 8 only) is never re-pinned. The median plate-solved sub only seeds a target that has no pin yet.",
+     "fixes": [
+      "framing jumps between renders"
+     ]
+    },
+    {
+     "id": "stack",
+     "col": 3,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear master",
+     "title": "Stack",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack",
+     "does": "Today: Siril integration, winsorized rejection, addscale normalisation. Plan: CLOUD-WEIGHTED (pipeline/cloud_weight_stack.py): per frame its own sky, its clearness map (its stars against the clear frames) and its cloud glow (against a stack of the clearest frames) come off; each pixel is the mean weighted by clearness^2 / noise^2, each colour only where the frame has it, outliers rejected. NGC 6946: 13 subs back, 8% less fine noise, more of the galaxy (owner: \"looks like it improved\").",
+     "fixes": [
+      "dark dashes / bands from stacking"
+     ]
+    },
+    {
+     "id": "bgext",
+     "col": 0,
+     "row": 1.4,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Alt-az rotation triangles (12-04): the coverage map joins the fit only where its own sensors say it helps (step smaller, ripple not worse, subject and the triangles' nebula kept). The pinned reference stays the main defence: it sets how much of the frame is under-covered at all. A Gaussian-from-the-heatmap version is held back (owner: slightly worse on M 8 and the Helix; to test later).",
+      "Keeps the sky's brightness; removes the glow's gradient AND its colour (M 33 sky 1.20 : 1 : 1.31 -> 1.00 : 1 : 0.99).",
+      "GraXpert's own model followed big subjects: it took 40-45% of M 31's, M 33's and M 42's subject light; -smoothing barely helped.",
+      "Since 2026-11-26 DBE: GraXpert's model is kept as the sky OUTSIDE the subject's zone (its catalogue size placed by the plate solve, x1.75; galaxies an ellipse at their measured angle), and under it the smoothest surface that meets that sky is subtracted. Subject light taken: M 31 37% -> 8%, M 33 39% -> 28%, M 42 34% -> 0%, the sky as flat as GraXpert's. No catalogue size or plate solve: GraXpert's own. BGEXT_DBE in pipelines.py.",
+      "Rejected the same day: the half wave (4 cosine terms) kept the subject but left dark bands below M 33, M 8 and M 31; refilling a 3-sigma 'subject' mask (41-47% of the frame) left blotches."
+     ],
+     "flags": [],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dynamic Background Extraction DBE",
+     "cat": "linear",
+     "where": "condition",
+     "file": "pipeline/pipelines.py graxpert_bgext",
+     "does": "GraXpert AI background extraction on the master (the dynamic background model).",
+     "fixes": [
+      "gradients / light pollution / haze",
+      "faint galaxy disk / outer arms lost",
+      "black lines / quilt (row-band remover read coverage noise steps as sky; fixed 2026-12-01)"
+     ]
+    },
+    {
+     "id": "pcc",
+     "col": 1,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--osc-filter",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "LP filter frames fall back correctly (was calibrated as UV/IR).",
+      "SPCC catalogue = local tiles (no ~ in the Siril path on Windows)."
+     ],
+     "flags": [
+      "--osc-filter"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Spectrophotometric Colour Calibration SPCC",
+     "cat": "colour",
+     "where": "chain [1/6]",
+     "file": "pipeline/presets/galaxy_protected_a.ssf + astap_presolve.py",
+     "does": "ASTAP plate solve, then Siril SPCC/PCC: stars set the white balance.",
+     "fixes": [
+      "colour cast / wrong overall colour"
+     ]
+    },
+    {
+     "id": "sky_colour",
+     "col": 2,
+     "row": 1.4,
+     "status": "per-target",
+     "params": [
+      [
+       "--sky-colour",
+       0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "IC 4604",
+       "--sky-colour",
+       "4"
+      ]
+     ],
+     "facts": [
+      "IC 4604 band +55 -> +3 levels."
+     ],
+     "flags": [
+      "--sky-colour"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dark-sky colour",
+     "cat": "colour",
+     "where": "chain [1a/6]",
+     "file": "pipeline/presets/sky_colour.py",
+     "does": "Makes the SKY's colour uniform while still linear; luminance unchanged.",
+     "fixes": [
+      "colour cast / wrong overall colour",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "denoise",
+     "col": 3,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--graxpert-denoise",
+       "0.80",
+       "family"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Leaves the 2-24 px 'hills' (murk) standing.",
+      "GPU 22 s vs CPU 335 s, bit-identical.",
+      "Nebula class 0.40 -> 0.80 (owner 2026-12-03: \"the linear denoise, which is what it was designed to do, fixes the anomaly\"): the model is trained on linear data; left to the stretched-frame pass, the noise became 2 px balls (popcorn). Big-frame coverage is anchored back to the 0.40 noise (line_bend._noise_to_fit).",
+      "Model: PINNED in Pipelines (Pinned dropdown), default the HIGHEST installed (3.0.2; owner 2026-12-03), not GraXpert's network-dependent 'latest'."
+     ],
+     "flags": [
+      "--graxpert-denoise"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Linear AI denoise",
+     "cat": "noise",
+     "where": "chain [1b/6]",
+     "file": "GraXpert -cmd denoising",
+     "does": "GraXpert AI denoise on the LINEAR frame; the stretch curve is frozen from the pre-denoise frame.",
+     "fixes": [
+      "grain (fine noise)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "stretch_prep",
+     "col": 4,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--pre-stretch-condition",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral-zone",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-cast-lat",
+       "20",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 33: today's step leaves 5-12x more 4-64 px deep-sky colour than a brightness-only stretch."
+     ],
+     "flags": [
+      "--pre-stretch-condition",
+      "--sky-neutral",
+      "--sky-neutral-zone",
+      "--sky-cast-lat"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Stretch prep",
+     "cat": "colour",
+     "where": "rows 33-34",
+     "file": "in review (background build)",
+     "does": "Conditions the LINEAR frame for the per-channel stretch: deep-sky colour made neutral outside the subject's zone, colour cleaned at every 4-64 px scale, the channels' sky levels equal; brightness untouched. Goal: after the stretch, no more deep-sky colour blotches than a brightness-only stretch would give.",
+     "fixes": [
+      "colour blotches in the deep sky",
+      "colourful noise after the stretch"
+     ]
+    },
+    {
+     "id": "stretch",
+     "col": 5,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--chroma-sigma",
+       "4.0",
+       "family"
+      ],
+      [
+       "--target",
+       0.2,
+       "default"
+      ],
+      [
+       "--lp-sigmas",
+       0.0,
+       "default"
+      ],
+      [
+       "--luma-bm3d",
+       0.0,
+       "default"
+      ],
+      [
+       "--colour-preserve",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Autostretch amplifies chroma noise ~8559x: smooth colour BEFORE.",
+      "--sky-neutral: neutral sky in the linear data (off by default)."
+     ],
+     "flags": [
+      "--chroma-sigma",
+      "--target",
+      "--lp-sigmas",
+      "--luma-bm3d",
+      "--colour-preserve",
+      "--sky-neutral"
+     ],
+     "takes": "F linear",
+     "gives": "F nonlinear",
+     "title": "Colour smooth + stretch",
+     "cat": "stretch",
+     "where": "chain [2-3/6]",
+     "file": "pipeline/presets/protected_stretch.py",
+     "does": "Pre-stretch chroma smoothing, then the shadow-protected stretch (curve from the pre-denoise frame).",
+     "fixes": [
+      "colour noise / chroma blotches",
+      "worms / lift noise"
+     ]
+    },
+    {
+     "id": "starnet",
+     "col": 0,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--skip-starnet",
+       false,
+       "default"
+      ],
+      [
+       "--starnet-upscale",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Clusters skip it: 98% of a cluster's light stays starless (M 10).",
+      "ADAPTIVE upscale (2026-12-07, starnet_rule.py): Siril 'starnet -upscale' doubles the image first (documented for very tight stars; ours are 2.3-3.0 px FWHM at 1x). auto = on at >= 500 bright stars per Mpx on the linear frame: NGC 6960 (698) leftover stars 4 -> 1/Mpx, NGC 6871 (606) 8 -> 0, NGC 6960 sky murk 0.60 -> 0.53; below 500 it is off (NGC 7000, IC 434: colour in star holes got worse). on / off = manual."
+     ],
+     "flags": [
+      "--skip-starnet",
+      "--starnet-upscale"
+     ],
+     "takes": "F nonlinear",
+     "gives": "S nonlinear + D nonlinear",
+     "title": "StarNet split",
+     "cat": "split",
+     "where": "chain [4/6]",
+     "file": "pipeline/presets/galaxy_protected_b.ssf",
+     "does": "Splits the stretched frame into starless + stars, so each is finished on its own.",
+     "fixes": [
+      "bloated stars"
+     ]
+    },
+    {
+     "id": "carpet",
+     "col": 1,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--carpet-no-dip",
+       true,
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 17: the star layer held 71-89% of the final 8-64 px mottle."
+     ],
+     "flags": [
+      "--star-carpet",
+      "--carpet-no-dip"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star-layer carpet",
+     "cat": "split",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Attenuates StarNet's faint 'carpet' in the star layer, plus its mid band.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)"
+     ]
+    },
+    {
+     "id": "star_limit",
+     "col": 2,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-colour-layer",
+       true,
+       "plan"
+      ],
+      [
+       "--star-wing-cap",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "--star-wing-cap M (candidate 12-07, off): a star wing's saturation capped at its own core's + M. M 33's blue star: StarNet's wing 0.07/0.16/0.95 round a 0.84/0.88/1.00 core (a chromatic halo); at 0.15 the ring's chroma 31.5 -> 20.1 (16.8 with haze relief 1.0; album 25.2), median star colour kept."
+     ],
+     "flags": [
+      "--star-colour-layer",
+      "--star-wing-cap"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star layer colour limit",
+     "cat": "split",
+     "where": "row 22",
+     "file": "in review (background build)",
+     "does": "The over-saturated-wing limit moved onto the star layer, before the screen, so nebula or galaxy colour round a star is never touched.",
+     "fixes": [
+      "crunchy over-saturated stars",
+      "coloured halo round a white star core"
+     ]
+    },
+    {
+     "id": "star_dr",
+     "col": 3,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-dr",
+       "4",
+       "plan"
+      ],
+      [
+       "--star-balance",
+       "0.7",
+       "plan"
+      ],
+      [
+       "--star-floor",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Star floor (owner's album review 2026-11-29, anchor points): the 100 brightest stars at least L 66 above their background; every nebula flagged 'stars +' measured < 63, every fine/great one >= 65. Lifted by one curve only when short.",
+      "Owner 2026-11-28 (the Veil): \"having the nebula probably more visible than the stars is better\"; \"Dynamic range just needs to be tuned so it follows this rule\". A flat gain gave \"polka dots\". APOD nebulae: a typical star 0.15-0.33 of the nebula; ours 0.5-1.9."
+     ],
+     "flags": [
+      "--star-dr",
+      "--star-balance",
+      "--star-floor"
+     ],
+     "takes": "S nonlinear",
+     "gives": "S nonlinear",
+     "title": "Star dynamic range",
+     "cat": "split",
+     "where": "row 39",
+     "file": "pipeline/presets/uniform_noise.py (--star-dr; nebulae: --star-balance)",
+     "does": "One curve on the whole star layer, by each pixel's own brightness (no masks); colour ratios kept. Galaxies: faint stars lifted, bright ones compressed. Nebulae (plan): the curve TUNED PER PHOTO so a typical star sits at half the nebula's bright level -- dims faint wings and faint stars to points when the stars outshine the nebula, lifts faint stars when they sit below it.",
+     "fixes": [
+      "faint stars invisible",
+      "bright stars blown",
+      "stars too bright",
+      "stars take away from the nebula"
+     ]
+    },
+    {
+     "id": "recombine",
+     "col": 4.5,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-blur",
+       0.0,
+       "default"
+      ],
+      [
+       "--star-scale",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [],
+     "flags": [
+      "--star-blur",
+      "--star-scale"
+     ],
+     "takes": "S nonlinear + D nonlinear",
+     "gives": "F nonlinear",
+     "title": "Screen stars back",
+     "cat": "finish",
+     "where": "finish",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "out = 1-(1-starless)*(1-stars), then the sky level shift.",
+     "fixes": [
+      "bloated stars"
+     ]
+    },
+    {
+     "id": "dual_band",
+     "col": 1,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--line-bend",
+       false,
+       "default"
+      ],
+      [
+       "--dualband-placement",
+       "starnet",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-30: \"take each emission line before stretching, slightly bend the color a bit, then reform\" / \"Emphasis on slightly bend\" / \"hydrogen should be a more pink and OIII should be more cyan\". Approved on NGC 7000, then on all 15 LP targets.",
+      "Owner 2026-12-01: \"if a photo is too OIII it raises the hydrogen, and if Hydrogen is too high it raises OIII\"; \"Otherwise things just get dimmer\"; then \"boosts each channel until both are vibrant and contesting each other. If one is overdone it makes the image look dull\". v7 balanced the lines' LUMINANCE and gave the Veil OIII x2.0: \"too blue dominant to my eye\" / \"You can probably measure\"; on a Veil sweep: \"1.25 looks well contested\". v8 measures the result in OKLab and stops there: OIII NGC 6604 / M 20 / M 16 x2.0, NGC 7000 x1.77, IC 1318B x1.64, M 17 x1.60, IC 1848 x1.58, the Veil x1.25, NGC 281 x1.14; hydrogen NGC 246 x1.68, NGC 7380 x1.24.",
+      "Two components, not three: through a dual-band filter white light enters by the same two windows, so a continuum term made the split singular (noise exploded).",
+      "Owner overrides: M 27 at half again (\"M27 tone down more\"). M 42 and IC 434 get a quarter by the brightness rule.",
+      "Staged: wired into the chain after the 2026-11-30 re-render, then the 15 LP targets re-rendered from their masters.",
+      "Owner 2026-12-10: \"Dual-band bias has three outputs, (A) auto, (HC) hydrogen, (OC) oxygen where in the ASIP experimental pipeline we just connect Auto to the tone solve\"; the taps are for dual-band users who want to do more with the channels. HC / OC are linear; the pipe carries the socket name as its label."
+     ],
+     "flags": [
+      "--line-bend",
+      "--dualband-placement",
+      "--taps"
+     ],
+     "takes": "D nonlinear (or the linear LP stack)",
+     "gives": "F nonlinear + HC + OC",
+     "title": "Dual-band bias",
+     "cat": "colour",
+     "where": "LP only, after the Stack",
+     "file": "pipeline/line_bend.py (--line-bend)",
+     "does": "THREE OUTPUTS (owner 2026-12-10): A (auto, the lightly conditioned straight result), HC (hydrogen) and OC (oxygen). HC / OC are LINEAR channels: the light split into its two filter windows the way dual-band users unmix colour-camera data, each extracted from the LINEAR LP stack with the filter x sensor curves (Seestar LP x IMX585 for the S30 Pro), background-flattened and star-rejected by the node itself, then written as <label>_HC.fits / <label>_OC.fits only when a downstream pipe asks. A pipe from a tap can feed Filter conditioner's Ha / OIII mode and Filter combine's ratio mixer (HOO, SHO or exact); the combine's result continues the chain. A stays LINEAR on its pipe and may only enter Tone solve's declared linear socket, which converts it through the Stretch node's recorded curve and then its own tone curve. PLACEMENT FOLLOWS THE GRAPH: a Dual-band bias fed by the Stack reads the LINEAR LP stack and runs `linear`; one after StarNet keeps today's `starnet` (v25) placement. An explicit --dualband-placement wins. linear: read the LINEAR LP stack, do the node's own stretch / star rejection / line extraction, write the HC+OC taps and carry A back to linear through the Stretch curve with v25's own gains, so Tone solve lands where the Stretch placement does. starnet: the v25 change on the finished starless just before the stars (the tuner's point). Each line's colour is moved a little toward its hue (hydrogen its true red, OIII cyan) and raised by its gain, brightness kept. ADAPTIVE (owner: \"The node just has to adapt\"): the weaker line is raised until the balance matches the owner's tuner anchors (data/dualband_anchors.json, tools/dualband_tuner.py); already-colourful photos and bright subjects bend less. Broadband (IRCUT) photos pass through untouched.",
+     "fixes": [
+      "nebulae all red (dual-band / LP filter)",
+      "OIII hidden under the hydrogen"
+     ]
+    },
+    {
+     "id": "tone",
+     "col": 2,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--tone-black",
+       0.0,
+       "default"
+      ],
+      [
+       "--tone-midtone",
+       "0.42",
+       "family"
+      ],
+      [
+       "--sky-target",
+       "0.05",
+       "family"
+      ],
+      [
+       "--subject-target",
+       "0.30",
+       "family"
+      ],
+      [
+       "--min-snr",
+       "6.0",
+       "family"
+      ],
+      [
+       "--max-mottle",
+       "0.0025",
+       "family"
+      ],
+      [
+       "--max-hump",
+       0.0,
+       "default"
+      ],
+      [
+       "--disk-core",
+       0.0,
+       "default"
+      ],
+      [
+       "--wide-nebula-tone",
+       true,
+       "family"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 8",
+       "--tone-midtone",
+       "0.70"
+      ],
+      [
+       "NGC 246",
+       "--subject-target",
+       "0.25"
+      ],
+      [
+       "NGC 6871",
+       "--sky-target",
+       "0.07"
+      ],
+      [
+       "NGC 6871",
+       "--subject-target",
+       "0.30"
+      ]
+     ],
+     "facts": [
+      "Owner 2026-12-01, NGC 6871 sweep of sky 0.05-0.14: \"I'm willing to sacrifice some sky darkness if it means nebula get to shine\" / \"0.11 seems like the limit before noise creeps in. Maybe do 0.1 ... You could do it for all big frame nebula\". Coverage: M 8 33%, NGC 7000 31%, NGC 6871 22%, the Veil 20% (bright tone); M 27 1%, NGC 281 2% (class tone).",
+      "Refuses below subject SNR --min-snr (keeps the fixed curve).",
+      "--max-mottle stops the solve where 32-128 px sky blotches start.",
+      "--max-hump (experiment 2026-12-03, off) stops it where the 1-2.5 px popcorn humps pass a height; the stage trace found the solve is where popcorn grows (x1.5-2.3 on the worst 8)."
+     ],
+     "flags": [
+      "--tone-black",
+      "--tone-midtone",
+      "--sky-target",
+      "--subject-target",
+      "--min-snr",
+      "--max-mottle",
+      "--max-hump",
+      "--disk-core",
+      "--wide-nebula-tone"
+     ],
+     "takes": "D nonlinear main + F linear converted (declared socket)",
+     "gives": "D nonlinear",
+     "title": "Tone solve",
+     "cat": "tone",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Solves black point + midtone so the sky lands on the sky target and the subject sits a set lift above it. BIG-FRAME NEBULAE (emission-line light above its noise over >= 15% of the frame, measured after the star split) get sky up to 0.10 and lift up to +0.47 instead of 0.05 / +0.30, scaled by depth: none at 10 clear frames, full from 300, log-linear between (anchors: NGC 7000 at 25 'a bit too much' at full, NGC 6871 at 655 good).",
+     "fixes": [
+      "crushed / too-dark sky floor",
+      "sky too bright",
+      "faint subject (not enough lift)",
+      "stretched noise on faint targets"
+     ]
+    },
+    {
+     "id": "blowout",
+     "col": 3,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--core-hdr",
+       1.0,
+       "default"
+      ],
+      [
+       "--core-hdr-knee",
+       0.6,
+       "default"
+      ],
+      [
+       "--core-hdr-peak",
+       0.0,
+       "default"
+      ],
+      [
+       "--core-hdr-detail",
+       1.0,
+       "default"
+      ],
+      [
+       "--core-hdr-auto",
+       true,
+       "plan"
+      ],
+      [
+       "--highlight-ceiling",
+       0.8,
+       "default"
+      ],
+      [
+       "--highlight-gain",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "M 42",
+       "--core-hdr-knee",
+       "0.45"
+      ],
+      [
+       "M 42",
+       "--core-hdr-peak",
+       "0.82"
+      ],
+      [
+       "M 42",
+       "--core-hdr-detail",
+       "2.5"
+      ]
+     ],
+     "facts": [
+      "Washed cores were triple compression, not clipping.",
+      "M 42: knee 0.45, peak 0.82, detail 2.5 (owner's pick)."
+     ],
+     "flags": [
+      "--core-hdr",
+      "--core-hdr-knee",
+      "--core-hdr-peak",
+      "--core-hdr-detail",
+      "--core-hdr-auto",
+      "--highlight-ceiling",
+      "--highlight-gain"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Core HDR",
+     "cat": "tone",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py core_hdr / highlight_expand",
+     "does": "Soft shoulder for bright cores + local detail, highlight ceiling.",
+     "fixes": [
+      "blown / washed-out cores"
+     ]
+    },
+    {
+     "id": "starless_sharpen",
+     "col": 4.5,
+     "row": 4.8,
+     "status": "on",
+     "params": [
+      [
+       "--starless-sharpen",
+       "0.3",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [],
+     "flags": [
+      "--starless-sharpen"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Starless sharpen",
+     "cat": "finish",
+     "where": "plan v2 · owner's idea",
+     "file": "pipeline/presets/uniform_noise.py (--starless-sharpen)",
+     "does": "The starless layer sharpened whole, 2-8 px, in the split (stars are separate, so no halos): the nebula's fine detail kept crisp after the whole-frame denoise.",
+     "fixes": [
+      "soft nebulosity"
+     ]
+    },
+    {
+     "id": "handback",
+     "col": 1,
+     "row": 5.8,
+     "status": "off",
+     "params": [
+      [
+       "--recover-split",
+       false,
+       "default"
+      ],
+      [
+       "--recover-keep-star-halos",
+       false,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 31: 28% of star-layer light near the nucleus was bulge.",
+      "Halos centred on a star stay in the star layer (2026-11-26): the hand-back had moved a bright star's halo into the starless as a round blob. 3 halos kept on M 31; the hand-back is otherwise unchanged."
+     ],
+     "flags": [
+      "--recover-split",
+      "--recover-keep-star-halos"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "StarNet hand-back",
+     "cat": "split",
+     "where": "chain [4b]",
+     "file": "pipeline/presets/split_recover.py",
+     "does": "Gives the galaxy's extended light that StarNet took back to the starless layer.",
+     "fixes": [
+      "red ring at a galaxy core"
+     ]
+    },
+    {
+     "id": "haze_relief",
+     "col": 2,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--haze-relief",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Haze score (12-04): power-mean (p=4) star fall-off radius; confirmed median 7.5 px, M 31 16.7, M 33 13.7, IC 4605 13.4, NGC 6946 13.1.",
+      "Built 12-07 as a hand-back (owner: M 33's blue star 'has some weird halo', wing chroma 31.5 vs the 6.5 limit): per bright star, rings x 12 sectors of the starless minus a far-ring plane, the 2nd-lowest sector = round haze; moved screen-exact into the star layer, where the star colour, limit and curve own it. Kept M 33's pink knot 25 px away (0.004 moved)."
+     ],
+     "flags": [
+      "--haze-relief"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Haze relief",
+     "cat": "noise",
+     "where": "dust lane",
+     "file": "pipeline/presets/haze_relief.py (--haze-relief, candidate, off)",
+     "does": "Owner 2026-12-04: haze -- stars that refuse to drop off -- lands in the dust layer as well-formed round dots (StarNet always takes a halo for nebula). A circularity heat map over the starless finds them; each is shrunk while the sky colour round it is kept, so the relief leaves no defect. One rule on every pixel, no regions.",
+     "fixes": [
+      "haze (stars that refuse to drop off)"
+     ]
+    },
+    {
+     "id": "sat_prep",
+     "col": 3,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--chroma-smooth",
+       "12",
+       "plan"
+      ],
+      [
+       "--chroma-value",
+       "1",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 33: saturation raises the sky's colour noise +83% today."
+     ],
+     "flags": [
+      "--chroma-smooth",
+      "--chroma-value"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Saturation prep",
+     "cat": "colour",
+     "where": "plan v2 · row 34",
+     "file": "pipeline/presets/uniform_noise.py (--chroma-smooth, --chroma-value)",
+     "does": "Prepares the starless layer for saturation: colour blotches evened out by a filter guided by the picture's own brightness, then colour noise shrunk BY VALUE (each pixel's own chroma against the frame's colour noise); both the same everywhere, no regions, so saturation multiplies real colour only.",
+     "fixes": [
+      "saturation amplifies colour noise",
+      "leopard spots (owner 12-12)"
+     ]
+    },
+    {
+     "id": "saturation",
+     "col": 4.5,
+     "row": 5.8,
+     "status": "on",
+     "params": [
+      [
+       "--saturation",
+       "1.80",
+       "family"
+      ],
+      [
+       "--sat-weight",
+       "percentile",
+       "plan"
+      ],
+      [
+       "--sat-map",
+       null,
+       "default"
+      ],
+      [
+       "--sat-rolloff",
+       "0.6",
+       "plan"
+      ],
+      [
+       "--sat-space",
+       "linear",
+       "plan"
+      ],
+      [
+       "--sat-linear-boost",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "NGC 6871",
+       "--saturation",
+       "1.45"
+      ]
+     ],
+     "facts": [
+      "--sat-weight subject: whole disk alike (M 31 edges were -25%)."
+     ],
+     "flags": [
+      "--saturation",
+      "--sat-weight",
+      "--sat-map",
+      "--sat-rolloff",
+      "--sat-space",
+      "--sat-linear-boost"
+     ],
+     "takes": "D nonlinear",
+     "gives": "D nonlinear",
+     "title": "Saturation",
+     "cat": "colour",
+     "where": "finish (uniform_noise)",
+     "file": "pipeline/presets/uniform_noise.py",
+     "does": "Lab chroma boost, weighted by the subject's height above the sky (not the sky's chroma noise).",
+     "fixes": [
+      "dull / muted colour"
+     ]
+    },
+    {
+     "id": "final_denoise",
+     "col": 0,
+     "row": 7.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--final-denoise",
+       "0",
+       "plan"
+      ],
+      [
+       "--popcorn-switch",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 31: ripple halved, colour undulation 0.27 -> 0.07.",
+      "Popcorn (2026-12-03): pushed to 0.95 by the leveller it turns plain grain into 2 px balls (Pac-Man ballness 1.0 -> 2.2; fixed 0.6 -> 0.97). --popcorn-switch (experiment, off) swaps it for multiscale NR when the star-free ballness grows past a factor.",
+      "The GraXpert model is PINNED in Pipelines (Pinned dropdown, data/node_settings.json): latest (3.0.2, sharpens as it denoises) or 2.0.0 (smooths only).",
+      "Before the finisher it costs dust lanes.",
+      "Owner 2026-12-01: \"We should only have denoise twice. Any noise that is still in the image is the fault of one of the denoisers or the stretch parts.\" The second final pass (0.5, 2026-11-29) is gone: it took the 1 px grain and left the 1-3 px clumps standing, the \"crunch\" (NGC 6823 clumps/grain 0.99 -> 2.33)."
+     ],
+     "flags": [
+      "--final-denoise",
+      "--popcorn-switch"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Final AI denoise",
+     "cat": "noise",
+     "where": "chain [8/10]",
+     "file": "pipeline/presets/final_denoise.py",
+     "does": "GraXpert denoise on the FINISHED frame: ONE pass (0.6; M 31 0.9). With the linear denoise before the stretch it is the second and last denoise of every photo. LEVELLED (owner 2026-12-01): the pass runs once at 0.95 and is blended (0.30-0.95) from the class strength only as far as needed to land the sky noise in the band 0.6-1.2 (tools/noise_level.py, measured the way 17 reference photographs measure: median 0.60, noisiest 1.10). Above 1.2 it denoises more, below 0.6 it gives detail back. Then the stars come back from before it; in a crowded field (over 10% of the frame) only the clearly visible ones.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "sharpen",
+     "col": 1,
+     "row": 7.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--sharpen",
+       0.0,
+       "default"
+      ],
+      [
+       "--sharpen-sigma",
+       3.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [],
+     "flags": [
+      "--sharpen",
+      "--sharpen-sigma"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Sharpen",
+     "cat": "finish",
+     "where": "chain [10/10]",
+     "file": "pipeline/presets/sharpen_final.py",
+     "does": "Luminance sharpen, galaxy only, stars held.",
+     "fixes": [
+      "soft / out-of-focus detail"
+     ]
+    },
+    {
+     "id": "mscale_nr",
+     "col": 2,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [
+      [
+       "--mscale-nr",
+       "1.0",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-29 (album review): noise flagged on every photo.",
+      "Album JPEGs: M 42 sky 4-32 px texture halved, stars kept; M 63 colour wander 0.73 -> 0.24.",
+      "Broad brightness bands are left to the sky fit: shrinking them thinned M 63's halo.",
+      "Nebula class 2026-12-03: replaces the AI pass after the stretch (--final-denoise 0); with linear GraXpert 0.80, equal brightness: Pac-Man ballness 2.20 -> 0.62, NGC 6823 2.42 -> 0.88.",
+      "DEPTH RULE (owner 2026-12-03, --mscale-depth 10,25): full strength up to subject SNR 10, none from 25. It measures noise over the darker half, which in a frame-filling deep nebula is nebula: M 42's core detail 0.54 -> 0.21 with it, 0.57 without; IC 434 looks good without it (owner). Thin popcorn stacks (SNR ~4-10) keep it."
+     ],
+     "flags": [
+      "--mscale-nr"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Multiscale noise reduction",
+     "cat": "noise",
+     "where": "chain [12]",
+     "file": "pipeline/presets/multiscale_nr.py",
+     "does": "Each octave band (2-32 px brightness, 1-128 px colour) shrunk by its own SNR, the same rule at every pixel; the last step, every class.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "colour noise / chroma blotches",
+      "sky not black (colour wander)"
+     ]
+    },
+    {
+     "id": "n2n",
+     "col": 3,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [
+      [
+       "--dsnd-final",
+       "1.0",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Method: Noise2Noise, Lehtinen et al., ICML 2018 (arXiv:1803.04189).",
+      "Network: U-Net (Ronneberger et al. 2015) with residual output (DnCNN, Zhang et al. 2017). See tools/n2n/CITATION.md.",
+      "OFF in production. Owner 11-24: nicer, but eats saturated colour",
+      "and softens nebula when applied everywhere. 11-25: sky-only",
+      "rejected (patchy); whole-image brightness-only is the route.",
+      "Squares (tile grid, 448 px): GroupNorm per tile -> fixed 11-25,",
+      "the frame is normalised as one image (infer.py, shared stats).",
+      "Bigger waves: blend now takes each octave from DSND only where",
+      "it is quieter than production (final_blend.py, 11-25).",
+      "Never one whole-frame GPU pass: it blue-screened (0x133).",
+      "See docs/RESUME_2026-11-24_n2n.md."
+     ],
+     "flags": [
+      "--dsnd-final"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Deep Sky Neural Denoiser DSND",
+     "cat": "dev",
+     "where": "after the finish · stretched data (owner 2026-12-04)",
+     "file": "tools/n2n (infer.py, sky_blend.py, final_blend.py)",
+     "does": "Deep Sky Neural Denoiser: our own neural network, acting as a filter on the linear frame. Trained by the Noise2Noise method on 3,542 of our own subs (20 targets: 16 train, 4 held out). --dsnd-whole applies it to the whole frame as brightness texture only (production's tone, level and colour); --dsnd-sky-only to the black sky only.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "grain (fine noise)",
+      "squares / tile grid in a denoised render"
+     ]
+    },
+    {
+     "id": "star_gaia",
+     "col": 5,
+     "row": 7.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--star-gaia",
+       false,
+       "default"
+      ],
+      [
+       "--star-gaia-cmax",
+       6.5,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-12-10 (ASIP 3 feedback): \"the stars are not GAIA color normalized\".",
+      "The script every dual-band and cluster milestone used; Siril's offline Gaia DR3 catalogue.",
+      "M 8: finished star wing colour 20.6 -> 1.97 (milestone 2.54)."
+     ],
+     "flags": [
+      "--star-gaia",
+      "--star-gaia-cmax"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Star colour from Gaia",
+     "cat": "colour",
+     "where": "after Bin 2x2 · the finished 1x picture",
+     "file": "pipeline/star_gaia.py (runs experiments/m31_colour/gaia_star_colour.py)",
+     "does": "Each small catalogued star takes its own Gaia DR3 colour (its spectrum as the eye sees it), placed by the plate solve, on the finished 1x picture; big stars keep the render's pixels, fainter stars go neutral, the brightest cores meet the star-colour cap.",
+     "fixes": [
+      "wrong star colours",
+      "over-saturated stars (the filter's colour, not the star's)"
+     ]
+    },
+    {
+     "id": "output",
+     "col": 6,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "P nonlinear",
+     "gives": "J",
+     "title": "Render JPEG",
+     "cat": "output",
+     "where": "condition",
+     "file": "<id>full_protected.jpg",
+     "does": "The finished render.",
+     "fixes": []
+    },
+    {
+     "id": "crop",
+     "col": 7,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"crop using the same aspect ratio that the native image came in as and you are allowed about maybe 30% of the bad edge\". Dry run on 99 photos: 13 cropped, keeping 64-90%; the rest need none.",
+      "Earlier rule (coverage only, any shape): 10 cropped, 3 flagged.",
+      "NGC 246 (2026-11-26): up to 20 deg of field rotation; the left/right 240 px strips are under 60% covered and carry the coloured edge glow from background extraction on. The crop keeps 75% and removes it."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Border crop",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "tools/registration_record.native_crop; pipelines._crop_shipped -> data/crops.json",
+     "does": "Plan: crops the poorly covered border at the TELESCOPE'S OWN frame shape (9:16 for the Seestar), at most 45% of the poorly covered edge left in, never a sliver; recorded so the photo can say it is cropped. Today: no crop.",
+     "fixes": [
+      "alt-az corner / border damage",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "signature",
+     "col": 8,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"put it in the bottom left of every image we condition\"; \"L shape in the lower corner, set the text to white\"."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Signature",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "pipeline/signature.py; the marks in signature/marks/",
+     "does": "The owner's English and Japanese signatures, an L in the bottom-left corner (Japanese up the edge, English along the bottom), white at 54%, 4% of the short side. Put on the shipped photo only (album, downloads, public site); the render, stage images and sky dome stay clean.",
+     "fixes": []
+    },
+    {
+     "id": "ship",
+     "col": 9,
+     "row": 7.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "J",
+     "gives": "the album",
+     "title": "Ship to album",
+     "cat": "output",
+     "where": "ship",
+     "file": "pipeline/pipelines.py ship",
+     "does": "Copies the render into photos/ as <Name>_<date>_conditioned.jpg.",
+     "fixes": []
+    }
+   ],
+   "frames": [
+    [
+     "1 · Stack  (pipelines.stack)",
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "2 · Linear, conditioned, stretched  (run_galaxy_protected 1-3)",
+     0,
+     1.4,
+     5,
+     2.4
+    ],
+    [
+     "3 · Split: stars (top) and dust (bottom), each prepared, then together",
+     0,
+     3.8,
+     5,
+     5.8
+    ],
+    [
+     "4 · After the finish, back to 1x, output, signed",
+     0,
+     7.199999999999999,
+     9,
+     7.199999999999999
+    ]
+   ],
+   "links": [
+    [
+     "subs",
+     "discard",
+     ""
+    ],
+    [
+     "discard",
+     "register",
+     ""
+    ],
+    [
+     "register",
+     "stack",
+     ""
+    ],
+    [
+     "stack",
+     "bgext",
+     ""
+    ],
+    [
+     "bgext",
+     "pcc",
+     ""
+    ],
+    [
+     "pcc",
+     "sky_colour",
+     ""
+    ],
+    [
+     "sky_colour",
+     "denoise",
+     ""
+    ],
+    [
+     "denoise",
+     "stretch_prep",
+     ""
+    ],
+    [
+     "stretch_prep",
+     "stretch",
+     ""
+    ],
+    [
+     "stretch",
+     "starnet",
+     ""
+    ],
+    [
+     "starnet",
+     "carpet",
+     "stars"
+    ],
+    [
+     "carpet",
+     "star_limit",
+     ""
+    ],
+    [
+     "star_limit",
+     "star_dr",
+     ""
+    ],
+    [
+     "star_dr",
+     "recombine",
+     "stars"
+    ],
+    [
+     "starnet",
+     "handback",
+     "dust"
+    ],
+    [
+     "handback",
+     "dual_band",
+     "per-target"
+    ],
+    [
+     "dual_band",
+     "tone",
+     "LP only"
+    ],
+    [
+     "tone",
+     "blowout",
+     ""
+    ],
+    [
+     "blowout",
+     "haze_relief",
+     ""
+    ],
+    [
+     "haze_relief",
+     "sat_prep",
+     ""
+    ],
+    [
+     "sat_prep",
+     "saturation",
+     ""
+    ],
+    [
+     "saturation",
+     "starless_sharpen",
+     ""
+    ],
+    [
+     "starless_sharpen",
+     "recombine",
+     "dust"
+    ],
+    [
+     "recombine",
+     "final_denoise",
+     ""
+    ],
+    [
+     "final_denoise",
+     "sharpen",
+     ""
+    ],
+    [
+     "sharpen",
+     "mscale_nr",
+     ""
+    ],
+    [
+     "mscale_nr",
+     "n2n",
+     "dev"
+    ],
+    [
+     "n2n",
+     "star_gaia",
+     ""
+    ],
+    [
+     "star_gaia",
+     "output",
+     ""
+    ],
+    [
+     "output",
+     "crop",
+     ""
+    ],
+    [
+     "crop",
+     "signature",
+     ""
+    ],
+    [
+     "signature",
+     "ship",
+     ""
+    ]
+   ],
+   "knobs": [
+    "--graxpert-denoise",
+    "0.80",
+    "--chroma-sigma",
+    "4.0",
+    "--saturation",
+    "1.80",
+    "--tone-midtone",
+    "0.42",
+    "--sky-target",
+    "0.05",
+    "--wide-nebula-tone",
+    "--subject-target",
+    "0.30",
+    "--max-mottle",
+    "0.0025",
+    "--star-chroma-max",
+    "6.5",
+    "--min-snr",
+    "6.0",
+    "--target-noise",
+    "0.016",
+    "--dsnd-final",
+    "1.0",
+    "--sky-cast-lat",
+    "20",
+    "--clip-repair",
+    "--star-restore",
+    "--highlight-rolloff",
+    "0.85",
+    "--final-denoise",
+    "0",
+    "--target-scale",
+    "100",
+    "--mid-scale",
+    "0",
+    "--star-colour-layer",
+    "--core-hdr-auto",
+    "--star-dr",
+    "4",
+    "--carpet-no-dip",
+    "--chroma-value",
+    "1",
+    "--starless-sharpen",
+    "0.3",
+    "--sat-space",
+    "linear",
+    "--sat-weight",
+    "percentile",
+    "--sat-rolloff",
+    "0.6",
+    "--final-denoise-band",
+    "0.4,0.75",
+    "--star-balance",
+    "0.7",
+    "--final-denoise",
+    "0",
+    "--mscale-nr",
+    "1.0",
+    "--mscale-depth",
+    "10,25",
+    "--chroma-smooth",
+    "12"
+   ]
+  },
+  "cluster": {
+   "members": [],
+   "member_ids": {},
+   "count": 0,
+   "nodes": [
+    {
+     "id": "subs",
+     "col": 0,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "The device calibrates darks + flats itself; our darks ADD noise."
+     ],
+     "flags": [],
+     "takes": "",
+     "gives": "F linear subs",
+     "title": "Telescope subs",
+     "cat": "input",
+     "where": "deposit",
+     "file": "tools/ (ingest)",
+     "does": "Night's light frames off the telescope, staged as hard links.",
+     "fixes": []
+    },
+    {
+     "id": "discard",
+     "col": 1,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "IC 1712: 15 subs upright on the pin + 10 from another night turned 37 deg and ~1000 px off; their edge was the band (25 frames on one side, 15 on the other).",
+      "Held subs count nowhere: the master's frame count and hours are the subs used.",
+      "Tree detector scores corner darkness: misses lit foliage.",
+      "Owner 2026-12-01 (NGC 7000's thin vertical line): \"it should have been discarded at the sub organization step\". Every new sub, and every sub of a thin target (<= 300), is scanned for straight lines; one repeated in 3+ subs is sky (a filament), the pin is never dropped. NGC 7000: 1 of 46 found (+6.9 sigma); 0 false hits in 101 Veil / M 8 / M 24 subs."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Sub organization",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py organize_subs (+ _harvest_held, cloud_weight_stack)",
+     "does": "Nominates the subs that stack and sets aside the ones that would hurt the picture (owner 2026-11-29). Subs at a considerable angle or offset from the majority -- a thin stack with one odd night -- are HELD OUT (footprints from their headers; while the sub count falls >20% across a cell of the frame, the least-covering sub waits): kept staged, judged again on every re-stack so new subs can bridge the gap. Clouds: each part of each frame weighted by how clear it was (harvest, 2026-11-28); trees: the obstruction crop; satellites and planes: a sub with a trail is DISCARDED when staged (tools/satellite_trails.py, 2026-12-01), and anything left is rejected per pixel against the median of the frames.",
+     "fixes": [
+      "clouds / trees / bad frames",
+      "satellite / plane trails"
+     ]
+    },
+    {
+     "id": "register",
+     "col": 2,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "M 42 (2026-11-26): the median sub keeps 94% of the frame covered by 60% of the subs, against 73% on the old pin.",
+      "Owner 2026-11-30: \"the node should be automatic\"; \"I want better photos instead of perfectly framed photos. I can always crop and rotate.\" IC 434 59% -> 100%.",
+      "2026-12-01: the median rule had rewritten the pin inside every stack and undid the pin node on IC 434, NGC 6605, NGC 6791 and NGC 6866 (IC 434's arcs came back); it now only seeds a target with no pin."
+     ],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear subs",
+     "title": "Register",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack; tools/choose_pin.py --auto (the pin node)",
+     "does": "Star registration onto the PINNED reference frame (reference_frame.txt). The PIN NODE runs before every re-stack (rebuild_all): the candidate frame, from every night and the majority filter, that the most exposure covers (>= 90% of its frame); it re-pins when that gains >= 10 points of the exposure, or when the pin is a minority-filter frame. A pin marked '# OWNER PIN' (the owner's framing, M 8 only) is never re-pinned. The median plate-solved sub only seeds a target that has no pin yet.",
+     "fixes": [
+      "framing jumps between renders"
+     ]
+    },
+    {
+     "id": "stack",
+     "col": 3,
+     "row": 0,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "F linear subs",
+     "gives": "F linear master",
+     "title": "Stack",
+     "cat": "stack",
+     "where": "stack",
+     "file": "pipeline/pipelines.py stack",
+     "does": "Today: Siril integration, winsorized rejection, addscale normalisation. Plan: CLOUD-WEIGHTED (pipeline/cloud_weight_stack.py): per frame its own sky, its clearness map (its stars against the clear frames) and its cloud glow (against a stack of the clearest frames) come off; each pixel is the mean weighted by clearness^2 / noise^2, each colour only where the frame has it, outliers rejected. NGC 6946: 13 subs back, 8% less fine noise, more of the galaxy (owner: \"looks like it improved\").",
+     "fixes": [
+      "dark dashes / bands from stacking"
+     ]
+    },
+    {
+     "id": "bgext",
+     "col": 0,
+     "row": 1.4,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Alt-az rotation triangles (12-04): the coverage map joins the fit only where its own sensors say it helps (step smaller, ripple not worse, subject and the triangles' nebula kept). The pinned reference stays the main defence: it sets how much of the frame is under-covered at all. A Gaussian-from-the-heatmap version is held back (owner: slightly worse on M 8 and the Helix; to test later).",
+      "Keeps the sky's brightness; removes the glow's gradient AND its colour (M 33 sky 1.20 : 1 : 1.31 -> 1.00 : 1 : 0.99).",
+      "GraXpert's own model followed big subjects: it took 40-45% of M 31's, M 33's and M 42's subject light; -smoothing barely helped.",
+      "Since 2026-11-26 DBE: GraXpert's model is kept as the sky OUTSIDE the subject's zone (its catalogue size placed by the plate solve, x1.75; galaxies an ellipse at their measured angle), and under it the smoothest surface that meets that sky is subtracted. Subject light taken: M 31 37% -> 8%, M 33 39% -> 28%, M 42 34% -> 0%, the sky as flat as GraXpert's. No catalogue size or plate solve: GraXpert's own. BGEXT_DBE in pipelines.py.",
+      "Rejected the same day: the half wave (4 cosine terms) kept the subject but left dark bands below M 33, M 8 and M 31; refilling a 3-sigma 'subject' mask (41-47% of the frame) left blotches."
+     ],
+     "flags": [],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dynamic Background Extraction DBE",
+     "cat": "linear",
+     "where": "condition",
+     "file": "pipeline/pipelines.py graxpert_bgext",
+     "does": "GraXpert AI background extraction on the master (the dynamic background model).",
+     "fixes": [
+      "gradients / light pollution / haze",
+      "faint galaxy disk / outer arms lost",
+      "black lines / quilt (row-band remover read coverage noise steps as sky; fixed 2026-12-01)"
+     ]
+    },
+    {
+     "id": "pcc",
+     "col": 1,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--osc-filter",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "LP filter frames fall back correctly (was calibrated as UV/IR).",
+      "SPCC catalogue = local tiles (no ~ in the Siril path on Windows)."
+     ],
+     "flags": [
+      "--osc-filter"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Spectrophotometric Colour Calibration SPCC",
+     "cat": "colour",
+     "where": "chain [1/6]",
+     "file": "pipeline/presets/galaxy_protected_a.ssf + astap_presolve.py",
+     "does": "ASTAP plate solve, then Siril SPCC/PCC: stars set the white balance.",
+     "fixes": [
+      "colour cast / wrong overall colour"
+     ]
+    },
+    {
+     "id": "sky_colour",
+     "col": 2,
+     "row": 1.4,
+     "status": "off",
+     "params": [
+      [
+       "--sky-colour",
+       0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "IC 4604 band +55 -> +3 levels."
+     ],
+     "flags": [
+      "--sky-colour"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Dark-sky colour",
+     "cat": "colour",
+     "where": "chain [1a/6]",
+     "file": "pipeline/presets/sky_colour.py",
+     "does": "Makes the SKY's colour uniform while still linear; luminance unchanged.",
+     "fixes": [
+      "colour cast / wrong overall colour",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "denoise",
+     "col": 3,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--graxpert-denoise",
+       "0.80",
+       "family"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Leaves the 2-24 px 'hills' (murk) standing.",
+      "GPU 22 s vs CPU 335 s, bit-identical.",
+      "Nebula class 0.40 -> 0.80 (owner 2026-12-03: \"the linear denoise, which is what it was designed to do, fixes the anomaly\"): the model is trained on linear data; left to the stretched-frame pass, the noise became 2 px balls (popcorn). Big-frame coverage is anchored back to the 0.40 noise (line_bend._noise_to_fit).",
+      "Model: PINNED in Pipelines (Pinned dropdown), default the HIGHEST installed (3.0.2; owner 2026-12-03), not GraXpert's network-dependent 'latest'."
+     ],
+     "flags": [
+      "--graxpert-denoise"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Linear AI denoise",
+     "cat": "noise",
+     "where": "chain [1b/6]",
+     "file": "GraXpert -cmd denoising",
+     "does": "GraXpert AI denoise on the LINEAR frame; the stretch curve is frozen from the pre-denoise frame.",
+     "fixes": [
+      "grain (fine noise)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "stretch_prep",
+     "col": 4,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--pre-stretch-condition",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral-zone",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-cast-lat",
+       "20",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 33: today's step leaves 5-12x more 4-64 px deep-sky colour than a brightness-only stretch."
+     ],
+     "flags": [
+      "--pre-stretch-condition",
+      "--sky-neutral",
+      "--sky-neutral-zone",
+      "--sky-cast-lat"
+     ],
+     "takes": "F linear",
+     "gives": "F linear",
+     "title": "Stretch prep",
+     "cat": "colour",
+     "where": "rows 33-34",
+     "file": "in review (background build)",
+     "does": "Conditions the LINEAR frame for the per-channel stretch: deep-sky colour made neutral outside the subject's zone, colour cleaned at every 4-64 px scale, the channels' sky levels equal; brightness untouched. Goal: after the stretch, no more deep-sky colour blotches than a brightness-only stretch would give.",
+     "fixes": [
+      "colour blotches in the deep sky",
+      "colourful noise after the stretch"
+     ]
+    },
+    {
+     "id": "stretch",
+     "col": 5,
+     "row": 1.4,
+     "status": "on",
+     "params": [
+      [
+       "--chroma-sigma",
+       "8.0",
+       "family"
+      ],
+      [
+       "--target",
+       0.2,
+       "default"
+      ],
+      [
+       "--lp-sigmas",
+       0.0,
+       "default"
+      ],
+      [
+       "--luma-bm3d",
+       0.0,
+       "default"
+      ],
+      [
+       "--colour-preserve",
+       0.0,
+       "default"
+      ],
+      [
+       "--sky-neutral",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "NGC 6802",
+       "--chroma-sigma",
+       "14.0"
+      ]
+     ],
+     "facts": [
+      "Autostretch amplifies chroma noise ~8559x: smooth colour BEFORE.",
+      "--sky-neutral: neutral sky in the linear data (off by default)."
+     ],
+     "flags": [
+      "--chroma-sigma",
+      "--target",
+      "--lp-sigmas",
+      "--luma-bm3d",
+      "--colour-preserve",
+      "--sky-neutral"
+     ],
+     "takes": "F linear",
+     "gives": "F nonlinear",
+     "title": "Colour smooth + stretch",
+     "cat": "stretch",
+     "where": "chain [2-3/6]",
+     "file": "pipeline/presets/protected_stretch.py",
+     "does": "Pre-stretch chroma smoothing, then the shadow-protected stretch (curve from the pre-denoise frame).",
+     "fixes": [
+      "colour noise / chroma blotches",
+      "worms / lift noise"
+     ]
+    },
+    {
+     "id": "starnet",
+     "col": 0,
+     "row": 3.8,
+     "status": "off",
+     "params": [
+      [
+       "--skip-starnet",
+       true,
+       "family"
+      ],
+      [
+       "--starnet-upscale",
+       "auto",
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Clusters skip it: 98% of a cluster's light stays starless (M 10).",
+      "ADAPTIVE upscale (2026-12-07, starnet_rule.py): Siril 'starnet -upscale' doubles the image first (documented for very tight stars; ours are 2.3-3.0 px FWHM at 1x). auto = on at >= 500 bright stars per Mpx on the linear frame: NGC 6960 (698) leftover stars 4 -> 1/Mpx, NGC 6871 (606) 8 -> 0, NGC 6960 sky murk 0.60 -> 0.53; below 500 it is off (NGC 7000, IC 434: colour in star holes got worse). on / off = manual."
+     ],
+     "flags": [
+      "--skip-starnet",
+      "--starnet-upscale"
+     ],
+     "takes": "F nonlinear",
+     "gives": "S nonlinear + D nonlinear",
+     "title": "StarNet split",
+     "cat": "split",
+     "where": "chain [4/6]",
+     "file": "pipeline/presets/galaxy_protected_b.ssf",
+     "does": "Splits the stretched frame into starless + stars, so each is finished on its own.",
+     "fixes": [
+      "bloated stars"
+     ]
+    },
+    {
+     "id": "minimal",
+     "col": 1,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--tone-black",
+       0.0,
+       "default"
+      ],
+      [
+       "--tone-midtone",
+       "0.42",
+       "family"
+      ],
+      [
+       "--sky-target",
+       "0.05",
+       "family"
+      ],
+      [
+       "--saturation",
+       "1.50",
+       "family"
+      ],
+      [
+       "--smooth",
+       "1.5",
+       "family"
+      ],
+      [
+       "--smooth-sigma",
+       3.0,
+       "default"
+      ],
+      [
+       "--mid-scale",
+       1.0,
+       "default"
+      ]
+     ],
+     "overrides": [
+      [
+       "NGC 129",
+       "--sky-target",
+       "0.07"
+      ]
+     ],
+     "facts": [
+      "The uniform balance fought clusters (CLUSTER_PLAN 3)."
+     ],
+     "flags": [
+      "--tone-black",
+      "--tone-midtone",
+      "--sky-target",
+      "--saturation",
+      "--smooth",
+      "--smooth-sigma",
+      "--mid-scale"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Minimal finish",
+     "cat": "finish",
+     "where": "chain [5-6/6]",
+     "file": "pipeline/presets/minimal_finish.py",
+     "does": "One tone curve + soft stars + one level shift + gentle smoothing (clusters).",
+     "fixes": [
+      "grain (fine noise)"
+     ]
+    },
+    {
+     "id": "starcolour",
+     "col": 2,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--star-chroma-max",
+       "6.5",
+       "family"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Overdone stars = saturated wings round white cores (6.5 on JPEG)."
+     ],
+     "flags": [
+      "--star-chroma-max"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Star colour limit",
+     "cat": "colour",
+     "where": "finish",
+     "file": "pipeline/presets/star_chroma.py",
+     "does": "Caps the bright stars' median wing chroma, inside stars only.",
+     "fixes": [
+      "over-saturated / crunchy stars, colour fringes"
+     ]
+    },
+    {
+     "id": "final_denoise",
+     "col": 3,
+     "row": 3.8,
+     "status": "off",
+     "params": [
+      [
+       "--final-denoise",
+       "0",
+       "plan"
+      ],
+      [
+       "--popcorn-switch",
+       0.0,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "M 31: ripple halved, colour undulation 0.27 -> 0.07.",
+      "Popcorn (2026-12-03): pushed to 0.95 by the leveller it turns plain grain into 2 px balls (Pac-Man ballness 1.0 -> 2.2; fixed 0.6 -> 0.97). --popcorn-switch (experiment, off) swaps it for multiscale NR when the star-free ballness grows past a factor.",
+      "The GraXpert model is PINNED in Pipelines (Pinned dropdown, data/node_settings.json): latest (3.0.2, sharpens as it denoises) or 2.0.0 (smooths only).",
+      "Before the finisher it costs dust lanes.",
+      "Owner 2026-12-01: \"We should only have denoise twice. Any noise that is still in the image is the fault of one of the denoisers or the stretch parts.\" The second final pass (0.5, 2026-11-29) is gone: it took the 1 px grain and left the 1-3 px clumps standing, the \"crunch\" (NGC 6823 clumps/grain 0.99 -> 2.33)."
+     ],
+     "flags": [
+      "--final-denoise",
+      "--popcorn-switch"
+     ],
+     "takes": "F nonlinear",
+     "gives": "F nonlinear",
+     "title": "Final AI denoise",
+     "cat": "noise",
+     "where": "chain [8/10]",
+     "file": "pipeline/presets/final_denoise.py",
+     "does": "GraXpert denoise on the FINISHED frame: ONE pass (0.6; M 31 0.9). With the linear denoise before the stretch it is the second and last denoise of every photo. LEVELLED (owner 2026-12-01): the pass runs once at 0.95 and is blended (0.30-0.95) from the class strength only as far as needed to land the sky noise in the band 0.6-1.2 (tools/noise_level.py, measured the way 17 reference photographs measure: median 0.60, noisiest 1.10). Above 1.2 it denoises more, below 0.6 it gives detail back. Then the stars come back from before it; in a crowded field (over 10% of the frame) only the clearly visible ones.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "colour noise / chroma blotches"
+     ]
+    },
+    {
+     "id": "n2n",
+     "col": 4,
+     "row": 3.8,
+     "status": "on",
+     "params": [
+      [
+       "--dsnd-final",
+       "1.0",
+       "plan"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Method: Noise2Noise, Lehtinen et al., ICML 2018 (arXiv:1803.04189).",
+      "Network: U-Net (Ronneberger et al. 2015) with residual output (DnCNN, Zhang et al. 2017). See tools/n2n/CITATION.md.",
+      "OFF in production. Owner 11-24: nicer, but eats saturated colour",
+      "and softens nebula when applied everywhere. 11-25: sky-only",
+      "rejected (patchy); whole-image brightness-only is the route.",
+      "Squares (tile grid, 448 px): GroupNorm per tile -> fixed 11-25,",
+      "the frame is normalised as one image (infer.py, shared stats).",
+      "Bigger waves: blend now takes each octave from DSND only where",
+      "it is quieter than production (final_blend.py, 11-25).",
+      "Never one whole-frame GPU pass: it blue-screened (0x133).",
+      "See docs/RESUME_2026-11-24_n2n.md."
+     ],
+     "flags": [
+      "--dsnd-final"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Deep Sky Neural Denoiser DSND",
+     "cat": "dev",
+     "where": "after the finish · stretched data (owner 2026-12-04)",
+     "file": "tools/n2n (infer.py, sky_blend.py, final_blend.py)",
+     "does": "Deep Sky Neural Denoiser: our own neural network, acting as a filter on the linear frame. Trained by the Noise2Noise method on 3,542 of our own subs (20 targets: 16 train, 4 held out). --dsnd-whole applies it to the whole frame as brightness texture only (production's tone, level and colour); --dsnd-sky-only to the black sky only.",
+     "fixes": [
+      "murk / mottle (sky hills 2-64 px)",
+      "grain (fine noise)",
+      "squares / tile grid in a denoised render"
+     ]
+    },
+    {
+     "id": "star_gaia",
+     "col": 1,
+     "row": 5.199999999999999,
+     "status": "off",
+     "params": [
+      [
+       "--star-gaia",
+       false,
+       "default"
+      ],
+      [
+       "--star-gaia-cmax",
+       6.5,
+       "default"
+      ]
+     ],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-12-10 (ASIP 3 feedback): \"the stars are not GAIA color normalized\".",
+      "The script every dual-band and cluster milestone used; Siril's offline Gaia DR3 catalogue.",
+      "M 8: finished star wing colour 20.6 -> 1.97 (milestone 2.54)."
+     ],
+     "flags": [
+      "--star-gaia",
+      "--star-gaia-cmax"
+     ],
+     "takes": "P nonlinear",
+     "gives": "P nonlinear",
+     "title": "Star colour from Gaia",
+     "cat": "colour",
+     "where": "after Bin 2x2 · the finished 1x picture",
+     "file": "pipeline/star_gaia.py (runs experiments/m31_colour/gaia_star_colour.py)",
+     "does": "Each small catalogued star takes its own Gaia DR3 colour (its spectrum as the eye sees it), placed by the plate solve, on the finished 1x picture; big stars keep the render's pixels, fainter stars go neutral, the brightest cores meet the star-colour cap.",
+     "fixes": [
+      "wrong star colours",
+      "over-saturated stars (the filter's colour, not the star's)"
+     ]
+    },
+    {
+     "id": "output",
+     "col": 2,
+     "row": 5.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "P nonlinear",
+     "gives": "J",
+     "title": "Render JPEG",
+     "cat": "output",
+     "where": "condition",
+     "file": "<id>full_protected.jpg",
+     "does": "The finished render.",
+     "fixes": []
+    },
+    {
+     "id": "crop",
+     "col": 3,
+     "row": 5.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"crop using the same aspect ratio that the native image came in as and you are allowed about maybe 30% of the bad edge\". Dry run on 99 photos: 13 cropped, keeping 64-90%; the rest need none.",
+      "Earlier rule (coverage only, any shape): 10 cropped, 3 flagged.",
+      "NGC 246 (2026-11-26): up to 20 deg of field rotation; the left/right 240 px strips are under 60% covered and carry the coloured edge glow from background extraction on. The crop keeps 75% and removes it."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Border crop",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "tools/registration_record.native_crop; pipelines._crop_shipped -> data/crops.json",
+     "does": "Plan: crops the poorly covered border at the TELESCOPE'S OWN frame shape (9:16 for the Seestar), at most 45% of the poorly covered edge left in, never a sliver; recorded so the photo can say it is cropped. Today: no crop.",
+     "fixes": [
+      "alt-az corner / border damage",
+      "edge glow bands / coloured sky edges"
+     ]
+    },
+    {
+     "id": "signature",
+     "col": 4,
+     "row": 5.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [
+      "Owner 2026-11-28: \"put it in the bottom left of every image we condition\"; \"L shape in the lower corner, set the text to white\"."
+     ],
+     "flags": [],
+     "takes": "J",
+     "gives": "J",
+     "title": "Signature",
+     "cat": "output",
+     "where": "ship (with the plan)",
+     "file": "pipeline/signature.py; the marks in signature/marks/",
+     "does": "The owner's English and Japanese signatures, an L in the bottom-left corner (Japanese up the edge, English along the bottom), white at 54%, 4% of the short side. Put on the shipped photo only (album, downloads, public site); the render, stage images and sky dome stay clean.",
+     "fixes": []
+    },
+    {
+     "id": "ship",
+     "col": 5,
+     "row": 5.199999999999999,
+     "status": "on",
+     "params": [],
+     "overrides": [],
+     "facts": [],
+     "flags": [],
+     "takes": "J",
+     "gives": "the album",
+     "title": "Ship to album",
+     "cat": "output",
+     "where": "ship",
+     "file": "pipeline/pipelines.py ship",
+     "does": "Copies the render into photos/ as <Name>_<date>_conditioned.jpg.",
+     "fixes": []
+    }
+   ],
+   "frames": [
+    [
+     "1 · Stack  (pipelines.stack)",
+     0,
+     0,
+     3,
+     0
+    ],
+    [
+     "2 · Linear, conditioned, stretched  (run_galaxy_protected 1-3)",
+     0,
+     1.4,
+     5,
+     2.4
+    ],
+    [
+     "3 · Finish  (minimal_finish.py, then the final AI denoise)",
+     0,
+     3.8,
+     3,
+     3.8
+    ],
+    [
+     "4 · Back to 1x + output, signed",
+     0,
+     5.199999999999999,
+     5,
+     5.199999999999999
+    ]
+   ],
+   "links": [
+    [
+     "subs",
+     "discard",
+     ""
+    ],
+    [
+     "discard",
+     "register",
+     ""
+    ],
+    [
+     "register",
+     "stack",
+     ""
+    ],
+    [
+     "stack",
+     "bgext",
+     ""
+    ],
+    [
+     "bgext",
+     "pcc",
+     ""
+    ],
+    [
+     "pcc",
+     "sky_colour",
+     ""
+    ],
+    [
+     "sky_colour",
+     "denoise",
+     ""
+    ],
+    [
+     "denoise",
+     "stretch_prep",
+     ""
+    ],
+    [
+     "stretch_prep",
+     "stretch",
+     ""
+    ],
+    [
+     "stretch",
+     "starnet",
+     ""
+    ],
+    [
+     "starnet",
+     "minimal",
+     "whole frame"
+    ],
+    [
+     "minimal",
+     "starcolour",
+     ""
+    ],
+    [
+     "starcolour",
+     "final_denoise",
+     ""
+    ],
+    [
+     "final_denoise",
+     "n2n",
+     "dev"
+    ],
+    [
+     "n2n",
+     "star_gaia",
+     ""
+    ],
+    [
+     "star_gaia",
+     "output",
+     ""
+    ],
+    [
+     "output",
+     "crop",
+     ""
+    ],
+    [
+     "crop",
+     "signature",
+     ""
+    ],
+    [
+     "signature",
+     "ship",
+     ""
+    ]
+   ],
+   "knobs": [
+    "--star-push",
+    "auto",
+    "--graxpert-denoise",
+    "0.80",
+    "--chroma-sigma",
+    "8.0",
+    "--saturation",
+    "1.50",
+    "--tone-midtone",
+    "0.42",
+    "--sky-target",
+    "0.05",
+    "--smooth",
+    "1.5",
+    "--star-chroma-max",
+    "6.5",
+    "--skip-starnet",
+    "--finish",
+    "minimal",
+    "--dsnd-final",
+    "1.0",
+    "--sky-cast-lat",
+    "20",
+    "--clip-repair",
+    "--final-denoise-band",
+    "0.35,0.7",
+    "--final-denoise",
+    "0"
+   ]
+  }
+ },
+ "palette_extra": [
+  {
+   "id": "filter_split",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [],
+   "flags": [],
+   "takes": "F linear subs",
+   "gives": "F linear subs per filter lane",
+   "title": "Filter split",
+   "cat": "stack",
+   "where": "after Sub organization, before Register",
+   "file": "pipeline/filter_split.py (inside the Stack run: pipelines.stack)",
+   "does": "Splits the organised subs by filter into lanes. The IRCUT lane goes on to Register (onto the IRCUT pin) and its Stack; the LP lane goes to its own Stack. Each lane's Stack picks its subs by its --stack-filter setting (auto = the lane's filter); every sub is registered once, onto one grid. The galaxy's base is its nominal filter, IRCUT; a galaxy with one filter staged stacks exactly as today; fewer than 30 subs in the other lane wait for more nights.",
+   "fixes": []
+  },
+  {
+   "id": "filter_conditioner",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [
+    "M 31 (12-08 registered LP masters): k 0.17819, star-wing 0.14623, half-A/B 0.182876/0.178274; 2 bright knots kept of 3,121 candidates (both-halves rule), split-half 0.658; Gaia error unchanged, 0/80 stars changed, gate PASS.",
+    "IC 1287 (12-08 per-filter masters): offline SPCC UV/IR Block on IMX585; k R/G/B 1.184079/1.206988/1.162197; coverage 1.0; the mixer default 0.05 is the strongest weight with gate PASS, Gaia 0.906x LP-only and emission 1.042x."
+   ],
+   "flags": [],
+   "takes": "F linear base + F linear supplement",
+   "gives": "HC / F / OC / SC linear (the mode's channel)",
+   "title": "Filter conditioner",
+   "cat": "stack",
+   "where": "after the supplementary Stack, before Filter combine",
+   "file": "pipeline/filter_conditioner.py (runs at the head of Background extraction, before Filter combine)",
+   "does": "Conditions the SECONDARY filter's stack before Filter combine mixes it into the base. LP into a galaxy -> HC: continuum-subtracted H-alpha (R_LP - k*R_IRCUT, k fitted on the bright continuum and cross-checked on star wings as in lp_common), knot-sized 1-16 px; a knot is kept only where BOTH half stacks agree (> 3.5 sigma each) and the full stack (> 6 sigma), never on a star. IRCUT into a nebula -> F: the broadband continuum (true star colour, reflection, dust), colour-calibrated with Siril's offline SPCC (UV/IR Block) or a Gaia DR3 star-colour fit, background-flattened, level-matched to the LP base and weighted only by IRCUT coverage. Ha/OIII/SII mono -> HC/OC/SC: background-flattened and normalised to the base (synthetic only). Writes <stem>_cond_<TYPE>.fits + a .json sidecar with every fitted number; reuses it by signature.",
+   "fixes": []
+  },
+  {
+   "id": "filter_combine",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [
+    "Owner 2026-12-10: the combiner is the ratio step -- \"combines the channels in just ratios that you can set\"; the H-alpha detector moved to Filter conditioner.",
+    "Galaxy mix is exactly R + HC, B + 0.2 HC (the 12-09 result); the synthetic test checks the arithmetic pixel for pixel.",
+    "Nebula default 0.05: on IC 1287 it passes the fixed-display gate, improves Gaia error to 0.906x LP-only and keeps emission contrast at 1.042x; larger weights fail chroma/ripple/noise."
+   ],
+   "flags": [],
+   "takes": "F linear base + F linear conditioner layer",
+   "gives": "F linear",
+   "title": "Filter combine",
+   "cat": "stack",
+   "where": "after the stack",
+   "file": "pipeline/filter_combine.py (runs at the head of Background extraction)",
+   "does": "The ratio mixer: reads Filter conditioner's layers (<stem>_cond_HC|F|OC|SC.fits) and adds each to R, G, B by --fc-mix, times strength, on the base master. Galaxy default: HC -> R x1, B x0.2 (today's look exactly). Nebula default: F at the weight measured by the 12-10 sensors. Presets SHO (SC->R, HC->G, OC->B) and HOO (HC->R, OC->G/B x0.5), plus exact 'TYPE:r,g,b' values. Writes <master>_combined.fits + a .json report; Background extraction runs on it. Settings: mode auto/off, strength 0.5-2.0 (auto 1.0), mix auto/galaxy/nebula/SHO/HOO/exact. With Continuum subtraction (or Galaxy light correction) on, its continuous H-alpha layer replaces the conditioner's knot layer and is blended pointwise: the layer's own large-scale level removed, max(layer - 3 n, 0) with n the local noise from the two LP halves' difference, times the halves' agreement -- faint knots show faintly, noise and one-half light fade, nothing is boosted.",
+   "fixes": []
+  },
+  {
+   "id": "continuum_subtraction",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [
+    "Owner 2026-12-11: \"improve the ASIP pipeline to do continuum subtraction (add a node for it)\".",
+    "Practice (docs/PLAN_lp_integration.md): subtract on aligned, PSF-matched data, k from star photometry, iterate the continuum (PHANGS-MUSE), then add the whole layer -- never thresholded knots.",
+    "12-11 M 31 test (LP warped onto the base): k 0.1754 from 683 stars; 3,544 stars replaced (9% of the frame), 260 left as line sources; stars it never saw ringed > 1 sigma 0.6% (random spots 0.1%).",
+    "12-11: M 31's base was 27 deg off its LP supplement (stacker reference bug); the grid check refuses that case."
+   ],
+   "flags": [],
+   "takes": "F linear base + F linear LP supplement",
+   "gives": "HC linear (continuum-subtracted H-alpha)",
+   "title": "Continuum subtraction (CS)",
+   "cat": "stack",
+   "where": "after the supplementary Stack, before Filter combine",
+   "file": "pipeline/continuum_subtraction.py (runs inside Filter combine, at the head of Background extraction)",
+   "does": "Continuum subtraction: removes the starlight and galaxy light from the LP stack's red so only H-alpha is left. 1) one grid: the LP supplement is measured against the IRCUT base (ORB + RANSAC) and the node refuses beyond 0.3 deg / 1.5 px; 2) sub-pixel alignment: the LP stacks are shifted by the median star-centroid offset (any offset leaves every star a +/- dipole); 3) matched star sharpness: the sharper stack is blurred to the softer one's star width; 4) the continuum ratio k = LP_R / IRCUT_R from aperture photometry of up to 900 unsaturated stars (stars have no H-alpha), one k per LP half; 5) Ha = (LP_R - k IRCUT_R) / (1 - k), the converged PHANGS iteration; 6) star replacement: each star whose own LP/IRCUT ratio is within 25% of k (continuum, not a knot) has its footprint in the layer replaced by its surroundings -- two nights' star shapes differ, so even a perfect flux cancel leaves bright cores; saturated cores fade to zero. Writes <stem>_cs_HC.fits + _a/_b halves + the star photometry + a .json of every number.",
+   "fixes": [
+    "red rings / red discs on stars (LP stars not cancelled)",
+    "nebula knots missing in a galaxy"
+   ]
+  },
+  {
+   "id": "galaxy_light_correction",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [
+    "Owner 2026-12-11: \"galaxy light correction (if we can add it as a node)\".",
+    "12-11 M 31 test: k_gal 0.1905 vs k_star 0.1754; M 32 false red 7.5% -> 0.1% of its continuum, nucleus 10% -> 0.2%. Star colour does not predict it (k vs ln(G/B): slope -0.011)."
+   ],
+   "flags": [],
+   "takes": "HC linear + F linear base",
+   "gives": "HC linear (colour-corrected continuum)",
+   "title": "Galaxy light correction (GLC)",
+   "cat": "stack",
+   "where": "after Continuum subtraction, before Filter combine",
+   "file": "pipeline/galaxy_light_correction.py (runs inside Filter combine, after Continuum subtraction)",
+   "does": "Galaxy light correction: galaxy light is not starlight -- an old population's red light is dominated by M giants whose TiO bands dim the broadband red but not the narrow 656 nm window, so one star-k leaves it as false H-alpha. Two-component continuum: stars at k_star, the smooth (starless, 15-px grey opening) light at k_gal fitted on its brightest 3% (a bulge, a companion); k(x) = k_star + (k_gal - k_star) x the smooth light's share of each pixel. k_gal must lie in [k_star, 1.5 k_star] or the plain CS layer is used. Writes <stem>_glc_HC.fits + halves.",
+   "fixes": [
+    "false red on a galaxy core or companion (M 32, nucleus)"
+   ]
+  },
+  {
+   "id": "deconv",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [],
+   "flags": [],
+   "takes": "F linear",
+   "gives": "F linear",
+   "title": "Deconvolution",
+   "cat": "linear",
+   "where": "linear, before the AI denoise",
+   "file": "Siril makepsf + rl",
+   "does": "Sharpens the arms, dust lanes and core while the data is still linear, with the star PSF measured in this frame (Richardson-Lucy), before the AI denoise. Adaptive: iterations from the stack's SNR, stopped where the split-half test shows structure only one half has. Manual: iterations, PSF from the frame / Gaussian.",
+   "fixes": []
+  },
+  {
+   "id": "colour_bias",
+   "status": "off",
+   "params": [],
+   "overrides": [],
+   "facts": [],
+   "flags": [],
+   "takes": "D nonlinear",
+   "gives": "D nonlinear",
+   "title": "Colour bias",
+   "cat": "colour",
+   "where": "galaxy lane, before the tone",
+   "file": "planned",
+   "does": "Keeps the galaxy's own colour through the stretch: the colour the LINEAR master holds (yellow core, blue disk, red knots) is measured and the finished frame is brought back to that ratio. Sister of the nebula Dual-band bias node. Adaptive: measured per target. Manual: strength.",
+   "fixes": []
+  }
+ ],
+ "pipe_types": {
+  "F": "FITS frames",
+  "P": "PNG, the lossless finished picture between the last steps",
+  "J": "JPEG",
+  "HC": "hydrogen channel",
+  "OC": "oxygen channel",
+  "SC": "sulfur channel",
+  "M": "mask",
+  "S": "stars only",
+  "D": "dust only, the starless layer",
+  "R": "what a node removed"
+ },
+ "symptoms": {
+  "OIII hidden under the hydrogen": [
+   "Dual-band bias"
+  ],
+  "alt-az corner / border damage": [
+   "Border crop"
+  ],
+  "black lines / quilt (row-band remover read coverage noise steps as sky; fixed 2026-12-01)": [
+   "Dynamic Background Extraction DBE"
+  ],
+  "bloated stars": [
+   "StarNet split",
+   "Star shape",
+   "Screen stars back"
+  ],
+  "blown / washed-out cores": [
+   "Core HDR"
+  ],
+  "bright stars blown": [
+   "Star dynamic range"
+  ],
+  "clouds / trees / bad frames": [
+   "Sub organization"
+  ],
+  "colour blotches in the deep sky": [
+   "Stretch prep"
+  ],
+  "colour cast / wrong overall colour": [
+   "Spectrophotometric Colour Calibration SPCC",
+   "Dark-sky colour"
+  ],
+  "colour noise / chroma blotches": [
+   "Linear AI denoise",
+   "Colour smooth + stretch",
+   "Final AI denoise",
+   "Multiscale noise reduction"
+  ],
+  "coloured halo round a white star core": [
+   "Star layer colour limit"
+  ],
+  "colourful noise after the stretch": [
+   "Stretch prep"
+  ],
+  "crunchy over-saturated stars": [
+   "Star layer colour limit"
+  ],
+  "crushed / too-dark sky floor": [
+   "Tone solve"
+  ],
+  "dark dashes / bands from stacking": [
+   "Stack"
+  ],
+  "dull / muted colour": [
+   "Saturation"
+  ],
+  "edge glow bands / coloured sky edges": [
+   "Frame sky removal",
+   "Dark-sky colour",
+   "Border crop"
+  ],
+  "faint galaxy disk": [
+   "Starless disk lift"
+  ],
+  "faint galaxy disk / outer arms lost": [
+   "Dynamic Background Extraction DBE"
+  ],
+  "faint stars invisible": [
+   "Star dynamic range"
+  ],
+  "faint subject (not enough lift)": [
+   "Tone solve",
+   "Disk lift"
+  ],
+  "false red on a galaxy core or companion (M 32, nucleus)": [
+   "Galaxy light correction (GLC)"
+  ],
+  "framing jumps between renders": [
+   "Register"
+  ],
+  "gradients / light pollution / haze": [
+   "Frame sky removal",
+   "Dynamic Background Extraction DBE"
+  ],
+  "grain (fine noise)": [
+   "Linear AI denoise",
+   "Deep Sky Neural Denoiser DSND",
+   "Noise balance",
+   "Minimal finish"
+  ],
+  "haze (stars that refuse to drop off)": [
+   "Haze relief"
+  ],
+  "leopard spots (owner 12-12)": [
+   "Saturation prep"
+  ],
+  "mottle / murk": [
+   "Multi-band noise balance"
+  ],
+  "murk / mottle (sky hills 2-64 px)": [
+   "Deep Sky Neural Denoiser DSND",
+   "Mid-band noise reduction",
+   "Star-layer carpet",
+   "Final AI denoise",
+   "Multiscale noise reduction"
+  ],
+  "nebula knots missing in a galaxy": [
+   "Continuum subtraction (CS)"
+  ],
+  "nebulae all red (dual-band / LP filter)": [
+   "Dual-band bias"
+  ],
+  "noise boundaries": [
+   "Multi-band noise balance"
+  ],
+  "over-saturated / crunchy stars, colour fringes": [
+   "Star colour limit"
+  ],
+  "over-saturated stars (the filter's colour, not the star's)": [
+   "Star colour from Gaia"
+  ],
+  "red ring at a galaxy core": [
+   "StarNet hand-back"
+  ],
+  "red rings / red discs on stars (LP stars not cancelled)": [
+   "Continuum subtraction (CS)"
+  ],
+  "satellite / plane trails": [
+   "Sub organization"
+  ],
+  "saturation amplifies colour noise": [
+   "Saturation prep"
+  ],
+  "sky not black (colour wander)": [
+   "Multiscale noise reduction"
+  ],
+  "sky too bright": [
+   "Tone solve"
+  ],
+  "soft / out-of-focus detail": [
+   "Sharpen"
+  ],
+  "soft nebulosity": [
+   "Starless sharpen"
+  ],
+  "squares / tile grid in a denoised render": [
+   "Deep Sky Neural Denoiser DSND"
+  ],
+  "star halos": [
+   "Star halos / spikes"
+  ],
+  "stars take away from the nebula": [
+   "Star dynamic range"
+  ],
+  "stars too bright": [
+   "Star dynamic range"
+  ],
+  "stretched noise on faint targets": [
+   "Tone solve"
+  ],
+  "uneven noise across the frame": [
+   "Noise balance"
+  ],
+  "white star cores": [
+   "Saturated star cores"
+  ],
+  "worms / lift noise": [
+   "Colour smooth + stretch"
+  ],
+  "wrong star colours": [
+   "Star colour from Gaia"
+  ]
+ },
+ "flag_catalog": {
+  "--blue-gain": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stretch: colour bias experiment, blue above the sky pedestal x this (1.0 = off)"
+  },
+  "--carpet-no-dip": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate: the star layer never ends below its own local background round stars (dark rings; uniform finisher); off by default"
+  },
+  "--chroma-faint": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "remove colour puddles up to this size (px) where the light is faint, size chosen per frame (protected_stretch.faint_chroma); 0 = off"
+  },
+  "--chroma-sigma": {
+   "default": 4.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--chroma-smooth": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "Saturation prep: colour averaged by a lightness-guided filter of this radius before --chroma-value, the same everywhere (owner 12-12: M 8 leopard spots); 0 = off"
+  },
+  "--chroma-value": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (plan v2): colour noise shrunk by value before saturation, the same everywhere (uniform finisher); 0 = off"
+  },
+  "--clip-repair": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "clipped star cores set toward white on the linear calibrated frame (clip_repair.py)"
+  },
+  "--colour-above-sky": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stretch: with --colour-preserve, colour ratios above the sky pedestal (protected_stretch)"
+  },
+  "--colour-preserve": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "0..1, passed to protected_stretch: stretch luminance and re-impose linear colour ratios. 0 = unchanged"
+  },
+  "--core-hdr": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] compress a too-bright core's large-scale brightness above the knee; 1 = off"
+  },
+  "--core-hdr-auto": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate: the core shoulder set from the photo's own brightest 3%% (uniform finisher)"
+  },
+  "--core-hdr-detail": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--core-hdr-knee": {
+   "default": 0.6,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--core-hdr-min-off": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the auto core shoulder takes at least this fraction off (uniform_noise --core-hdr-min-off)"
+  },
+  "--core-hdr-peak": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--core-hdr-sigma": {
+   "default": 32.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--dec": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--depth-snr": {
+   "default": -1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the 1x pass's tone-depth SNR, handed to the 2x pass (internal)"
+  },
+  "--disk-core": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "passed to uniform_noise.py: bright-galaxy midtone solved to this disk/core ratio. 0 = fixed midtone"
+  },
+  "--drop-stars": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "render the STARLESS picture: after the StarNet split the finisher gets a zero star layer (prints and reviews; off = the album's normal render)"
+  },
+  "--dsnd-ckpt": {
+   "default": "",
+   "choices": null,
+   "kind": "text",
+   "help": "DSND Filter (tools/n2n) with this checkpoint in place of GraXpert's linear denoise; empty = off"
+  },
+  "--dsnd-final": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "DSND on the finished (stretched) picture, fine grain only (tools/n2n/dsnd_final.py); 0 = off"
+  },
+  "--dsnd-keep-grain": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "tools/n2n/infer.py --keep-grain: put back this fraction of the < 2 px part of what was removed"
+  },
+  "--dsnd-sky-only": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "apply the DSND Filter to the black sky only; stars and nebula keep GraXpert's denoise (tools/n2n/sky_blend.py)"
+  },
+  "--dsnd-whole": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "apply the DSND Filter to the WHOLE image, uniformly: brightness texture only, production's tone, level, colour and a grain target"
+  },
+  "--dualband-boost": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 14: the pinned dual-band milestones' BOOST on the finished picture of an LP target (pipeline/presets/dualband_boost.py; owner 2026-12-07: \"They clearly produce better photos than our current pipeline\"); 0 = off (default), the mileston"
+  },
+  "--dualband-hydrogen": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 14: hydrogen's colour saturation x this (owner 2026-12-11 on NGC 7000: 'reduce the red from the hydrogen a little bit'); 1 = unchanged, oxygen untouched"
+  },
+  "--dualband-oxygen": {
+   "default": 0.8,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 14: oxygen's strength, x the gain that matches hydrogen's 99th percentile (default 0.8 = dualband_boost.O_BOOST; owner 2026-12-11 on NGC 7000: 'the OIII channel needs to be a bit stronger to reach the milestone' -- ours x4.10 vs the m"
+  },
+  "--dualband-placement": {
+   "default": "starnet",
+   "choices": [
+    "starnet",
+    "linear"
+   ],
+   "kind": "text",
+   "help": "where Dual-band bias runs: starnet = today's stretched StarNet-starless placement (unchanged); linear = read the LINEAR LP stack, own stretch/star rejection/line extraction, HC+OC taps, and A stays linear for Tone solve's linear socket"
+  },
+  "--dualband-sat": {
+   "default": 0.875,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 14: all colour x this after the boost (owner 2026-12-06: 0.875)"
+  },
+  "--dump-finished": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "write the finished float frame (the 2x pass, whose end steps run at 1x after the shrink)"
+  },
+  "--end-at": {
+   "default": "",
+   "choices": [
+    "",
+    "stretch"
+   ],
+   "kind": "text",
+   "help": "stop after this stage and write its picture as the result (set by the pipeline map when it ends there: the Bare reference ends at the Stretch)"
+  },
+  "--end-lift-off": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "ignore --lum-map / --lift-under-stars: the end-of-pipeline disk lift is off (owner 2026-11-27: retire it for the split lift, --zone-lift)"
+  },
+  "--final-denoise": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 8: GraXpert AI denoise strength on the FINISHED frame. 0 = off"
+  },
+  "--final-denoise-band": {
+   "default": "0.6,1.2",
+   "choices": null,
+   "kind": "text",
+   "help": "LEVELLED final denoise (owner 2026-12-01: \"a target range of noise to be around 0.6-1.2 and that be what all images go towards\"): the one final pass's strength moves from --final-denoise only as far as the sky noise (tools/noise_level.py) n"
+  },
+  "--final-denoise-model": {
+   "default": "",
+   "choices": null,
+   "kind": "text",
+   "help": "GraXpert denoise model for the final denoise (experiments); empty = the Pipelines pin"
+  },
+  "--final-denoise2": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 8b: a SECOND GraXpert AI pass on the finished frame, after --final-denoise (owner 2026-11-29 picked it by eye over BM3D, non-local means and multiscale). 0 = off"
+  },
+  "--finish": {
+   "default": "uniform",
+   "choices": [
+    "uniform",
+    "minimal"
+   ],
+   "kind": "text",
+   "help": "which finisher runs stages 5-7. See module docstring; they are alternatives, not sequential stages"
+  },
+  "--finish-scale": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish minimal] final white scale (minimal_finish --scale). Owner 2026-12-03 on the Dim fix: 'didn't raise up the brightest pixels' -- every cluster tops out near 0.82 (the masters' green clip), 205-210 of 255; > 1 lifts that top toward "
+  },
+  "--frame-star-floor": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "clusters: the whole finished frame lifted until its brightest stars reach this L above their background, before the final denoise (brightness_floor.py)"
+  },
+  "--gamut-knee": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stretch + tone + saturation: soft gamut shoulder from this share of the room (gamut.py); 1.0 = the old hard fit to white"
+  },
+  "--graxpert-denoise": {
+   "default": 0.4,
+   "choices": null,
+   "kind": "number",
+   "help": "GraXpert AI denoise strength (0-1) on the LINEAR data, before the stretch. 0 = off"
+  },
+  "--haze-relief": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate: share of each bright star's round haze handed to the star layer (uniform_noise --haze-relief; 0 = off)"
+  },
+  "--highlight-ceiling": {
+   "default": 0.8,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] the subject core must not exceed this after the curve (signed-off M31/M81 peak 0.82/0.81)"
+  },
+  "--highlight-centre": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] brightness the expansion pivots about. 0 = pivot + 0.20"
+  },
+  "--highlight-gain": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] contrast multiplier above the pivot. 1.0 = off"
+  },
+  "--highlight-knee": {
+   "default": 0.06,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] blend width above the pivot"
+  },
+  "--highlight-pivot": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] expand contrast only ABOVE this brightness; below it the output is unchanged. 0 = off"
+  },
+  "--highlight-rolloff": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the very last step: brightness above this knee eased so white lands at 0.96 (highlight_rolloff.py; owner 2026-11-29, M 63's unclipped core rendered white). 0 = off"
+  },
+  "--highlight-top": {
+   "default": 0.96,
+   "choices": null,
+   "kind": "number",
+   "help": "where white lands under --highlight-rolloff"
+  },
+  "--input-fits": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--label": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--lift-under-stars": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "stage 9 option: the disk lift lifts only the dust under the stars (the finisher's screened star layer taken off, then put back). Off by default (review 2026-11-26)"
+  },
+  "--line-bend": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "the Dual-band bias (false colour) node on LP data (pipeline/line_bend.py); default off"
+  },
+  "--line-bend-clean": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "with --line-bend: also remove the fine colour the two lines cannot explain; default off"
+  },
+  "--lp-sigmas": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "shadow protection pivot, in sky sigmas. Higher = quieter sky, flatter faint halo"
+  },
+  "--lum-map": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": "stage 9: luminance gain by brightness fraction, f:g pairs — the disk lift of the accepted print, after the denoise, stars and companions held. Unset = off"
+  },
+  "--luma-bm3d": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "luminance-only linear BM3D, x noise sigma. Defaults off now that GraXpert's denoiser runs — stacking two denoisers costs detail for little extra noise gain"
+  },
+  "--mask-mode": {
+   "default": "both",
+   "choices": [
+    "variance",
+    "luminance",
+    "both"
+   ],
+   "kind": "text",
+   "help": "[--finish minimal]"
+  },
+  "--max-hump": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] experiment 2026-12-03: cap the fine popcorn humps (Lab L) the tone solve may create"
+  },
+  "--max-mottle": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] sparse data: cap the sky mottle the tone solve may create"
+  },
+  "--mid-band-lo": {
+   "default": 4.0,
+   "choices": null,
+   "kind": "number",
+   "help": "lower edge of the filtered band; the sky mottle measures its peak at 4-8 px"
+  },
+  "--mid-band-smooth": {
+   "default": 30.0,
+   "choices": null,
+   "kind": "number",
+   "help": "smoothing within the band; 18 left 16-32 px almost untouched"
+  },
+  "--mid-scale": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "filter the mid band by as much as the fine band was filtered, where mid-scale structure cannot be real. 0 = off. >1 pushes past the matched amount — a rich star field starts losing faint stars around 2.5"
+  },
+  "--min-snr": {
+   "default": 6.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] refuse to solve unless the subject rises this many sky-sigmas above sky. Guards against stretching pure noise up to the target — M56/M10 at SNR 3.0 shipped black without it"
+  },
+  "--mscale-depth": {
+   "default": "",
+   "choices": null,
+   "kind": "text",
+   "help": "'LO,HI' subject SNR (the tone solve's, anchored): multiscale NR at full strength up to LO, none from HI, log-linear between. Empty = always full (owner 2026-12-03: deep nebulae keep their core detail without it -- M 42, IC 434 -- thin popco"
+  },
+  "--mscale-nr": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 12: multiscale noise reduction on the finished frame (multiscale_nr.py), every class: each octave band shrunk by its own SNR. 0 = off"
+  },
+  "--n2n-ckpt": {
+   "default": "",
+   "choices": null,
+   "kind": "text",
+   "help": "DSND Filter (tools/n2n) with this checkpoint in place of GraXpert's linear denoise; empty = off"
+  },
+  "--n2n-keep-grain": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "tools/n2n/infer.py --keep-grain: put back this fraction of the < 2 px part of what was removed"
+  },
+  "--n2n-sky-only": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "apply the DSND Filter to the black sky only; stars and nebula keep GraXpert's denoise (tools/n2n/sky_blend.py)"
+  },
+  "--no-line-bend": {
+   "default": true,
+   "choices": null,
+   "kind": "bool",
+   "help": "TEST override, later on the line wins: the Dual-band bias node off for this run (12-11 M 8 leopard test: the ASIP 2 milestone recipe = boost only, no Dual-band bias node)"
+  },
+  "--no-stage-previews": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "do not write the recipe book's stage previews (the inner passes of a 2x render: the outer call makes them from the 2x pass)"
+  },
+  "--one-step-balance": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate, row 16: noise balance + mid band as one step (uniform finisher; px, 60 = the mid band's edge); 0 = off"
+  },
+  "--osc-filter": {
+   "default": "auto",
+   "choices": null,
+   "kind": "text",
+   "help": "SPCC filter name, or 'auto' to read the FILTER keyword off the linear frame: IRCUT -> 'UV/IR Block', LP -> 'ZWO Seestar LP'. Getting this wrong miscalibrates silently, so it is worth deriving"
+  },
+  "--osc-sensor": {
+   "default": "auto",
+   "choices": null,
+   "kind": "text",
+   "help": "SPCC sensor name, or 'auto' (owner 2026-12-07): INSTRUME of the frame, else of the target's subs (--subs-dir), else the S30 Pro's 'Sony IMX585' (pipeline/osc_sensor.py). Until 12-07 this was 'Sony IMX662', the plain S30's sensor"
+  },
+  "--out": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--popcorn-switch": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "experiment 2026-12-03: the final denoise swaps GraXpert for multiscale NR when GraXpert grows the star-free ballness by more than this factor (0 = off; the ballness is logged either way)"
+  },
+  "--pre-sat-condition": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (owner 2026-11-27): luminance-guided colour smoothing of the starless layer by SNR before saturation (uniform finisher); 0 = off"
+  },
+  "--pre-stretch-condition": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (owner 2026-11-27): colour cleaned octave by octave 4-64 px before the stretch (protected_stretch --chroma-octaves k), only away from the subject when --sky-neutral-zone made a zone; 0 = off"
+  },
+  "--presat-clean": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (owner 2026-11-27): luminance-guided colour smoothing of the starless layer by SNR before saturation (uniform finisher); 0 = off"
+  },
+  "--prestretch-condition": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (owner 2026-11-27): colour cleaned octave by octave 4-64 px before the stretch (protected_stretch --chroma-octaves k), only away from the subject when --sky-neutral-zone made a zone; 0 = off"
+  },
+  "--psf-match": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate: colour from PSF-matched channels in linear (protected_stretch --psf-match; off)"
+  },
+  "--pyramid": {
+   "default": 4,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] smoothing pyramid levels; more lets a short stack reach a target one blur cannot"
+  },
+  "--ra": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--recover-keep-star-halos": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "stage 4b option: the hand-back leaves extended light centred on a star in the star layer (its halo). Off by default (review 2026-11-26)"
+  },
+  "--recover-split": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "stage 4b: hand the galaxy's extended light back from the star layer to the starless before the finisher (M 31's red core ring was the layer's bulge blob, a* 77, screened on)"
+  },
+  "--reuse-split": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "re-run only the finisher (seconds)"
+  },
+  "--sat-linear-boost": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate C15: smart (linear-light) saturation this much stronger than the lab path's amount; 1.0 = equal (uniform finisher)"
+  },
+  "--sat-map": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": "[--finish uniform] chroma multiplier by brightness fraction, f:m pairs; the nucleus can be paler than the bulge. Unset = off"
+  },
+  "--sat-rolloff": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] ease the saturation gain off above this L (0..1). 0 = off"
+  },
+  "--sat-space": {
+   "default": "lab",
+   "choices": [
+    "lab",
+    "linear"
+   ],
+   "kind": "text",
+   "help": "[--finish uniform] lab = CIELAB a*/b* (production); linear = along each colour's own line from grey, same amount of colour"
+  },
+  "--sat-weight": {
+   "default": "percentile",
+   "choices": [
+    "percentile",
+    "subject"
+   ],
+   "kind": "text",
+   "help": "passed to uniform_noise.py: where saturation applies"
+  },
+  "--saturation": {
+   "default": 1.5,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--sharpen": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 10: luminance unsharp amount, galaxy only, stars held (0.6 on the print). 0 = off"
+  },
+  "--sharpen-gate": {
+   "default": 2.5,
+   "choices": null,
+   "kind": "number",
+   "help": "sharpen only what stands above this many times the local grain (sharpen_final.py --noise-gate; 0 = the old ungated sharpen; owner 2026-12-03, M 31's noise pixels)"
+  },
+  "--sharpen-lo": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "> 0: band sharpen from this to --sharpen-sigma, leaving the finest grain alone (sharpen_final.py --sigma-lo; owner 2026-12-03, M 31: 'something between' 1.5 and 2.0 -> 1.75, band 1.5-12 px)"
+  },
+  "--sharpen-sigma": {
+   "default": 3.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 10 radius in px; 1.5 does nothing on a denoised frame"
+  },
+  "--skip-starnet": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "keep the frame whole instead of splitting stars off. For clusters: measured, StarNet leaves 98%% of the subject light in the starless, so the split costs minutes and changes almost nothing"
+  },
+  "--sky-cast-lat": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "remove the sky's overall colour cast when the field is at least this many degrees from the galactic plane (0 = off); near the Milky Way the 'sky' is Milky Way light whose colour is real"
+  },
+  "--sky-colour": {
+   "default": 0,
+   "choices": null,
+   "kind": "number",
+   "help": "make the linear sky one colour (polynomial degree; 0 = off)"
+  },
+  "--sky-neutral": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "protected_stretch, LINEAR: equalise the channels below this many sky sigmas above the sky, before any curve, shift or saturation can amplify sky colour; 0 = off"
+  },
+  "--sky-neutral-zone": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (owner 2026-11-27, deep-sky colour noise after the stretch): apply --sky-neutral only OUTSIDE the subject's catalogue zone x this margin (DBE geometry, plate solve), feathered 150 px per 3640 px of frame. No catalogue size / plate"
+  },
+  "--sky-pct": {
+   "default": 40.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stretch: --colour-above-sky pedestal from the darkest this-%% (40 = original rule)"
+  },
+  "--sky-target": {
+   "default": 0.05,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--smooth": {
+   "default": 3.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish minimal] P8 detail-preserving smooth strength (0 = off)"
+  },
+  "--smooth-bm3d": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish minimal]"
+  },
+  "--smooth-sigma": {
+   "default": 3.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish minimal]"
+  },
+  "--star-balance": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "stars at most this fraction of the nebula's bright level (uniform_noise --star-balance)"
+  },
+  "--star-blur": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--star-chroma-max": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "both finishers: limit the bright stars' median wing chroma (star_chroma.py), scaled inside stars only; 0 = off"
+  },
+  "--star-colour-layer": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate, row 22: the star colour limit cut in the star layer before the screen (uniform finisher); off by default"
+  },
+  "--star-colour-scale": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "uniform finisher: every star's colour in the star layer x this (star_chroma.scale_layer); 1.0 = off"
+  },
+  "--star-core-colour": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate, row 19c: clipped star cores take their own edge's colour (uniform finisher, star layer); off by default"
+  },
+  "--star-curve": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate: star curve L^p fixed at p instead of tuned (uniform_noise --star-curve; 0 = off)"
+  },
+  "--star-dr": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate, row 39: star dynamic range, asinh(k L)/asinh(k) on the whole star layer (uniform finisher); 0 = off (default)"
+  },
+  "--star-floor": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the brightest stars at least this L above their background (uniform_noise --star-floor)"
+  },
+  "--star-gaia": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "stage 15, node star_gaia: small stars take their Gaia DR3 colour on the finished picture (pipeline/star_gaia.py = the milestones' gaia_star_colour.py; owner 2026-12-10: \"the stars are not GAIA color normalized\")"
+  },
+  "--star-gaia-cmax": {
+   "default": 6.5,
+   "choices": null,
+   "kind": "number",
+   "help": "stage 15: the brightest star cores' colour cap (the owner's star rule 6.5; NGC 288's milestone 9)"
+  },
+  "--star-push": {
+   "default": "0",
+   "choices": null,
+   "kind": "text",
+   "help": "[--finish minimal] faint-star push-back threshold, sky-noise units (owner 12-04 clusters 'too much')"
+  },
+  "--star-reduce": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "star reduction: narrow the StarNet star layer's profiles until the median star FWHM is this %% of the frame width (0 = off). References: nebulae 0.10, galaxies 0.14; ours 0.28 (docs/LOOK_PLAN.md, pipeline/presets/star_reduce.py)"
+  },
+  "--star-restore": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "after the final AI denoise, the stars taken back from before it (star_restore.py)"
+  },
+  "--star-scale": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--star-wing-cap": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate: star wing saturation capped at its core's + this (uniform_noise --star-wing-cap; 0 = off)"
+  },
+  "--starless-clean": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the starless layer AI-denoised at this strength and despeckled before the finisher (and its lift). 0 = off"
+  },
+  "--starless-fill-colour": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate: star spots in the starless take the sky's colour round them (uniform_noise --starless-fill-colour; 0 = off)"
+  },
+  "--starless-sharpen": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "candidate (plan v2): whole-layer 2-8 px sharpen of the starless layer (uniform finisher); 0 = off"
+  },
+  "--starnet-upscale": {
+   "default": "auto",
+   "choices": [
+    "auto",
+    "on",
+    "off"
+   ],
+   "kind": "text",
+   "help": "StarNet node, adaptive (owner 12-07: 'go with what you recommend'): Siril 'starnet -upscale' doubles the image first, the documented fix for very tight stars. auto = on where the field is crowded (>= 500 bright stars per Mpx on the linear f"
+  },
+  "--subject-floor": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "galaxy/nebula: the subject lifted to this L above the sky on the starless layer (uniform_noise --subject-floor)"
+  },
+  "--subject-target": {
+   "default": 0.3,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] solve the tone curve so the subject lands this far above sky. 0 = fixed curve. Only ever rescues a dim target, never darkens one that already clears the bar"
+  },
+  "--subs-dir": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": "the target's subs folder, where --osc-sensor auto reads INSTRUME"
+  },
+  "--supersample": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": "the 2x master's background-extracted FITS: render 1x for the tone, render this at 2x with the pixel knobs doubled, shrink to the 1x size (pipeline/supersample.py; set by pipelines.condition)"
+  },
+  "--target": {
+   "default": 0.2,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--target-noise": {
+   "default": 0.00833,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] absolute noise target, so every target lands on the SAME noise level regardless of integration. 0 = measure it from this image's own subject centre instead"
+  },
+  "--target-scale": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "[--finish uniform] multiply the target; >1 allows more noise everywhere (gentler)"
+  },
+  "--tone-black": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--tone-floor": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "[--finish uniform] the mottle cap never leaves the subject dimmer than the fixed curve"
+  },
+  "--tone-midtone": {
+   "default": 0.42,
+   "choices": null,
+   "kind": "number",
+   "help": ""
+  },
+  "--wcs-from": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": "the raw stack master this render was made from: when ASTAP cannot solve the processed linear frame, the raw master is solved and its WCS carried over (owner 2026-12-11, M 42)"
+  },
+  "--wide-depth": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "the stack's clear-frame worth (pipelines.condition passes it); scales the big-frame tone"
+  },
+  "--wide-nebula-tone": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "nebula class: a brighter sky/subject tone when line light covers >= WIDE_COVER of the frame"
+  },
+  "--work": {
+   "default": null,
+   "choices": null,
+   "kind": "text",
+   "help": ""
+  },
+  "--zone-lift": {
+   "default": false,
+   "choices": null,
+   "kind": "bool",
+   "help": "candidate, row 24: lift the galaxy's disk on the starless layer before the screen, in its catalogue zone placed by the plate solve (zone_lift.py; uniform finisher); off by default"
+  },
+  "--zone-lift-cap": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "with --zone-lift: the galaxy level above the sky rises at most this (0.25 = +25 pct)"
+  },
+  "--zone-lift-inner": {
+   "default": 0.0,
+   "choices": null,
+   "kind": "number",
+   "help": "with --zone-lift: no lift inside this many catalogue radii"
+  },
+  "--zone-lift-reach": {
+   "default": 1.4,
+   "choices": null,
+   "kind": "number",
+   "help": "with --zone-lift: the lift fades out from 1.0 to this many catalogue radii"
+  },
+  "--zone-lift-strength": {
+   "default": 1.0,
+   "choices": null,
+   "kind": "number",
+   "help": "with --zone-lift: scale on the lift (1 = the M 31 print's gain shape)"
+  }
+ }
+}

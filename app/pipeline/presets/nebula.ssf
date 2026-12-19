@@ -1,0 +1,78 @@
+# Siril preset: deep-sky NEBULA (emission/reflection).
+# Best for: NGC 7000 (North America), IC 1318 (Sadr), NGC 6960 (Veil),
+#           NGC 7635 (Bubble), NGC 7380 (Wizard), NGC 6888 (Crescent).
+#
+# Differences vs galaxy preset:
+#   • Stretch +50% brighter (nebulae are lower surface-brightness than
+#     galaxy cores; need more pull to reveal Hα structure)
+#   • Saturation +50% (HII Hα-red and OIII teal benefit from punch)
+#   • Tighter shadow protection (LP=0.02 vs 0.0) — prevents the diffuse
+#     glow from being crushed into the sky background
+#   • StarNet split is *more* important here because nebulae fill the
+#     frame and are surrounded by dense star fields
+#
+# Same templating pattern as galaxy.ssf — see run_preset_nebula.sh.
+
+requires 1.4.0
+setext fits
+
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+
+# Pre-stretch — iter-5's shadow clip (0.10). User's new reference is
+# iter 5, which had refl/sky 1.07 but very clean noise (R_std 0.021,
+# already cleaner than M31 across all channels). Rebuild on that.
+autostretch -linked -2.0 0.10
+save {{LABEL}}_preStarnet
+
+starnet
+
+# Iter-14 — user: iter 5 was closest but reflection barely visible; all
+# subsequent iters (mtf-based) boosted noise unacceptably. The mtf is
+# fundamentally a noise amplifier (any monotonic lift amplifies whatever
+# noise sits in the lifted band).
+#
+# Strategy for iter 14: NO mtf. Just iter-5's recipe with tiny GHT nudge
+# (B 2.0→2.2, SP 0.20→0.18) for a small brightness bump, plus lower
+# saturation (chroma-noise reducer), plus M31-style dual-DA3D finish
+# for the "denoised" criterion.
+#
+# Expected outcome vs iter 5:
+#   • Sky ~0.11 (iter 5 was 0.098, tiny lift)
+#   • Refl ~0.12 (iter 5 was 0.105, tiny lift — refl/sky may stay ~1.1)
+#   • Reflection may still be marginal. If so, the honest answer is
+#     that 11.5 min integration on this target just doesn't have the
+#     signal — longer M20 stack is the physical fix.
+ght -D=0.6 -B=2.2 -SP=0.18 -LP=0.03 -HP=1.0
+denoise -mod=0.5
+# Extra chroma denoise BEFORE satu — kills chroma noise before the
+# saturation lift amplifies it (main visible-noise source in iter 14).
+denoise -da3d
+satu 0.25
+save {{LABEL}}_starless
+
+# Stars layer — asinh 1.1 (was 1.3 in iter-13). Iter-5's starless is
+# only slightly brighter now, so gentler stars keep the balance the
+# user liked in iter 5.
+load starmask_{{LABEL}}_preStarnet
+asinh -human 1.1
+save {{LABEL}}_stars
+
+pm "1 - (1 - ${{LABEL}}_starless$) * (1 - ${{LABEL}}_stars$)"
+
+# Finisher — matches M31 galaxy pipeline's denoise finish:
+# `denoise -da3d` then `denoise -da3d -mod=0.5`. Combined with the
+# pre-mtf DA3D and the GraXpert 0.4 upstream, total 4 denoise passes
+# — one more than M31 got, to compensate for M20's shorter
+# integration (11.5 min vs M31's 60 min, so ~2.3× more shot noise
+# per pixel that we need to catch).
+denoise -da3d
+denoise -da3d -mod=0.5
+
+savetif {{OUT}}/{{LABEL}}_16bit
+savejpg {{OUT}}/{{LABEL}}_preview
+close

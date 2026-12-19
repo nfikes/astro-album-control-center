@@ -1,0 +1,29 @@
+{
+ "generated_utc": "2026-12-19T00:36:46.236",
+ "objects": [
+  {
+   "id": "m31",
+   "name": "m31",
+   "status": "ok",
+   "photo": "photos/M 31_2026-12-01_conditioned.jpg",
+   "photo_label": "M 31_2026-12-01_conditioned.jpg",
+   "counts": {
+    "host": 0,
+    "credible": 0,
+    "flagged": 2,
+    "catvar": 202
+   },
+   "counts_in_crop": {
+    "host": 0,
+    "credible": 0,
+    "flagged": 2,
+    "catvar": 202
+   },
+   "total": 204,
+   "total_in_crop": 204,
+   "accuracy_passed": true,
+   "accuracy_median_px": 0.39986213380676605,
+   "accuracy_p90_px": 0.578797861469246
+  }
+ ]
+}

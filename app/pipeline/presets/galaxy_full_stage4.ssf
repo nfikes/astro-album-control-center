@@ -1,0 +1,58 @@
+# M31_RECIPE.md Stage 4 — Black-canvas composite (the "honest cheat")
+#
+# Input:  {{LABEL}}_step17_starless_lumonly.tif  (Cosmic Clarity luminance-only)
+#         {{LABEL}}_step16_stars.tif             (raw stars from stage 3b)
+# Output: {{OUT}}/{{LABEL}}_16bit.tif + {{LABEL}}_preview.jpg
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+# Convert step17 TIF (from Cosmic Clarity) to FITS so pm can reference it
+load {{LABEL}}_step17_starless_lumonly
+save {{LABEL}}_step17_fits
+# Same for step16_stars if it came from Cosmic Clarity pipeline
+load {{LABEL}}_step16_stars
+save {{LABEL}}_step16_stars_fits
+
+# NATURAL COMPOSITE (2026-07-28 rework — replaces the black-canvas
+# "honest cheat"). The old flow multiplied the starless by a soft mask
+# onto pure black, which (a) crushed the sky to 0 → brightness
+# discontinuity between sky, faint stars, and galaxy halo, and
+# (b) created mask-boundary artifacts (green/orange speckle fringe
+# where differently-processed layers met). The starless already
+# contains the real sky at the level set by SKY_LOW in stage 2 —
+# use it directly.
+
+# Star halo shaping — stars^STAR_GAMMA. The old hard `stars × stars`
+# (γ=2) amputated PSF wings: stars rendered as sharp circles with a
+# stark brightness cliff on bright ones. γ≈1.3 tames dim halo noise
+# (0.05^1.3 ≈ 0.02) while keeping the fuzzy falloff of real PSFs
+# (0.6^1.3 ≈ 0.51). γ=1.0 = untouched stars.
+pm "${{LABEL}}_step16_stars_fits$^{{STAR_GAMMA}}"
+save {{LABEL}}_stars_clean
+
+# Final screen blend — real-sky starless + shaped stars
+pm "1 - (1 - ${{LABEL}}_step17_fits$) * (1 - ${{LABEL}}_stars_clean$)"
+save {{LABEL}}_predivide
+
+# HIGHLIGHT-PROTECTION PASS. Rationale: data that hits pixel value 1.0
+# is unrecoverable — bright cores get compressed into a flat white
+# ceiling with all internal detail lost. Fix: apply Siril's `asinh`
+# tone-mapping first, which soft-compresses bright pixels through an
+# arcsinh curve (asymptotic to a ceiling, never reaches it). Then
+# Reinhard as a secondary rolloff.
+#   asinh curve: y = asinh(β·x) / asinh(β)   normalises so input=1 → output=1
+#   Bright pixel at x=1 gets compressed hard; dim at x=0.1 stays ~linear.
+#   `-human` uses perception-tuned coefficients; stretch=2 is moderate.
+asinh -human {{ASINH_STRETCH}}
+save {{LABEL}}_asinh
+
+# Reinhard `x / (1 + x*C)` — templated. Applied AFTER asinh as second
+# safety net. Galaxy default C=0.30 (peak 1.0 → 0.77 after asinh's
+# pre-compression). Nebula uses C=0.50+ for bright HII cores.
+pm "${{LABEL}}_asinh$ / (1 + ${{LABEL}}_asinh$ * {{REINHARD_COEF}})"
+
+savetif {{OUT}}/{{LABEL}}_16bit
+savejpg {{OUT}}/{{LABEL}}_preview
+close

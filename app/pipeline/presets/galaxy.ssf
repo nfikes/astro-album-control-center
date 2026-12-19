@@ -1,0 +1,64 @@
+# Siril preset: deep-sky GALAXY (v15-derived).
+# Best for: M31, M51, M81/82, M101, etc. — galaxies with bulge + dust lanes.
+#
+# Inputs / variables (set these via the driver shell script):
+#   $TARGET_RA  J2000 RA  e.g. "00:42:44"
+#   $TARGET_DEC J2000 Dec e.g. "+41:16:09"
+#   $WORK       absolute path to working directory (contains *_denoised.fits)
+#   $OUT        absolute path to output directory
+#   $LABEL      output basename (e.g. m31_v15, m51_v1)
+#
+# This file is rendered by run_preset_galaxy.sh after envsubst-style
+# substitution — it expects placeholders like {{WORK}} below.
+
+requires 1.4.0
+setext fits
+
+cd "{{WORK}}"
+
+# Load the GraXpert-denoised, background-extracted master that the
+# driver script produced (see run_preset_galaxy.sh stages 2-3).
+load {{LABEL}}_denoised
+
+# Coordinates from caller (J2000)
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+
+# Pre-stretch tuned for StarNet's training distribution
+autostretch -linked -1.0 0.10
+save {{LABEL}}_preStarnet
+
+# Split stars from extended object
+starnet
+
+# Galaxy enhancement — TUNED for less core overexposure while KEEPING
+# smooth radial gradient.
+# GHT D=0.8 (unchanged): strong stretch spreads the bulge signal smoothly.
+# B=2.0 (unchanged): full local intensity boost.
+# HP=0.85 (was 1.0): highlight-point compression — pixels above 0.85
+# in the pre-stretch range get compressed toward 0.9 instead of 1.0.
+# This reduces core overexposure WITHOUT flattening the gradient.
+# satu 0.25 (was 0.40): star colours still visible, bulge less blown.
+# unsharp 30 0.3 (was 0.5): halves the sharpening (less "processed" look).
+ght -D=0.8 -B=2.0 -SP=0.15 -LP=0.0 -HP=0.85
+denoise -mod=0.5
+satu 0.25
+unsharp 30 0.3
+save {{LABEL}}_starless
+
+# Stars layer — gentle stretch only
+load starmask_{{LABEL}}_preStarnet
+asinh -human 1.5
+save {{LABEL}}_stars
+
+# Screen blend — preserves PCC white balance through the merge
+pm "1 - (1 - ${{LABEL}}_starless$) * (1 - ${{LABEL}}_stars$)"
+
+# Final DA3D denoise + saturation.
+denoise -da3d
+satu 0.10
+denoise -da3d -mod=0.5
+
+savetif {{OUT}}/{{LABEL}}_16bit
+savejpg {{OUT}}/{{LABEL}}_preview
+close

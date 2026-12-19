@@ -2,14 +2,23 @@
 
 **A local home for your astrophotography: album, night planning and ASIP processing.**
 
-> **🚧 Work in progress: there is nothing to install yet.**
-> The app's code and installers are not in this repository so far. What you can look at today is this page, screenshots
-> of the development build, and the [folder map](folder_structure/README.md) the app will use. This page describes what
+<p align="center">
+  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-windows-soon.svg" alt="Download for Windows: coming soon" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-macos-soon.svg" alt="Download for macOS: coming soon" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-ubuntu-soon.svg" alt="Download for Ubuntu: coming soon" height="64"></a>
+</p>
+<!-- When a release carries the installers: use docs/buttons/download-<os>-ready.svg and point each button at
+     https://github.com/nfikes/astro-album-control-center/releases/latest/download/<installer file name>
+     (that link always fetches the newest release's file; keep sample-data releases out of "Latest"). -->
+
+> **🚧 Early preview: run it from source.**
+> The app's code is in this repository and runs from source today ([Run from source](#run-from-source)). It has been
+> tested on Windows 11; macOS and Ubuntu are not tested yet. There are no installers yet. This page also describes what
 > version 1.0.0 is planned to be, and details can still change.
 
-Astro Album Control Center will be a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
+Astro Album Control Center is a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
 
-The app will run on Windows, macOS and Ubuntu and talk to your machine over localhost only. There is no account and no telemetry. Nothing network-bound runs until you ask for it.
+The app is written for Windows, macOS and Ubuntu and talks to your machine over localhost only. There is no account and no telemetry. Nothing network-bound runs until you ask for it.
 
 ![The slideshow: the Andromeda Galaxy with its catalogue circles and information cards](docs/screenshots/07_photo_slideshow.jpg)
 
@@ -24,13 +33,14 @@ whole pipeline, step by step.
 | Part | State |
 | --- | --- |
 | Development build (the one in the screenshots) | Working, on the author's own computer |
-| Public version, for any telescope and any location | In progress; designed, code not published yet |
+| Public version, for any telescope and any location | Early preview in this repository; runs from source, tested on Windows 11 |
 | Installers for Windows, macOS and Ubuntu | Planned |
-| Sample dataset, about 1 h of M 31 | Prepared, not published yet |
+| Sample dataset, about 1 h of M 31 | Published: [m31-sample-v1](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1) |
+| DSND denoiser weights | Not included yet (too large for git); ASIP skips that step |
 
 ## Download
 
-There is no download yet. The table below shows what each platform will get.
+There is no installer yet; to try the app today, [run it from source](#run-from-source). The table below shows what each platform will get.
 
 | Platform | Installer | Availability | SHA-256 |
 | --- | --- | --- | --- |
@@ -75,7 +85,7 @@ Tonight's Best ranks targets for your scope, sky and horizon. The night planner 
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/04_cloud_map.jpg" alt="Cloud map" width="100%"><br><em>Cloud map; map detail is blurred for privacy, and the clouds are simulated for this demo.</em></td>
-<td width="50%"><img src="docs/screenshots/05_local_horizon.jpg" alt="Local horizon and obstruction profile" width="100%"><br><em>A local horizon and obstruction profile.</em></td>
+<td width="50%"><img src="docs/screenshots/05_local_horizon.jpg" alt="Local horizon with the demo obstruction profile" width="100%"><br><em>The local horizon with the made-up demo obstruction profile: red blocks rise from the horizon where a roof, a hedge, a tree and an apartment block hide the sky.</em></td>
 </tr>
 </table>
 
@@ -181,6 +191,51 @@ Colour calibration uses the Gaia DR3 SPCC catalogue through Siril. It is about 2
 
 Skipping the tools is fine: the app then works in album-only mode.
 
+## Run from source
+
+This is the way to try the app today.
+
+1. Install [Python](https://www.python.org/downloads/) 3.13 (the tested version) and [Git](https://git-scm.com).
+2. Get the code and the Python packages:
+
+   ```
+   git clone https://github.com/nfikes/astro-album-control-center.git
+   cd astro-album-control-center
+   python -m pip install -r requirements.txt
+   ```
+
+   For an NVIDIA GPU, install PyTorch's CUDA build from [pytorch.org](https://pytorch.org) instead of the plain `torch`.
+3. Start it:
+   - **Windows:** double-click `Start AACC.bat`.
+   - **macOS:** double-click `start_aacc.command` (the first time, right-click it and choose Open).
+   - **Ubuntu:** run `./start_aacc.sh`.
+
+   The app opens in its own window on port 8790 (in your browser if `pywebview` is missing). Closing the window stops it.
+4. Install the external tools from [Requirements](#requirements) when you want to process data; the album and the
+   planner work without them.
+
+The first start copies the starting data from `app/defaults/` into `app/data/` and `app/photos/`. After that, those two
+folders are yours: `git pull` never touches them.
+
+### Try the M 31 sample
+
+The album already holds one finished photo: an ASIP 3 render of the Andromeda Galaxy, made from the sample's own subs.
+To process those subs yourself:
+
+1. Download every zip from the [m31-sample-v1 release](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1)
+   (about 2.2 GB in all) and unpack them.
+2. Copy the `.fit` files from every `targets/M 31/captures/<night>/lights/` folder (180 in all) into
+   `app/seestar_stash/M 31_sub/` (make the folder; the name must match exactly).
+3. Restart the app. M 31 now has its subs, and the Pipelines editor can run ASIP on them.
+
+### Known limits of the preview
+
+- Tested on Windows 11 only. macOS and Ubuntu should start the same way, but nobody has tried them yet.
+- The DSND denoiser's weights are not included (they are too large for git). ASIP runs without that step and the
+  render's record says so.
+- Your library lives inside `app/` for now; the separate library folder in [folder_structure](folder_structure/README.md)
+  comes with the installers.
+
 ## Install
 
 Installers are coming soon. Until they are published, the [latest release page](https://github.com/nfikes/astro-album-control-center/releases/latest) is the place to watch. The steps below are what to expect for each platform.
@@ -233,11 +288,18 @@ night, stacks, every render with a record of how it was made, the review queue, 
 is the one folder to back up. The full map, with a "where do I find…" table, is in
 [folder_structure/README.md](folder_structure/README.md).
 
+In the source preview everything of yours is inside `app/`: raw subs in `app/seestar_stash/`, stacks in `app/siril/`,
+renders in `app/renders/`, the review queue in `app/shipping_review/`, the album in `app/photos/`, and your settings
+in `app/data/`. Settings → Folders opens each of them. `.gitignore` keeps all of it out of git.
+
 ## Privacy
 
 The app is localhost only. There is no account and no telemetry, and nothing network-bound runs before you ask for it.
 
 Weather, map tiles and ephemerides are fetched from their services only when you use those features, and only for the location you typed. There is no automatic geolocation and no default location. The app also has no default telescope: it waits for you to choose a profile.
+
+Running from source, your location and obstruction profiles are saved in `app/data/`, which git ignores. Don't
+force-add that folder to a commit or a fork.
 
 ## Roadmap
 
@@ -252,7 +314,8 @@ These features are planned for later phases. They are not part of v1.
 - ASIAIR import.
 - In-app updates from GitHub Releases, with checksums.
 - A scrubbed diagnostics bundle for bug reports.
-- An optional sample dataset of about 1 h of M 31, licensed CC BY-NC 4.0.
+- The M 31 sample offered inside the first run (today it is a manual download, see [Try the M 31 sample](#try-the-m-31-sample)).
+- The DSND denoiser's weights as a download.
 - Mono support.
 
 ## Credits and licences
@@ -264,6 +327,7 @@ Data and services:
 - [OpenNGC](https://github.com/mattiaverga/openngc), licensed CC BY-SA 4.0 ([licence](https://creativecommons.org/licenses/by-sa/4.0/)).
 - [IAU Catalog of Star Names](https://www.iau.org), licensed CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0/)).
 - Weather data by [Open-Meteo.com](https://open-meteo.com), licensed CC BY 4.0 ([licence](https://creativecommons.org/licenses/by/4.0/)).
+- Backup weather data from [MET Norway](https://api.met.no), licensed NLOD 2.0 and CC BY 4.0.
 - [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/).
 - [Leaflet](https://leafletjs.com).
 - Map tiles by [Esri](https://www.esri.com) and [CARTO](https://carto.com).
@@ -275,10 +339,16 @@ Data and services:
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Screenshots and the astrophotographs shown in them:**
   [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), credit Nathan Fikes.
-- **The optional sample dataset (planned):** CC BY-NC 4.0, credit Nathan Fikes.
+- **The M 31 sample dataset and the starter sky dome tiles:** CC BY-NC 4.0, credit Nathan Fikes.
 - Third-party tools, libraries and data keep their own licences (see Credits above). The app does not bundle Siril,
   GraXpert, StarNet2 or ASTAP.
 
 ## Feedback
 
-There is no release to report bugs against yet, but ideas and feature requests are welcome on [GitHub Issues](https://github.com/nfikes/astro-album-control-center/issues).
+Bug reports on the source preview, ideas and feature requests are welcome on [GitHub Issues](https://github.com/nfikes/astro-album-control-center/issues).
+
+## Data provided by
+
+- **Sky dome tiles:** Nathan Fikes. The starter sky the app installs with is made from his own plate-solved frames.
+- **M 31 FITS files:** Nathan Fikes. The 180 subs of the Andromeda Galaxy sample
+  ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1)) are from his telescope.

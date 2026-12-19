@@ -1,0 +1,31 @@
+{
+ "target": "m31",
+ "target_name": "M 31",
+ "generated_utc": "2026-12-19T00:35:21.266",
+ "hosts": [
+  {
+   "id": "375033078249501824",
+   "sid": "375033078249501824",
+   "name": "Gaia DR3 375033078249501824",
+   "verdict": null,
+   "verdict_text": null,
+   "kind": "transit_candidate",
+   "ra": 12.7930714,
+   "dec": 41.1981022,
+   "g": 9.87,
+   "title": "M 31 transit candidate",
+   "subtitle": "Gaia DR3 375033078249501824",
+   "date": "2026-12-02",
+   "file": "375033078249501824.jpg",
+   "size": 96,
+   "stretch": {
+    "black": -0.00015472,
+    "white": 0.13743517,
+    "m": 0.00558697,
+    "sky_target": 0.2
+   },
+   "target": "m31",
+   "target_name": "M 31"
+  }
+ ]
+}

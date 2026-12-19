@@ -1,0 +1,54 @@
+# ============================================================================
+# pipeline.yaml — canonical config for the staged astro processing pipeline.
+#
+# M0 scope: three gates on final output only.
+#   • puddle_gate           — flag collaborative-filter denoise clumping
+#   • sky_neutrality_gate   — enforce R=G=B in dark sky
+#   • stretch_headroom_gate — verify sky/signal Y-histograms separate cleanly
+#
+# Every threshold is tunable here. Never hardcoded in Python.
+# ============================================================================
+
+run:
+  # Overridden by CLI. These are defaults for M0 smoke-test only.
+  label:      m56_iter_M0
+  preset:     cluster
+  output_dir: siril/m56/output
+
+# ─── Global gates run on final output (M0 scope) ──────────────────────────
+gates:
+
+  puddle_gate:
+    # Puddle area = fraction of sky pixels sitting in flat-value regions
+    # produced by collaborative-filter denoisers (BM3D, NLM, DA3D).
+    # Benchmark reference: M56_Benchmark.jpg measures 9.7% area.
+    # Threshold set to 1.5× benchmark to allow some grace.
+    max_puddle_area_frac:  0.15
+    max_largest_puddle_px: 2500
+
+  sky_neutrality_gate:
+    # Dark-sky channel imbalance. Per DESIGN_NOTES: R=G=B required.
+    max_dark_rb_delta: 0.005    # |R - B| in dark pixels (Y < 0.10)
+    max_dark_rg_delta: 0.005    # |R - G| and |G - B|
+
+  stretch_headroom_gate:
+    # Sky-vs-signal Y-histogram separation. Predicts whether a subsequent
+    # brightness transform (Hubble D at bp=0.11 gamma=0.5) will amplify
+    # sky noise into visible artifacts.
+    min_stretch_gap:   0.05     # signal_p5 must exceed sky_p95 by this much
+    sky_max_y:         0.15     # pixels below this classified as sky
+    signal_min_y:      0.25     # pixels above this classified as signal
+    safe_bp_margin:    0.010    # margin added to sky_p99 for safe black-point
+
+# ─── Legacy pipeline invocation (M0 wraps this unchanged) ─────────────────
+legacy:
+  runner: pipeline/presets/run_preset.sh
+  args:
+    # These become positional args to run_preset.sh
+    order: [preset, label, subs_dir, ra, dec]
+
+# ─── M1+ (documented for reference only, not yet active) ──────────────────
+# stages:
+#   00_ingest: {analyzer: stack_integrity_check, ...}
+#   01_calibrate: {...}
+#   ...

@@ -1,0 +1,4 @@
+{
+ "version": "1.0.0-preview",
+ "_comment": "The app version the About page and the update check read (served as /app_version.json). The public build copies it as is; bump it for each GitHub release."
+}

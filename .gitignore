@@ -1,0 +1,15 @@
+# Written by the app while it runs: your library, your settings, your location. Never commit these.
+/profile/
+/server.log
+__pycache__/
+*.pyc
+/app/siril/
+/app/renders/
+/app/seestar_stash/
+/app/shipping_review/
+/app/experiments/
+/app/build/
+/app/pipeline/models/*.pt
+# your data: settings, location, obstruction profiles, photo list, pipelines. The starting copies are in app/defaults/
+/app/data/
+/app/photos/

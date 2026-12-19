@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Brightness Curve Editor</title>
+<style>
+  :root {
+    --ink: #e8ecf3;
+    --dim: #8f96a3;
+    --line: #2a2f3d;
+    --accent: #a48bfa;
+    --bg: #0a0c14;
+    --bg-1: #10131c;
+    --smooth: #6bd0ff;
+    --sharp:  #ffb454;
+    --disc:   #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 -apple-system, "SF Pro Text", sans-serif; }
+  .app { display: grid; grid-template-columns: 300px 1fr; height: 100%; }
+  .side { padding: 16px; border-right: 1px solid var(--line);
+          background: var(--bg-1); overflow-y: auto; }
+  h1 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.02em; }
+  h2 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase;
+       letter-spacing: 0.1em; color: var(--dim); font-weight: 600; }
+  button {
+    display: inline-block; margin: 2px 4px 2px 0; padding: 6px 10px;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px;
+    font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0a0c14; border-color: var(--accent); font-weight: 600; }
+  button.smooth { border-color: var(--smooth); color: var(--smooth); }
+  button.sharp  { border-color: var(--sharp);  color: var(--sharp); }
+  button.disc   { border-color: var(--disc);   color: var(--disc); }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  label { color: var(--dim); font-size: 12px; }
+  input[type=number], input[type=range] { background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px;
+    font: inherit; width: 70px; }
+  textarea { width: 100%; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+    font: 11px/1.35 ui-monospace, SFMono-Regular, monospace;
+    min-height: 100px; resize: vertical; }
+  .hint { color: var(--dim); font-size: 11px; margin: 6px 0; }
+  .help kbd { display: inline-block; padding: 1px 5px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; }
+  .canvas-wrap { position: relative; overflow: hidden; background: #050710;
+    display: flex; align-items: center; justify-content: center; padding: 20px; }
+  #stage { position: relative; background: #0a0c14; }
+  #svg { display: block; }
+  #point-panel { display: none; padding: 8px; margin-top: 8px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 6px; }
+  #point-panel.on { display: block; }
+  .status { position: absolute; bottom: 10px; left: 20px; color: var(--dim); font-size: 11px; }
+  .grad-preview { margin-top: 10px; width: 100%; height: 40px;
+    background: linear-gradient(to right, #000 0%, #fff 100%);
+    border: 1px solid var(--line); border-radius: 6px; position: relative; overflow: hidden; }
+  .grad-preview .after {
+    position: absolute; inset: 0;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>Brightness Curve Editor</h1>
+    <p class="hint">Design a Y = f(X) brightness transform. X is input pixel brightness (0..1), Y is output. Click empty canvas to add a control point.</p>
+
+    <h2>Actions</h2>
+    <div class="row">
+      <button id="undo">Undo (U)</button>
+      <button id="reset">Reset identity</button>
+    </div>
+    <div class="row">
+      <button id="clear">Clear all</button>
+    </div>
+
+    <h2>Selected point</h2>
+    <div id="point-panel">
+      <div class="row">
+        <label>X</label><input type="number" id="pt-x" min="0" max="1" step="0.01"/>
+        <label>Y</label><input type="number" id="pt-y" min="0" max="2" step="0.01"/>
+      </div>
+      <div class="row">
+        <label>Type</label>
+        <button class="smooth" id="type-smooth">Smooth</button>
+        <button class="sharp"  id="type-sharp">Sharp</button>
+        <button class="disc"   id="type-disc">Jump</button>
+      </div>
+      <div class="row" id="jump-row" style="display:none">
+        <label>Y right</label><input type="number" id="pt-yr" min="0" max="2" step="0.01"/>
+      </div>
+      <div class="row" id="slope-row">
+        <label>Slope L</label><input type="range" id="pt-sl" min="-3" max="3" step="0.05" value="0"/>
+        <span id="sl-val" style="font-family:ui-monospace;font-size:11px;color:var(--dim);width:30px"></span>
+      </div>
+      <div class="row" id="slope-row-r">
+        <label>Slope R</label><input type="range" id="pt-sr" min="-3" max="3" step="0.05" value="0"/>
+        <span id="sr-val" style="font-family:ui-monospace;font-size:11px;color:var(--dim);width:30px"></span>
+      </div>
+      <div class="row">
+        <button id="delete-pt">Delete point (Del)</button>
+      </div>
+    </div>
+    <p class="hint" id="no-selection">No point selected. Click on a control point.</p>
+
+    <h2>Gradient preview</h2>
+    <div class="hint">Top bar = input, bottom = output</div>
+    <div style="width:100%;height:20px;background:linear-gradient(to right,#000,#fff);border:1px solid var(--line);border-radius:4px;margin-bottom:4px"></div>
+    <div id="grad-out" style="width:100%;height:20px;border:1px solid var(--line);border-radius:4px"></div>
+
+    <h2>Live image preview</h2>
+    <p class="hint">Drop an image to see the transform applied in real time as you edit the curve. Any drag/edit updates instantly.</p>
+    <input type="file" id="img-file" accept="image/*"/>
+    <div class="row">
+      <label>Show</label>
+      <button id="show-side" class="primary">Side-by-side</button>
+      <button id="show-after">After only</button>
+      <button id="show-before">Before only</button>
+    </div>
+    <div id="img-status" class="hint">No image loaded</div>
+
+    <h2>Export</h2>
+    <div class="row">
+      <button class="primary" id="copy-json">Copy JSON</button>
+      <button id="copy-python">Copy Python LUT</button>
+    </div>
+    <textarea id="out" readonly></textarea>
+
+    <h2 class="help">Controls</h2>
+    <p class="hint">
+      <kbd>Click canvas</kbd> add point<br>
+      <kbd>Click point</kbd> select<br>
+      <kbd>Drag point</kbd> move<br>
+      <kbd>Right-click point</kbd> cycle type<br>
+      <kbd>U</kbd> undo &nbsp; <kbd>Del</kbd> remove
+    </p>
+    <p class="hint" id="stats"></p>
+  </aside>
+
+  <div class="canvas-wrap">
+    <div style="display:flex;flex-direction:column;gap:16px;align-items:center">
+      <div id="stage">
+        <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="image-stage" style="display:none;position:relative">
+        <canvas id="cv-before" style="display:block;image-rendering:pixelated;background:#000;border:1px solid var(--line)"></canvas>
+        <canvas id="cv-after"  style="display:block;image-rendering:pixelated;background:#000;border:1px solid var(--line);margin-top:4px"></canvas>
+      </div>
+    </div>
+    <div class="status" id="status">Click on the canvas to add a control point</div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+// Canvas — logical coords: X and Y both in [0, 1]
+// Display: 800x800 with 40px margin
+const CANVAS = 800;
+const MARGIN = 40;
+const PLOT   = CANVAS - 2 * MARGIN;
+
+const svg = document.getElementById("svg");
+svg.setAttribute("viewBox", `0 0 ${CANVAS} ${CANVAS}`);
+svg.setAttribute("width",   CANVAS);
+svg.setAttribute("height",  CANVAS);
+document.getElementById("stage").style.width = CANVAS + "px";
+document.getElementById("stage").style.height = CANVAS + "px";
+
+// Data model — points sorted by X
+// Point: { x, y, type: 'smooth'|'sharp'|'jump', yRight?: number, slopeL?: number, slopeR?: number }
+const state = {
+  points: [
+    { x: 0.0, y: 0.0, type: 'sharp' },
+    { x: 1.0, y: 1.0, type: 'sharp' },
+  ],
+  selected: -1,
+  drag: null,
+  history: [],
+};
+
+function saveHistory() {
+  state.history.push(JSON.parse(JSON.stringify(state.points)));
+  if (state.history.length > 50) state.history.shift();
+}
+function undo() {
+  if (state.history.length) {
+    state.points = state.history.pop();
+    if (state.selected >= state.points.length) state.selected = -1;
+    redraw();
+  }
+}
+
+// Coord translation
+function toSvg(x, y) {
+  return { sx: MARGIN + x * PLOT, sy: CANVAS - MARGIN - y * PLOT };
+}
+function fromSvg(sx, sy) {
+  return {
+    x: Math.max(0, Math.min(1, (sx - MARGIN) / PLOT)),
+    y: Math.max(-0.5, Math.min(1.5, (CANVAS - MARGIN - sy) / PLOT)),
+  };
+}
+function svgFromEvent(e) {
+  const r = svg.getBoundingClientRect();
+  return {
+    sx: (e.clientX - r.left) * (CANVAS / r.width),
+    sy: (e.clientY - r.top)  * (CANVAS / r.height),
+  };
+}
+
+// Curve evaluation — piecewise between sorted points
+// Between two 'smooth' points, use cubic bezier with slope-controlled tangents
+// Between 'sharp' points, linear
+// At 'jump' points, discontinuity — left value and right value differ
+function sortedPoints() {
+  return [...state.points].sort((a, b) => a.x - b.x);
+}
+function evalCurve(x) {
+  const pts = sortedPoints();
+  if (x <= pts[0].x) return pts[0].y;
+  if (x >= pts[pts.length - 1].x) {
+    const last = pts[pts.length - 1];
+    return last.type === 'jump' ? (last.yRight ?? last.y) : last.y;
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    if (x >= pts[i].x && x <= pts[i + 1].x) {
+      const p1 = pts[i], p2 = pts[i + 1];
+      const y1 = p1.type === 'jump' ? (p1.yRight ?? p1.y) : p1.y;
+      const y2 = p2.y;
+      const dx = p2.x - p1.x;
+      if (dx < 1e-6) return y1;
+      const t = (x - p1.x) / dx;
+      // Smoothness of segment = smooth if BOTH endpoints are 'smooth'
+      const smooth = (p1.type === 'smooth') && (p2.type === 'smooth');
+      if (smooth) {
+        // Cubic Hermite with slopes m1, m2 (dy/dx in [0,1] units)
+        const m1 = (p1.slopeR ?? 1) * dx;
+        const m2 = (p2.slopeL ?? 1) * dx;
+        const h00 = 2*t*t*t - 3*t*t + 1;
+        const h10 = t*t*t - 2*t*t + t;
+        const h01 = -2*t*t*t + 3*t*t;
+        const h11 = t*t*t - t*t;
+        return h00 * y1 + h10 * m1 + h01 * y2 + h11 * m2;
+      }
+      return y1 + (y2 - y1) * t;
+    }
+  }
+  return x;
+}
+
+// ── UI update ────────────────────────────────────────────────────────────
+function redraw() {
+  svg.innerHTML = '';
+  // Grid
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  g.setAttribute("stroke", "#20232f");
+  g.setAttribute("stroke-width", "1");
+  for (let i = 0; i <= 10; i++) {
+    const v = i / 10;
+    const p1 = toSvg(v, 0), p2 = toSvg(v, 1);
+    g.innerHTML += `<line x1="${p1.sx}" y1="${p1.sy}" x2="${p2.sx}" y2="${p2.sy}"/>`;
+    const q1 = toSvg(0, v), q2 = toSvg(1, v);
+    g.innerHTML += `<line x1="${q1.sx}" y1="${q1.sy}" x2="${q2.sx}" y2="${q2.sy}"/>`;
+  }
+  svg.appendChild(g);
+
+  // Identity line for reference
+  const idLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+  const i0 = toSvg(0, 0), i1 = toSvg(1, 1);
+  idLine.setAttribute("x1", i0.sx); idLine.setAttribute("y1", i0.sy);
+  idLine.setAttribute("x2", i1.sx); idLine.setAttribute("y2", i1.sy);
+  idLine.setAttribute("stroke", "#3a3f52");
+  idLine.setAttribute("stroke-dasharray", "3 3");
+  idLine.setAttribute("stroke-width", "1");
+  svg.appendChild(idLine);
+
+  // Axis labels
+  const lg = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  lg.setAttribute("fill", "#8f96a3");
+  lg.setAttribute("font-family", "ui-monospace, monospace");
+  lg.setAttribute("font-size", "11");
+  for (let i = 0; i <= 10; i += 2) {
+    const v = i / 10;
+    const px = toSvg(v, 0), py = toSvg(0, v);
+    lg.innerHTML += `<text x="${px.sx - 6}" y="${px.sy + 16}">${v.toFixed(1)}</text>`;
+    lg.innerHTML += `<text x="${py.sx - 30}" y="${py.sy + 3}">${v.toFixed(1)}</text>`;
+  }
+  lg.innerHTML += `<text x="${CANVAS/2 - 20}" y="${CANVAS - 8}">Input X</text>`;
+  lg.innerHTML += `<text x="6" y="20" transform="rotate(-90 15 20)">Output Y</text>`;
+  svg.appendChild(lg);
+
+  // Draw the curve as a polyline sampled densely
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  const N = 400;
+  let d = "";
+  const pts = sortedPoints();
+  // For jumps, we need to insert path breaks
+  const jumps = new Set(pts.filter(p => p.type === 'jump').map(p => p.x.toFixed(4)));
+  let curDseg = "";
+  for (let i = 0; i <= N; i++) {
+    const x = i / N;
+    // Just after a jump point, restart the path
+    const nearJump = jumps.has(x.toFixed(4));
+    const y = evalCurve(x);
+    const p = toSvg(x, y);
+    if (i === 0) { d += `M${p.sx} ${p.sy}`; }
+    else { d += ` L${p.sx} ${p.sy}`; }
+  }
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "#a48bfa");
+  path.setAttribute("stroke-width", "2");
+  svg.appendChild(path);
+
+  // Draw jump segments explicitly (vertical line)
+  for (const p of pts) {
+    if (p.type === 'jump') {
+      const a = toSvg(p.x, p.y), b = toSvg(p.x, p.yRight ?? p.y);
+      const ln = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      ln.setAttribute("x1", a.sx); ln.setAttribute("y1", a.sy);
+      ln.setAttribute("x2", b.sx); ln.setAttribute("y2", b.sy);
+      ln.setAttribute("stroke", "#ff6b6b");
+      ln.setAttribute("stroke-dasharray", "4 2");
+      ln.setAttribute("stroke-width", "1.5");
+      svg.appendChild(ln);
+    }
+  }
+
+  // Draw control points and tangent handles
+  pts.forEach((p, i) => {
+    const idx = state.points.indexOf(p);
+    const sel = idx === state.selected;
+    const c = toSvg(p.x, p.y);
+    // For jump points, draw two circles (left and right values)
+    if (p.type === 'jump') {
+      drawHandle(c.sx, c.sy, sel ? "#ff9b9b" : "#ff6b6b", 8);
+      const cR = toSvg(p.x, p.yRight ?? p.y);
+      drawHandle(cR.sx, cR.sy, sel ? "#ff9b9b" : "#ff6b6b", 8);
+    } else {
+      const color = p.type === 'smooth' ? "#6bd0ff" : "#ffb454";
+      const bright = sel ? "#ffffff" : color;
+      drawHandle(c.sx, c.sy, bright, sel ? 9 : 7);
+      // Tangent handles for smooth
+      if (p.type === 'smooth') {
+        const L = p.slopeL ?? 1;
+        const R = p.slopeR ?? 1;
+        const dx = 0.08;
+        const tL = toSvg(p.x - dx, p.y - L * dx);
+        const tR = toSvg(p.x + dx, p.y + R * dx);
+        const l1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l1.setAttribute("x1", c.sx); l1.setAttribute("y1", c.sy);
+        l1.setAttribute("x2", tL.sx); l1.setAttribute("y2", tL.sy);
+        l1.setAttribute("stroke", "#556"); l1.setAttribute("stroke-dasharray", "2 2");
+        svg.appendChild(l1);
+        const l2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l2.setAttribute("x1", c.sx); l2.setAttribute("y1", c.sy);
+        l2.setAttribute("x2", tR.sx); l2.setAttribute("y2", tR.sy);
+        l2.setAttribute("stroke", "#556"); l2.setAttribute("stroke-dasharray", "2 2");
+        svg.appendChild(l2);
+      }
+    }
+  });
+
+  // Update export text + panel
+  updateExport();
+  updatePanel();
+  updateGradient();
+  document.getElementById("stats").textContent =
+    `${state.points.length} points`;
+}
+function drawHandle(sx, sy, fill, r) {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("cx", sx); c.setAttribute("cy", sy); c.setAttribute("r", r);
+  c.setAttribute("fill", fill); c.setAttribute("stroke", "#000"); c.setAttribute("stroke-width", "1.5");
+  svg.appendChild(c);
+}
+
+// ── Panel ────────────────────────────────────────────────────────────────
+function updatePanel() {
+  const panel = document.getElementById("point-panel");
+  const noSel = document.getElementById("no-selection");
+  if (state.selected < 0) {
+    panel.classList.remove("on");
+    noSel.style.display = "";
+    return;
+  }
+  panel.classList.add("on");
+  noSel.style.display = "none";
+  const p = state.points[state.selected];
+  document.getElementById("pt-x").value = p.x.toFixed(3);
+  document.getElementById("pt-y").value = p.y.toFixed(3);
+  document.getElementById("pt-yr").value = (p.yRight ?? p.y).toFixed(3);
+  document.getElementById("jump-row").style.display = p.type === 'jump' ? '' : 'none';
+  const isSmooth = p.type === 'smooth';
+  document.getElementById("slope-row").style.display = isSmooth ? '' : 'none';
+  document.getElementById("slope-row-r").style.display = isSmooth ? '' : 'none';
+  document.getElementById("pt-sl").value = (p.slopeL ?? 1).toFixed(2);
+  document.getElementById("pt-sr").value = (p.slopeR ?? 1).toFixed(2);
+  document.getElementById("sl-val").textContent = (p.slopeL ?? 1).toFixed(2);
+  document.getElementById("sr-val").textContent = (p.slopeR ?? 1).toFixed(2);
+}
+
+// ── Export ───────────────────────────────────────────────────────────────
+function updateExport() {
+  const data = { points: state.points };
+  document.getElementById("out").value = JSON.stringify(data, null, 2);
+}
+function buildLUT(size = 256) {
+  const arr = new Array(size);
+  for (let i = 0; i < size; i++) arr[i] = evalCurve(i / (size - 1));
+  return arr;
+}
+document.getElementById("copy-json").onclick = () => {
+  navigator.clipboard.writeText(JSON.stringify({ points: state.points }, null, 2));
+  document.getElementById("status").textContent = "Copied JSON";
+};
+document.getElementById("copy-python").onclick = () => {
+  const lut = buildLUT(256);
+  const arr = lut.map(v => v.toFixed(4)).join(", ");
+  const py = `# Brightness transform LUT (256 samples, input X in [0,1] → output Y)\nimport numpy as np\nBRIGHTNESS_LUT = np.array([${arr}], dtype=np.float32)\n\ndef apply_brightness_lut(rgb):\n    """rgb in [0,1]. Applies LUT to luminance-preserving channels."""\n    Y = 0.2126*rgb[...,0] + 0.7152*rgb[...,1] + 0.0722*rgb[...,2]\n    idx = np.clip(Y * 255, 0, 255).astype(np.int32)\n    Y_new = BRIGHTNESS_LUT[idx]\n    scale = Y_new / np.maximum(Y, 1e-6)\n    return rgb * scale[..., None]\n`;
+  navigator.clipboard.writeText(py);
+  document.getElementById("status").textContent = "Copied Python LUT";
+};
+
+// ── Gradient preview ─────────────────────────────────────────────────────
+function updateGradient() {
+  const el = document.getElementById("grad-out");
+  const stops = [];
+  const N = 32;
+  for (let i = 0; i <= N; i++) {
+    const x = i / N;
+    const y = Math.max(0, Math.min(1, evalCurve(x)));
+    const v = Math.round(y * 255);
+    stops.push(`rgb(${v},${v},${v}) ${(i / N * 100).toFixed(1)}%`);
+  }
+  el.style.background = `linear-gradient(to right, ${stops.join(", ")})`;
+}
+
+// ── Mouse ────────────────────────────────────────────────────────────────
+svg.addEventListener("mousedown", e => {
+  if (e.button === 2) return;
+  const p = svgFromEvent(e);
+  const hit = hitPoint(p.sx, p.sy);
+  if (hit >= 0) {
+    state.selected = hit;
+    state.drag = { idx: hit };
+    redraw();
+    return;
+  }
+  // Not on a point — add new
+  const c = fromSvg(p.sx, p.sy);
+  saveHistory();
+  const newPt = { x: c.x, y: c.y, type: 'sharp' };
+  state.points.push(newPt);
+  state.selected = state.points.indexOf(newPt);
+  redraw();
+});
+window.addEventListener("mousemove", e => {
+  if (!state.drag) return;
+  const p = svgFromEvent(e);
+  const c = fromSvg(p.sx, p.sy);
+  const pt = state.points[state.drag.idx];
+  pt.x = c.x; pt.y = c.y;
+  redraw();
+});
+window.addEventListener("mouseup", () => { state.drag = null; });
+svg.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  const p = svgFromEvent(e);
+  const hit = hitPoint(p.sx, p.sy);
+  if (hit >= 0) {
+    saveHistory();
+    // Cycle type: sharp → smooth → jump → sharp
+    const pt = state.points[hit];
+    if (pt.type === 'sharp') { pt.type = 'smooth'; pt.slopeL = pt.slopeL ?? 1; pt.slopeR = pt.slopeR ?? 1; }
+    else if (pt.type === 'smooth') { pt.type = 'jump'; pt.yRight = pt.yRight ?? pt.y; }
+    else { pt.type = 'sharp'; }
+    state.selected = hit;
+    redraw();
+  }
+});
+function hitPoint(sx, sy) {
+  for (let i = 0; i < state.points.length; i++) {
+    const p = state.points[i];
+    const c = toSvg(p.x, p.y);
+    if (Math.hypot(c.sx - sx, c.sy - sy) < 12) return i;
+    if (p.type === 'jump') {
+      const cR = toSvg(p.x, p.yRight ?? p.y);
+      if (Math.hypot(cR.sx - sx, cR.sy - sy) < 12) return i;
+    }
+  }
+  return -1;
+}
+
+// ── Panel edits ──────────────────────────────────────────────────────────
+document.getElementById("pt-x").addEventListener("input", (e) => {
+  if (state.selected < 0) return;
+  state.points[state.selected].x = Math.max(0, Math.min(1, +e.target.value));
+  redraw();
+});
+document.getElementById("pt-y").addEventListener("input", (e) => {
+  if (state.selected < 0) return;
+  state.points[state.selected].y = +e.target.value;
+  redraw();
+});
+document.getElementById("pt-yr").addEventListener("input", (e) => {
+  if (state.selected < 0) return;
+  state.points[state.selected].yRight = +e.target.value;
+  redraw();
+});
+document.getElementById("pt-sl").addEventListener("input", (e) => {
+  if (state.selected < 0) return;
+  state.points[state.selected].slopeL = +e.target.value;
+  document.getElementById("sl-val").textContent = (+e.target.value).toFixed(2);
+  redraw();
+});
+document.getElementById("pt-sr").addEventListener("input", (e) => {
+  if (state.selected < 0) return;
+  state.points[state.selected].slopeR = +e.target.value;
+  document.getElementById("sr-val").textContent = (+e.target.value).toFixed(2);
+  redraw();
+});
+["smooth","sharp","disc"].forEach(t => {
+  document.getElementById("type-" + t).onclick = () => {
+    if (state.selected < 0) return;
+    saveHistory();
+    const pt = state.points[state.selected];
+    pt.type = t === 'disc' ? 'jump' : t;
+    if (pt.type === 'smooth') { pt.slopeL = pt.slopeL ?? 1; pt.slopeR = pt.slopeR ?? 1; }
+    if (pt.type === 'jump') { pt.yRight = pt.yRight ?? pt.y; }
+    redraw();
+  };
+});
+document.getElementById("delete-pt").onclick = () => {
+  if (state.selected < 0) return;
+  saveHistory();
+  state.points.splice(state.selected, 1);
+  state.selected = -1;
+  redraw();
+};
+
+// ── Global buttons ───────────────────────────────────────────────────────
+document.getElementById("undo").onclick = undo;
+document.getElementById("reset").onclick = () => {
+  saveHistory();
+  state.points = [ { x: 0, y: 0, type: 'sharp' }, { x: 1, y: 1, type: 'sharp' } ];
+  state.selected = -1;
+  redraw();
+};
+document.getElementById("clear").onclick = () => {
+  if (!confirm("Clear all points?")) return;
+  saveHistory();
+  state.points = [];
+  state.selected = -1;
+  redraw();
+};
+
+// ── Keyboard ─────────────────────────────────────────────────────────────
+window.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea, select")) return;
+  if (e.key === "u" || e.key === "U") undo();
+  if (e.key === "Delete" || e.key === "Backspace") document.getElementById("delete-pt").click();
+});
+
+// ── Image preview ────────────────────────────────────────────────────────
+const cvBefore = document.getElementById("cv-before");
+const cvAfter  = document.getElementById("cv-after");
+const cvBCtx = cvBefore.getContext("2d");
+const cvACtx = cvAfter.getContext("2d");
+let srcImageData = null;
+const IMG_MAX = 500;
+
+document.getElementById("img-file").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (f) loadImage(f);
+});
+window.addEventListener("dragover", e => { e.preventDefault(); });
+window.addEventListener("drop", e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith("image/")) loadImage(f);
+});
+function loadImage(f) {
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => {
+    // Fit to IMG_MAX preserving aspect
+    const scale = Math.min(1, IMG_MAX / Math.max(img.width, img.height));
+    const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+    cvBefore.width = w; cvBefore.height = h;
+    cvAfter.width  = w; cvAfter.height  = h;
+    cvBCtx.drawImage(img, 0, 0, w, h);
+    srcImageData = cvBCtx.getImageData(0, 0, w, h);
+    document.getElementById("image-stage").style.display = "";
+    document.getElementById("img-status").textContent = `Loaded ${f.name} (${w}×${h})`;
+    applyLUTToImage();
+  };
+  img.src = url;
+}
+
+function applyLUTToImage() {
+  if (!srcImageData) return;
+  // Build a 256-sample LUT from the curve
+  const LUT = new Uint8ClampedArray(256);
+  for (let i = 0; i < 256; i++) {
+    const y = evalCurve(i / 255);
+    LUT[i] = Math.round(Math.max(0, Math.min(1, y)) * 255);
+  }
+  const src = srcImageData.data;
+  const out = cvACtx.createImageData(srcImageData.width, srcImageData.height);
+  const d = out.data;
+  for (let i = 0; i < src.length; i += 4) {
+    // Luminance-preserving: compute Y, look up new Y, scale RGB
+    const r = src[i], g = src[i+1], b = src[i+2];
+    const Y = 0.2126*r + 0.7152*g + 0.0722*b;   // in 0..255
+    const Ynew = LUT[Math.round(Y)];
+    if (Y < 1) {
+      d[i] = Ynew; d[i+1] = Ynew; d[i+2] = Ynew;
+    } else {
+      const s = Ynew / Y;
+      d[i]   = Math.min(255, Math.max(0, r * s));
+      d[i+1] = Math.min(255, Math.max(0, g * s));
+      d[i+2] = Math.min(255, Math.max(0, b * s));
+    }
+    d[i+3] = 255;
+  }
+  cvACtx.putImageData(out, 0, 0);
+}
+
+// Layout modes
+let displayMode = 'side';
+function updateDisplayMode() {
+  cvBefore.style.display = (displayMode === 'after')  ? 'none' : 'block';
+  cvAfter.style.display  = (displayMode === 'before') ? 'none' : 'block';
+}
+document.getElementById("show-side").onclick   = () => { displayMode = 'side';   updateDisplayMode(); highlight('side'); };
+document.getElementById("show-after").onclick  = () => { displayMode = 'after';  updateDisplayMode(); highlight('after'); };
+document.getElementById("show-before").onclick = () => { displayMode = 'before'; updateDisplayMode(); highlight('before'); };
+function highlight(mode) {
+  ['side','after','before'].forEach(m => {
+    const b = document.getElementById("show-" + m);
+    if (m === mode) b.classList.add('primary'); else b.classList.remove('primary');
+  });
+}
+
+// Real-time hook: subscribe applyLUTToImage to every curve edit.
+// We can't rebind `function redraw` in strict mode, so we patch the SVG
+// via MutationObserver — every time redraw() modifies svg.innerHTML,
+// applyLUTToImage runs. This gives perfect real-time preview.
+const mo = new MutationObserver(() => applyLUTToImage());
+mo.observe(svg, { childList: true, subtree: false });
+
+redraw();
+})();
+</script>
+</body>
+</html>

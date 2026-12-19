@@ -1,0 +1,204 @@
+<!doctype html>
+<meta charset="utf-8">
+<div id="dome-overlay" class="dome-overlay" role="dialog"
+       aria-label="Sky dome" hidden>
+    <canvas id="dome-canvas" class="dome-canvas"></canvas>
+    <!-- The capture region outline. DOM rather than GL because it carries
+         drag handles; sky_dome.js re-projects its corners every frame so it
+         stays pinned to the sky rather than to the screen. -->
+    <svg class="dome-cap-svg" id="dome-cap-svg" hidden aria-hidden="true"
+         preserveAspectRatio="none">
+      <polygon id="dome-cap-poly" class="dome-cap-poly" points="" />
+      <!-- Composition guide, inside the outline and under the handles.
+           Filled with <polyline> children by sky_dome.js: each guide line
+           is straight in the PHOTOGRAPH, which on the dome's own projection
+           is a curve, so it is sampled along its length rather than drawn
+           corner to corner. -->
+      <g id="dome-cap-guide" class="dome-cap-guide"></g>
+      <!-- Three handles: h1/h2 are the ends of one edge (they set the
+           rotation and the width), h3 rides the opposite edge's midpoint
+           and sets the height. -->
+      <circle id="dome-cap-h1" class="dome-cap-handle" r="0" />
+      <circle id="dome-cap-h2" class="dome-cap-handle" r="0" />
+      <circle id="dome-cap-h3" class="dome-cap-handle is-h3" r="0" />
+    </svg>
+    <!-- The frame you arrived from, outlined for a couple of seconds when
+         you come here from an image in the album. Every plate looks alike
+         on the sphere and neighbours overlap, so without this there is no
+         way to tell which one you were just looking at. Its corners are
+         re-projected every frame, like the capture outline above. -->
+    <svg class="dome-hl-svg" id="dome-hl-svg" hidden aria-hidden="true"
+         preserveAspectRatio="none">
+      <polygon id="dome-hl-poly" class="dome-hl-poly" points="" />
+    </svg>
+    <!-- Names for the reference rings. DOM rather than GL because it is
+         text; sky_dome.js re-projects each one every frame and only the
+         markers actually on screen get an element. -->
+    <div class="dome-markers" id="dome-markers" aria-hidden="true"></div>
+    <!-- Names for the object circles. DOM rather than GL because it is text,
+         and only for rings big enough on screen to be worth naming — four
+         hundred overlapping names is not an annotation, it is a smear. -->
+    <div class="dome-obj-labels" id="dome-obj-labels" aria-hidden="true"></div>
+    <div class="dome-chrome">
+      <div class="dome-top">
+        <div class="dome-stat" id="dome-stat"></div>
+        <!-- The corner stacks: close on top, the tool menu under it,
+             and the menu opens downward from there. -->
+        <div class="dome-corner">
+          <!-- N↔S alignment: which reference frame's "north" points up on
+               screen. Cycles Earth / Solar System / Milky Way. The arrow
+               glyphs say "north-south", the label names the frame. -->
+          <button type="button" class="dome-align-btn" id="dome-align-btn"
+                  aria-label="Align to Earth"
+                  title="Align the sky — Earth / Solar System / Milky Way">
+            <span class="dome-align-arrows" aria-hidden="true">N↕S</span>
+            <span class="dome-align-label" id="dome-align-label">Earth</span>
+          </button>
+          <button type="button" class="dome-close" id="dome-close"
+                  aria-label="Close sky dome" title="Close (Esc)">×</button>
+          <!-- Everything the dome can do, behind one control.
+               The row used to hold the search box, the marker toggle and the
+               capture button side by side, which is four things competing for
+               the corner before the capture panel opens under them. Collapsed
+               into a menu they expand only when asked for, and the sky keeps
+               the rest of the frame. -->
+          <div class="dome-menu" id="dome-menu">
+            <button type="button" class="dome-menu-btn" id="dome-menu-btn"
+                    aria-expanded="false" aria-controls="dome-menu-items"
+                    aria-label="Tools" title="Search, markers and capture">
+              <span class="dome-menu-bars" aria-hidden="true"></span></button>
+            <div class="dome-menu-items" id="dome-menu-items" hidden>
+              <!-- Search: type a target and the dome swings to where that
+                   photograph sits on the sky. Only photographed frames are
+                   searchable — swinging to uncaptured sky would look broken. -->
+              <div class="dome-search-wrap">
+                <input type="search" id="dome-search" class="dome-search"
+                       placeholder="Find a target…" autocomplete="off"
+                       aria-label="Find a target on the sky"
+                       aria-controls="dome-search-results" />
+                <div class="dome-search-results" id="dome-search-results"
+                     role="listbox" hidden></div>
+              </div>
+              <!-- Custom capture. Draw a rectangle on the sky, and every
+                   photograph that falls inside it is composited into one image
+                   you can take away.
+                   Snap shot and Clear hang directly under the button that turns
+                   the mode on, so nothing floats over the sky being framed. -->
+              <button type="button" class="dome-cap-toggle dome-markers-toggle is-on"
+                      id="dome-markers-toggle" aria-pressed="true"
+                      title="Show reference rings">Markers</button>
+              <!-- A ring round every solved frame. Deliberately busy — it
+                   answers "what is actually in this album?" at a glance —
+                   so it defaults off and remembers its own state. -->
+              <button type="button" class="dome-cap-toggle dome-markers-toggle"
+                      id="dome-circles-toggle" aria-pressed="false"
+                      title="Ring every solved frame">Circles</button>
+              <div class="dome-cap-wrap">
+                <button type="button" class="dome-cap-toggle" id="dome-cap-toggle"
+                        aria-pressed="false"
+                        aria-label="Custom capture"
+                        title="Custom capture — frame your own photograph"
+                        >Capture Mode</button>
+                <div class="dome-cap-panel" id="dome-cap-panel" hidden>
+                  <button type="button" class="dome-cap-btn is-primary"
+                          id="dome-cap-snap" disabled>Snap shot</button>
+                  <button type="button" class="dome-cap-btn"
+                          id="dome-cap-clear" disabled>Clear</button>
+                  <!-- Cycles the composition guide drawn inside the
+                       rectangle. Not disabled when there is no region: it
+                       is a preference about how the rectangle is drawn,
+                       not an action on one, and it stays set between
+                       captures. -->
+                  <button type="button" class="dome-cap-btn"
+                          id="dome-cap-guide-btn">Guide</button>
+                  <!-- Shows the feature being used, because it is quicker to watch
+                       someone drag the handles once than to read three sentences
+                       about which handle does what. -->
+                  <button type="button" class="dome-cap-btn dome-cap-help-btn"
+                          id="dome-cap-help-btn" aria-expanded="false"
+                          aria-controls="dome-cap-help"
+                          title="How custom capture works">?</button>
+                  <div class="dome-cap-status" id="dome-cap-status" role="status"></div>
+                </div>
+                <!-- The clip is only fetched when this is first opened; the src is
+                     set in JS rather than in the markup so nobody downloads a
+                     demonstration they did not ask for. -->
+                <div class="dome-cap-help" id="dome-cap-help" hidden>
+                  <button type="button" class="dome-cap-help-close"
+                          id="dome-cap-help-close"
+                          aria-label="Close" title="Close">×</button>
+                  <video id="dome-cap-help-video" class="dome-cap-help-video"
+                         loop muted playsinline preload="none"
+                         aria-label="Custom capture being used"></video>
+                  <p class="dome-cap-help-text">Drag the two hollow handles to set
+                    the width and the angle, the filled one to set the height. Drag
+                    the sky to look around. Guide lays thirds, the golden ratio,
+                    diagonals or a centre cross over the frame. Snap shot
+                    composites every photograph inside the rectangle.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Zoom bar. Vertical and logarithmic in field of view: the range
+           runs from the whole sky down to well under a degree, and the
+           useful end would be a few pixels on a linear scale. Ticks are
+           labelled with the arc the view spans, and the triangle marks
+           where the current view sits on that scale. The top end is
+           wherever the imagery runs out, so it is drawn from the texture
+           ladder rather than written in here. -->
+      <!-- The left rail: zoom, and brightness under it. They are SIBLINGS,
+           never nested — #dome-zoom carries pointerdown and wheel handlers
+           that drive the camera, and a slider inside it would hand every
+           drag to the zoom. -->
+      <div class="dome-left-rail" id="dome-left-rail">
+        <div class="dome-zoom" id="dome-zoom">
+          <div class="dome-rail-label" aria-hidden="true">Zoom</div>
+          <div class="dome-zoom-track" id="dome-zoom-track" role="slider"
+               tabindex="0" aria-label="Zoom — field of view"
+               aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100">
+            <!-- Everything above this line is zoom past the point where the
+                 sharpest texture is 1:1 with the screen: still useful for
+                 placing yourself, but not revealing anything new. -->
+            <div class="dome-zoom-beyond" id="dome-zoom-beyond" hidden></div>
+            <div class="dome-zoom-fill" id="dome-zoom-fill"></div>
+            <div class="dome-zoom-marker" id="dome-zoom-marker">
+              <span class="dome-zoom-caret" aria-hidden="true">◀</span>
+              <span class="dome-zoom-value" id="dome-zoom-value"></span>
+            </div>
+          </div>
+        </div>
+        <!-- Brightness, built as a twin of the zoom bar above it: same thin
+             track, same fill, same caret marker carrying the value, same ticks
+             hanging off the left. It was a styled <input type=range> first,
+             which worked and read as a control from a different program bolted
+             on underneath.
+
+             The dome draws every frame at its MEASURED brightness, so a
+             40-minute stack and a 3-minute one sit at very different levels —
+             honest, and hard on the shallow ones. This lifts the view without
+             touching the data: the figures on every card, and any capture
+             taken from the dome, are unaffected. Double-click to reset. -->
+        <div class="dome-gain" id="dome-gain">
+          <div class="dome-rail-label" aria-hidden="true">Brightness</div>
+          <div class="dome-gain-track" id="dome-gain-track" role="slider"
+               tabindex="0" aria-label="Sky dome brightness"
+               aria-orientation="vertical"
+               aria-valuemin="0" aria-valuemax="100">
+            <div class="dome-gain-fill" id="dome-gain-fill"></div>
+            <div class="dome-gain-marker" id="dome-gain-marker">
+              <span class="dome-gain-caret" aria-hidden="true">◀</span>
+              <span class="dome-gain-value" id="dome-gain-value">1.00×</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dome-bottom">
+        <div class="dome-hover" id="dome-hover"></div>
+        <div class="dome-readout" id="dome-readout"></div>
+        <div class="dome-detail" id="dome-detail"></div>
+        <div class="dome-hint" id="dome-hint">Drag to look around · scroll or drag the zoom bar · click a frame to fly to it</div>
+      </div>
+    </div>
+  </div>

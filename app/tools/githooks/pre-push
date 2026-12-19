@@ -1,0 +1,81 @@
+#!/bin/sh
+# Refuse to push site changes that do not move the version.
+#
+# Install:  git config core.hooksPath tools/githooks
+#           (or copy this file to .git/hooks/pre-push and chmod +x)
+#
+# WHY THIS EXISTS
+#
+# Eleven commits of visible change to the viewer once went out as 6.38.33 —
+# the same number the build before them carried — with nothing in the
+# changelog to say what had happened. The changelog panel stamps the album
+# version at its head, so entries written under an unchanged number end up
+# describing a build that never had one of its own, and afterwards nobody
+# can tell which of two different sites a number meant. It was caught by a
+# reader, not by any of the machinery.
+#
+# publish.py has the matching check on the deploy side (it compares against
+# what is actually live). This one is earlier and cheaper: it refuses the
+# push.
+#
+# WHAT COUNTS
+#
+# Only commits that touch what a visitor sees — public_gallery/ or data/ —
+# need a version. A tools/ script, a note, a test: pushed freely.
+#
+# Escape hatch, for a genuine no-op push (a rebase with no content change,
+# a branch move):
+#
+#   SKIP_VERSION_CHECK=1 git push ...
+
+VERSION_FILE="data/version.json"
+WATCHED="public_gallery data"
+
+if [ -n "$SKIP_VERSION_CHECK" ]; then
+    echo "pre-push: version check skipped (SKIP_VERSION_CHECK set)"
+    exit 0
+fi
+
+status=0
+
+# stdin: <local ref> <local sha> <remote ref> <remote sha>
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+    # Deleting a remote branch pushes the zero sha as the local one.
+    case "$local_sha" in
+        *[!0]*) ;;
+        *) continue ;;
+    esac
+
+    if [ -z "$remote_sha" ] || [ "$remote_sha" = "${remote_sha%%[!0]*}" ]; then
+        # New branch on the remote: compare against the default branch so a
+        # feature branch is judged on its own commits, not the whole history.
+        base=$(git merge-base "$local_sha" origin/main 2>/dev/null) || base=""
+        [ -z "$base" ] && continue
+        range="$base..$local_sha"
+    else
+        range="$remote_sha..$local_sha"
+    fi
+
+    # Nothing being pushed that a visitor would see? Nothing to check.
+    touched=$(git diff --name-only "$range" -- $WATCHED 2>/dev/null | head -1)
+    [ -z "$touched" ] && continue
+
+    if git diff --name-only "$range" -- "$VERSION_FILE" 2>/dev/null | grep -q .; then
+        continue
+    fi
+
+    n=$(git diff --name-only "$range" -- $WATCHED 2>/dev/null | wc -l)
+    echo ""
+    echo "pre-push: REFUSED — $(echo "$n" | tr -d ' ') file(s) under $WATCHED"
+    echo "  change in this push, but $VERSION_FILE does not."
+    echo ""
+    echo "  Bump the version and add a changelog entry:"
+    echo "    $VERSION_FILE                  — version + the audit trail"
+    echo "    public_gallery/changelog.json  — what changed, en + ja"
+    echo ""
+    echo "  Genuinely nothing a visitor sees? SKIP_VERSION_CHECK=1 git push ..."
+    echo ""
+    status=1
+done
+
+exit $status

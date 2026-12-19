@@ -1,0 +1,39 @@
+# Protected chain, Siril part A: colour calibration only.
+#
+# Split here (rather than doing pcc+stretch+starnet in one script) so the
+# colour smoothing can run AFTER PCC. PCC applies per-channel gains and
+# offsets, so smoothing colour before it lets PCC re-introduce exactly the
+# channel divergence the smoothing removed — right operation, wrong place.
+#
+# Input:  {{LABEL}}_denoised.fits   (linear, bg-extracted)
+# Output: {{LABEL}}_pcc.fits        (linear, colour-calibrated)
+#
+# SPCC, not PCC. PCC infers colour from broadband star ratios and knows
+# nothing about the filter in front of the sensor; on this rig it left both
+# galaxies BLUE. Measured on the same frame and the same plate solve:
+#   PCC   M 82 R/B 0.96 sat 0.18 | M 81 R/B 0.91 sat 0.20
+#   SPCC  M 82 R/B 1.35 sat 0.49 | M 81 R/B 1.23 sat 0.38
+# Blue is unchanged between the two (0.00399 -> 0.00398); red rises 40%.
+# The output filename stays _pcc.fits so the rest of the chain is untouched.
+#
+# Needs: the SPCC sensor/filter database (siril-spcc-database, installed
+# under the Siril data dir) and Gaia spectra. If Siril's
+# catalogue_gaia_photo preference points at a path that does not exist,
+# SPCC fails with exit 5 and no output rather than falling back to online —
+# leaving it EMPTY is what makes the online catalogue work.
+
+requires 1.4.0
+setext fits
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+# 2026-12-07: siril-cli resolves -oscsensor / -oscfilter only after the SPCC database is listed; without these two
+# lines every name (even a made-up one) was silently ignored and SPCC ran with no sensor or filter curve.
+spcc_list oscsensor
+spcc_list oscfilter
+# 2026-12-13: the same holds for -whiteref (the Colour calibration node's White reference pin)
+spcc_list whiteref
+spcc "-oscsensor={{OSC_SENSOR}}" "-oscfilter={{OSC_FILTER}}"{{SPCC_WHITE}}
+save {{LABEL}}_pcc
+close

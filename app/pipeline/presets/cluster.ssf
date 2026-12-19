@@ -1,0 +1,110 @@
+# Siril preset: STAR CLUSTER (globular or open — pure resolved stars).
+# Best for: M13, M15, M22 (globular); M6, M7 (open).
+#
+# Why a separate preset:
+#   Galaxy + nebula presets rely on StarNet to split stars from a diffuse
+#   background. A cluster IS the star field — StarNet would empty the
+#   frame. So we skip the split and process the master directly:
+#     PCC → mild autostretch → GHT (bright brightness lift) → denoise
+#     → satu (preserve star colours) → mild finisher.
+#
+# Templating vars filled by run_preset.sh:  {{WORK}} {{OUT}} {{LABEL}}
+#                                           {{TARGET_RA}} {{TARGET_DEC}}
+
+requires 1.4.0
+setext fits
+
+cd "{{WORK}}"
+
+load {{LABEL}}_denoised
+
+# Plate solve + PCC anchors the white point against NOMAD stars — critical
+# for cluster shots, where colour differences between old red giants and
+# hot blue stars are the visual payoff.
+platesolve {{TARGET_RA}} {{TARGET_DEC}} -focal=160 -pixelsize=2.9
+pcc
+
+# Iter-4 target: SURPASS the benchmark on brightness, clarity, star
+# sharpness, close-up smoothness, and resolution.
+#
+# Correcting a critical bug from iter 3: I had the two autostretch
+# arguments swapped. Siril syntax is:
+#   autostretch [-linked] <shadow_clip_mad> <target_background>
+#   • shadow_clip_mad: negative, in MAD sigma from median (e.g. -2.5)
+#   • target_background: fraction 0..1 — the brightness the median lands
+#     at AFTER stretch. LOWER = darker sky. Iter 3 accidentally set 0.20
+#     (medium grey) instead of 0.03, which is why the sky went bright.
+
+# Iter 6: address iter-5 feedback — perceived blue sky + insufficient
+# cluster brightness. Iter-5 measured mathematically neutral (RGB medians
+# all 0.0824 exactly) but the user still perceived blue, because iter-5's
+# chroma neutralization only touched Y<0.30 pixels. The "sky-glow" zone
+# (Y=0.3-0.5) — diffuse light around the cluster + bloom halos of bright
+# stars — kept a subtle blue cast that dominated visual perception even
+# though the true dark sky was neutral.
+#
+# Fixes: 1) crank cluster brightness with a stronger GHT + higher mtf
+# floor, 2) extend chroma neutralization further up-luminance in
+# cluster_finish.py to catch the sky-glow zone.
+
+# Autostretch target 3% — unchanged.
+autostretch -linked -2.5 0.03
+
+# Iter 8: fundamental rethink. Star-halo comparison vs benchmark
+# revealed iter 7's problems weren't parameter-tweak issues — they were
+# STRUCTURAL. Direct measurements:
+#   • benchmark halo R-B = +0.014 (warm)  vs  iter 7 halo R-B = -0.008 (cool)
+#   • benchmark sky: smooth continuous Gaussian gradient
+#   • iter 7 sky: blocky "wet paint" denoise patches
+#   • benchmark star: large soft natural PSF
+#   • iter 7 star: small over-sharpened pinpoint
+#
+# The rules the benchmark obeys, which iter 8 will match:
+#   1. Star glow is a FEATURE — don't sharpen it away (drop unsharp)
+#   2. Smooth gradients over sharp falloffs (fewer denoise passes)
+#   3. Warm-neutral color, not chroma-neutralized-to-cool
+#
+# So iter 8 REMOVES unsharp, REMOVES mtf, and cuts the denoise stack
+# to a single moderate pass. Colour balance is handled downstream in
+# cluster_finish.py's global warm shift.
+
+# Iter 19: GHT pushed HARDER. B=3.8 lifts cluster/stars. SP=0.28 puts
+# stretch peak in cluster brightness zone. LP=0.10 shields shadows.
+ght -D=0.35 -B=3.8 -SP=0.28 -LP=0.10 -HP=0.92
+
+# Iter 20 asinh REMOVED. Even with -human weighting, asinh lifted the
+# sky from Y=0.10 to Y=0.20, and the downstream saturation boost then
+# amplified the lifted-sky chroma noise into a visible purple/green
+# cast. Wrong tool for the job — asinh can't distinguish sky from
+# target. For higher p99, keep GHT alone (already B=3.8) and use mtf's
+# HIGH point to compress highlights instead (below).
+
+# Iter 22: mtf highlight point REVERTED to 1.0. The 0.6 setting was
+# lifting sky mid-tones enough that the downstream sat boost amplified
+# chroma noise into visible color cast. Safest to keep mtf as pure
+# black-point re-anchor (shadow only).
+mtf 0.02 0.5 1.0
+
+# unsharp DROPPED — was creating small pinpoint stars with hard edges +
+# blue halos. Natural GHT-stretched PSFs are LARGER and SOFTER, matching
+# the benchmark's "star glow is a feature" look.
+
+# Iter 39A: DA3D DISABLED — testing "less denoise = fewer puddles"
+# hypothesis. Puddle detector showed iter 34-38 had 2× benchmark's
+# puddle area, so we're going the opposite direction from BM3D++.
+# denoise -da3d -mod=0.5
+
+# Iter 16: satu bumped further (0.18 → 0.30). User feedback: iter 15
+# still reads DULL. Higher satu makes stars vibrant. Side effect of
+# blue halos handled downstream by chroma neutralization at wider Y
+# threshold (Y<0.25, was Y<0.20) — catches more of the sky-glow zone
+# without touching star cores which are Y > 0.30.
+satu 0.15
+
+savetif {{OUT}}/{{LABEL}}_16bit
+# PNG output alongside JPEG: PNG is lossless so close-up inspection sees
+# ZERO compression artifacts (surpasses benchmark's visible JPEG blocks).
+# JPEG q=97 is for gallery browsing.
+savepng {{OUT}}/{{LABEL}}_preview
+savejpg {{OUT}}/{{LABEL}}_preview 97
+close

@@ -1,0 +1,511 @@
+{
+ "_about": "Glossary shown in the app's Settings (owner 2026-12-02). Defect keys are the classification names the image sensors, the per-image .defects.json tags and the quarantine use; 'seen' counts the owner's flags in the 11-29 and 12-01 reviews (+ = more in the commit history).",
+ "terms": [
+  {
+   "key": "quilt",
+   "name": "Quilt",
+   "kind": "defect",
+   "def": "A faint grid of rectangular tiles over the sky. In bad cases the seams are purple, the tile faces green, and stars get green rings or turn green (NGC 7789's middle, owner 12-03) (the old \"green star halos\" were this, owner 12-02). Thin dark straight lines or bars across the frame are the same defect (owner 12-02).",
+   "looks": "Checkerboard of slightly lighter and darker blocks",
+   "node": "Background extraction (row/column band remover)",
+   "seen": 27,
+   "sensor": "noise_4_8px",
+   "example": "data/glossary_examples/quilt.jpg",
+   "example_of": "ic4604 (the 12-01 render the owner flagged)",
+   "example_note": "as rendered (left; the seams are only ~1 level deep, invisible) and stretched (right): tile seams across the whole frame. The worse purple-seam, green-face quilts have all been fixed",
+   "nodes": [
+    "bgext",
+    "frame_sky"
+   ],
+   "advice": "remove row / column bands and tile seams in the background"
+  },
+  {
+   "key": "geometric_shape",
+   "name": "Geometric shape",
+   "kind": "defect",
+   "def": "A flat-coloured (monochromatic) patch with straight edges and corners that nothing in the sky has: a polygon, a line or a corner inside the picture (owner 2026-12-13: \"If a crosshair has corner written it isn't the alt az error. It is some monochromatic geometric shape there.\"). Not the alt-az edge streaks and not a corner glow.",
+   "looks": "A grey or single-tint area whose border runs straight and meets at a corner, among the nebula or sky",
+   "node": "Stack (coverage of rotated frames); background extraction",
+   "seen": 1,
+   "sensor": null,
+   "example": null,
+   "example_of": "ngc6871 (deny 2026-12-13: crosshairs 'corner', 'edges and corner defect', 'geometric shapes.')",
+   "example_note": null,
+   "nodes": [
+    "stack",
+    "bgext"
+   ],
+   "advice": "find which frames' footprints make the shape (a coverage step from a rotated sub: hold it out) or whether the background model draws it"
+  },
+  {
+   "key": "edge_streak",
+   "name": "Alt-az edge streaks",
+   "kind": "defect",
+   "def": "White or bluish arcs along the sides, where only the edges of rotated frames reach.",
+   "looks": "Soft white bands curving down the left/right sides",
+   "node": "Stacking: each frame's sky fit (fixed 2026-12-02)",
+   "seen": 26,
+   "sensor": "sky_gradient",
+   "example": "data/glossary_examples/edge_streak.jpg",
+   "example_of": "ic434",
+   "nodes": [
+    "frame_sky",
+    "stack"
+   ],
+   "advice": "fit each frame's sky on covered pixels only"
+  },
+  {
+   "key": "cloud_banding",
+   "name": "Cloud banding",
+   "kind": "defect",
+   "def": "Broad lighter and darker bands across the sky from subs shot through thin cloud.",
+   "looks": "Wide soft stripes, often diagonal · Owner's test: waves on a stretched copy; the fix removes their amplitude without changing overall brightness. Periodic waves may be barrel flare",
+   "node": "Cloud-weighted stack (cloud glow)",
+   "seen": 21,
+   "sensor": "nebula_detail",
+   "example": "data/glossary_examples/cloud_banding.jpg",
+   "example_of": "ngc7331 (the 12-01 render the owner flagged)",
+   "example_note": "as rendered (left: the diagonal bands show without a stretch) and stretched (right)",
+   "nodes": [
+    "stack",
+    "bgext"
+   ],
+   "advice": "weight cloudy subs down in the stack; let background extraction take the broad waves"
+  },
+  {
+   "key": "popcorn",
+   "name": "Popcorn",
+   "kind": "defect",
+   "def": "Noise grains stretched into small star-like dots and white clumps.",
+   "looks": "Sky full of tiny fake stars · Owner's test: look on the nebula itself, not the sky",
+   "node": "Denoise and tone curve",
+   "seen": 19,
+   "sensor": "colour_noise_mottle",
+   "example": "data/glossary_examples/popcorn.jpg",
+   "example_of": "ngc281 (Pacman, the 12-01 render the owner rejected)",
+   "example_note": "the nebula at 100%, where popcorn shows best (owner: a perfect example)",
+   "nodes": [
+    "denoise",
+    "final_denoise"
+   ],
+   "advice": "more denoise before the stretch; fewer stretched noise grains"
+  },
+  {
+   "key": "star_imbalance",
+   "name": "Star imbalance",
+   "kind": "defect",
+   "def": "Stars and subject out of balance, in either direction: the stars overpower the subject (push them back), or the star reduction went too far and the field looks emptied (bring them forward).",
+   "looks": "Too many, too bright stars hiding the subject, or too few and too faint · Owner's test: picture the dark voids between stars and grow them until they look right",
+   "node": "Star balance (after the star split)",
+   "seen": 18,
+   "sensor": "sky_L",
+   "example": "data/glossary_examples/star_imbalance.jpg",
+   "example_of": "m33 (the 12-01 render, stars the owner called fine)",
+   "example_note": "the same M 33 with its field stars x2 (too dominant) | as rendered (balanced) | x1/2 (pushed too far); the galaxy untouched",
+   "nodes": [
+    "star_dr"
+   ],
+   "advice": "move the star dynamic range: push stars back when too dominant, ease it when pushed too far"
+  },
+  {
+   "key": "corner_glow",
+   "name": "Corner / side glow",
+   "kind": "defect",
+   "def": "A glow coming in from one corner or side: horizon light, a lit obstruction or a poorly covered corner.",
+   "looks": "One corner brighter or bluer",
+   "node": "Background extraction; Ship's crop",
+   "seen": 6,
+   "sensor": "",
+   "example": "data/glossary_examples/corner_glow.jpg",
+   "example_of": "ic4592",
+   "nodes": [
+    "bgext"
+   ],
+   "advice": "stronger background extraction near the frame edges"
+  },
+  {
+   "key": "colour_error",
+   "name": "Colour imbalance",
+   "kind": "defect",
+   "def": "The colours are out of balance, in either direction: a cast, a washed-out or grey part (M 33's core), a colour missing (M 81's arms should be blue; NGC 6871 wants more blue), or one too strong (NGC 246 too OIII-bright).",
+   "looks": "M 33's grey core; NGC 6960 pastel",
+   "node": "Colour calibration, saturation, dual-band node",
+   "seen": 6,
+   "sensor": "noise_1_2px",
+   "example": "data/glossary_examples/colour_error.jpg",
+   "example_of": "m81 (Bode's Galaxy, today's render)",
+   "example_note": "M 81 at 100%: the core should be yellow (old stars) but the spiral arms blue with pink knots; here the whole galaxy renders yellow-beige",
+   "nodes": [
+    "pcc",
+    "saturation",
+    "dual_band"
+   ],
+   "advice": "check the colour calibration; for LP stacks turn the Dual-band bias node on"
+  },
+  {
+   "key": "colour_mottle",
+   "name": "Colour mottle",
+   "kind": "defect",
+   "def": "Faint soft islands of colour (red, green, blue, orange) spread over the sky, with no change in brightness: colour noise left at a large scale, like leopard spots (owner 12-03, NGC 7261). The colour cousin of murk.",
+   "looks": "Super faint red / green / blue patches across the sky; obvious once the colour is exaggerated",
+   "node": "Colour smooth + stretch (colour noise must be smoothed before the stretch, which amplifies it)",
+   "seen": 2,
+   "sensor": "colour_noise_mottle",
+   "example": "data/glossary_examples/colour_mottle.jpg",
+   "example_of": "ngc7293 (the published album photo, 2026-10-09 conditioned)",
+   "example_note": "a 1200 px patch of the sky above the Helix, as rendered (left) and brightness stretched with its colour kept (right): big red and blue humps (and green) tens of pixels across, the whole sky over (owner 2026-12-13: \"NGC7293 has a lot of this mottle you can see visibly\" / \"show the big blue and red humps\")",
+   "nodes": [
+    "stretch"
+   ],
+   "advice": "raise the colour smoothing (--chroma-sigma) before the stretch"
+  },
+  {
+   "key": "haze",
+   "name": "Haze",
+   "kind": "defect",
+   "def": "A milky veil over sky and stars from thin cloud, or star glow left in the starless layer.",
+   "looks": "Low contrast, soft milky sky; stretched, bright stars wear soft coloured glows (\"Christmas lights\") · Owner 12-02: IC 434 is the biggest haze target, NGC 6946 has it too; NGC 129 and NGC 6401 have none",
+   "node": "Star split; cloud-weighted stack",
+   "seen": 6,
+   "sensor": "",
+   "example": "data/glossary_examples/haze.jpg",
+   "example_of": "ngc6946 (Fireworks Galaxy, today's render; shot on a hazy night)",
+   "example_note": "as rendered (left) and stretched (right): every bright star wears a soft glow in its own colour, the owner's \"Christmas lights\"",
+   "nodes": [
+    "starnet",
+    "star_dr"
+   ],
+   "advice": "let the star split own the star glow; push the glow back with the stars"
+  },
+  {
+   "key": "star_halo",
+   "name": "Star halo",
+   "kind": "defect",
+   "def": "A ring round a star that is brighter or darker than the sky just beyond it: a pale glow disc or a dark moat the data does not hold. One label for both (owner 2026-12-13: \"it can count for both dark and light halos. NGC2264 has them near the core.\").",
+   "looks": "Bright stars sit in a pale disc, or stars inside nebulosity sit in dark rings where the nebula stops short of them; the ring's edge shows against the sky or the nebula",
+   "node": "StarNet split; star dynamic range; star colour limit; recombine",
+   "seen": 1,
+   "sensor": null,
+   "example": "data/glossary_examples/star_halo.jpg",
+   "example_of": "ngc2264 (review render 2026-12-13, deny round 2 baseline, StarNet 2.6.2)",
+   "example_note": "the core at 200%, as rendered (left) and stretched (right): a pale glow round the bright star at the tree's base, dark moats beside the stars inside the blue reflection nebula",
+   "nodes": [
+    "starnet",
+    "star_dr",
+    "starcolour",
+    "recombine"
+   ],
+   "advice": "light halo: hand each bright star's round haze to the star layer (--haze-relief) and cap its wing colour (--star-chroma-max); dark ring: a gentler star curve (--star-curve) so the star layer's wings are not pulled below the starless sky round the hole StarNet leaves"
+  },
+  {
+   "key": "dim",
+   "name": "Dim / too bright",
+   "kind": "defect",
+   "def": "The subject is too faint, or the whole picture too bright.",
+   "looks": "Faint nebula; grey lifted sky · Owner's test: can you see it without turning up the screen brightness, or is the frame too uniform?",
+   "node": "Tone solve",
+   "seen": 6,
+   "sensor": "noise_2_4px",
+   "example": "data/glossary_examples/dim.jpg",
+   "example_of": "m10",
+   "nodes": [
+    "tone"
+   ],
+   "advice": "lower --tone-midtone (a brighter faint end) with --sky-target held, so the sky does not lift"
+  },
+  {
+   "key": "soft_stars",
+   "name": "Soft / bloated stars",
+   "kind": "defect",
+   "def": "Stars look out of focus or larger than they should: the telescope was defocused when the subs were shot (owner 12-02, the Sadr region).",
+   "looks": "Big fuzzy star discs",
+   "node": "Capture (focus), not processing; a stack can only leave out defocused subs by their star size",
+   "seen": 4,
+   "sensor": "",
+   "example": "data/glossary_examples/soft_stars.jpg",
+   "example_of": "sadr (the 12-01 render the owner flagged; owner: soft stars are basically the Sadr region photo)",
+   "example_note": "the whole frame (left, box) and the boxed stars at 200% (right): soft swollen discs with no sharp core",
+   "nodes": [
+    "subs"
+   ],
+   "advice": "refocus before capture; drop defocused subs by star size"
+  },
+  {
+   "key": "core_blowout",
+   "name": "Core blowout",
+   "kind": "defect",
+   "def": "The bright core is flat white with no detail.",
+   "looks": "White blob at the centre of a galaxy or nebula",
+   "node": "Core shoulder / tone curve",
+   "seen": "3+",
+   "sensor": "",
+   "example": "data/glossary_examples/core_blowout.jpg",
+   "example_of": "m42 (Orion core, pipeline stage images 11-26)",
+   "example_note": "M 42's core before the Blowout / core HDR node (left: flat white) and after it (right: detail back); the owner's reference for blowout",
+   "nodes": [
+    "blowout"
+   ],
+   "advice": "raise the core HDR shoulder"
+  },
+  {
+   "key": "missing_frames",
+   "name": "Missing frames / gaps",
+   "kind": "defect",
+   "def": "Parts of the frame with no data or far fewer subs: holes, coloured blocks, wedges.",
+   "looks": "Coloured block, tilted wedge, noisy corner",
+   "node": "Stacking, pin, Ship's crop",
+   "seen": "+",
+   "sensor": "",
+   "example": "data/glossary_examples/missing_frames.jpg",
+   "example_of": "ngc6791 (the 12-01 render)",
+   "example_note": "stacked on the wrong reference frame (a bad pin: the sub-numbering bug fixed 12-02), so much of the frame has few or no subs",
+   "nodes": [
+    "register",
+    "discard"
+   ],
+   "advice": "re-pin to a frame most subs cover"
+  },
+  {
+   "key": "pin_framing",
+   "name": "Wrong framing (pin)",
+   "kind": "defect",
+   "def": "The stack's reference frame (its pin) frames the subject wrongly: off-centre or clipped. Some objects need a specific pin (owner 12-02: 'M31 needs to be center frame, at any of the best rotations').",
+   "looks": "The subject sits off-centre or runs off an edge",
+   "node": "Sub organization: the pin (siril/<id>/reference_frame.txt; an '# OWNER PIN' is never re-pinned automatically)",
+   "seen": 1,
+   "sensor": null,
+   "example": "data/glossary_examples/pin_framing.jpg",
+   "example_of": "m31 (today's render, before its owner pin)",
+   "example_note": "the frame centre (cross) and M 31's nucleus (circle), 180 px apart; its owner pin centres the nucleus at its next re-stack",
+   "nodes": [
+    "register"
+   ],
+   "advice": "set an owner pin that frames the subject"
+  },
+  {
+   "key": "obstruction",
+   "name": "Lit obstruction",
+   "kind": "defect",
+   "def": "Trees or other objects lit at the frame's edge.",
+   "looks": "Bright foliage at an edge",
+   "node": "Stacking (obstruction check); Ship's crop",
+   "seen": "+",
+   "sensor": "",
+   "example": "data/glossary_examples/obstruction.jpg",
+   "example_of": "ngc1365 (today's render; owner 12-02: the better example)",
+   "example_note": "as rendered (left) and stretched (right): lit foliage glowing yellow in the lower right, visible even unstretched",
+   "nodes": [
+    "discard"
+   ],
+   "advice": "drop subs with lit foliage at the edge; crop it at Ship"
+  },
+  {
+   "key": "trail",
+   "name": "Satellite / plane trail",
+   "kind": "defect",
+   "def": "A straight bright line from a satellite or plane.",
+   "looks": "Thin bright streak",
+   "node": "Sub staging (trail check); stack rejection",
+   "seen": "+",
+   "sensor": "",
+   "example": "data/glossary_examples/trail.jpg",
+   "example_of": "ngc7000 (sub Light_NGC 7000_20.0s_LP_20261128-183628, rejected by the trail check)",
+   "example_note": "one raw sub, stretched (colour not balanced): the straight white streak from the bottom left; the trail check keeps such subs out of the stack",
+   "nodes": [
+    "discard"
+   ],
+   "advice": "the trail check keeps trailed subs out"
+  },
+  {
+   "key": "noise",
+   "name": "Noise / murk",
+   "kind": "defect",
+   "def": "Murk: a GLOBAL defect over the whole frame, sky and subject alike -- longer-wavelength popcorn with less sharpness: soft blotches, not sharp dots (owner 12-02). Sharp grain-sized dots are popcorn.",
+   "looks": "Soft blotchy mottle everywhere; needs a close-up to see",
+   "node": "Denoise (linear + one final pass)",
+   "seen": 2,
+   "sensor": "noise_8_16px",
+   "example": "data/glossary_examples/noise.jpg",
+   "example_of": "m22 (album photo M 22_2026-08-23_conditioned, picked by the owner)",
+   "example_note": "the sky just right of the cluster at 100%, as rendered (left) and stretched (right): soft coloured blotches spread evenly between the stars",
+   "nodes": [
+    "denoise",
+    "final_denoise",
+    "noise_one"
+   ],
+   "advice": "more linear denoise; the final pass reaches only fine grain"
+  },
+  {
+   "key": "pastel_detail",
+   "name": "Pastelized detail",
+   "kind": "defect",
+   "def": "Fine, sharp detail in a finely detailed subject is smoothed over into soft pastel washes (owner 12-02, M 27: 'sharp detail is pasteled over').",
+   "looks": "Knots, filaments and edges inside the subject melted into soft colour gradients; looks painted, not resolved",
+   "node": "Denoise (linear + one final pass); colour smoothing",
+   "seen": 1,
+   "sensor": null,
+   "example": "data/glossary_examples/pastel_detail.jpg",
+   "example_of": "m27 (today's render)",
+   "example_note": "the Dumbbell's interior at 400%: soft white-teal washes where its knots and filaments should be",
+   "nodes": [
+    "denoise",
+    "final_denoise"
+   ],
+   "advice": "less smoothing where the subject has fine structure"
+  },
+  {
+   "key": "overprocessed",
+   "name": "Overprocessed",
+   "kind": "defect",
+   "def": "The subject pushed further than its data holds: stretched, saturated, denoised and sharpened as hard as a bright, deep target, so the noise is stretched with it and the denoisers smear it into a processed look. Owner 2026-12-13, on the faint NGC 6604 / NGC 6823 / NGC 2264 / NGC 1055 halved: \"half strength is already so much better.\" / \"Thats a real sign of overprocessing.\"",
+   "looks": "A faint subject lifted to a bright one's level: blotchy, murky or speckled sky and gas, crunchy texture where the detail should be smooth, colour pushed past what the light holds; a photo denied again and again that no single fix recovers",
+   "node": "tone solve (stretch); saturation; AI denoise; DSND; sharpen",
+   "seen": 1,
+   "sensor": "deny_count",
+   "sensor_note": "owner 2026-12-13: \"When an image seems unrecoverable (aka count how many denies) then there is a possibility of overprocessing.\" -- the scan suggests it (suspected) once a photo has been denied 3 times (deny/ and deny/_older/, one per denied render)",
+   "example": "data/glossary_examples/overprocessed.jpg",
+   "example_of": "m63 (Confirm render 2026-12-13, ASIP experimental -> 3.0.0; pulled to Deny by the owner as the overprocessed example)",
+   "example_note": "the whole frame (left, the box marks the crop) and the galaxy at 1:1 (right), as it sat in Confirm: a faint galaxy pushed to a bright one's level",
+   "nodes": [
+    "tone",
+    "stretch",
+    "saturation",
+    "denoise",
+    "n2n",
+    "starless_sharpen"
+   ],
+   "advice": "process it gentler for what it is: halve the amounts (subject and sky targets, saturation's boost, the denoisers, sharpening, star dynamic range) -- the faint nebulae and NGC 1055 read far better at half; the tone solve only brightens, so lower its start curve too (--tone-midtone 0.9) or the lower target does nothing",
+   "history": "2026-12-02 to 12-13 a plain term (term): \"Not a defect class: an opinion (owner 12-02). The measurable form is a render whose defect sensors are past their fenceposts all at once -- many levers pushed too far together.\"; owner 2026-12-13 made it a defect label: \"Add a defect label called overprocessed.\""
+  },
+  {
+   "key": "barrel_flare",
+   "name": "Barrel flare",
+   "kind": "defect",
+   "def": "Light from ground sources hits the inside of the telescope tube and scatters onto the sensor.",
+   "looks": "Nested ring-like arcs, often from one side (Pluto and others) · More periodic waves point here; a faint one may need no fix",
+   "node": "Not handled yet: needs its own sensor; likely sub rejection or weighting at stacking",
+   "seen": "owner, Pluto +",
+   "sensor": "",
+   "example": "data/glossary_examples/barrel_flare.jpg",
+   "example_of": "Pluto_2026-08-26",
+   "nodes": [
+    "subs"
+   ],
+   "advice": "shoot higher above the horizon; a lens hood"
+  },
+  {
+   "key": "sub",
+   "name": "Sub",
+   "kind": "term",
+   "def": "One exposure from the telescope (5-30 s)."
+  },
+  {
+   "key": "master",
+   "name": "Stack / master",
+   "kind": "term",
+   "def": "All subs aligned and combined into one deep, linear image."
+  },
+  {
+   "key": "depth",
+   "name": "Clear frames (depth)",
+   "kind": "term",
+   "def": "How many fully clear subs a stack is worth after cloud weighting."
+  },
+  {
+   "key": "altaz",
+   "name": "Alt-az / field rotation",
+   "kind": "term",
+   "def": "The Seestar tracks in altitude and azimuth, so the field turns through the night and subs are rotated against each other."
+  },
+  {
+   "key": "pin",
+   "name": "Pin (reference frame)",
+   "kind": "term",
+   "def": "The sub every other sub is aligned to; it sets the framing and rotation. An owner pin is chosen by hand and never changed automatically."
+  },
+  {
+   "key": "coverage",
+   "name": "Coverage",
+   "kind": "term",
+   "def": "The share of the frame a sub, or the stack, covers after alignment."
+  },
+  {
+   "key": "cloud_weight",
+   "name": "Cloud-weighted stack",
+   "kind": "term",
+   "def": "Every part of every sub counts by how clear it was there; no sub is dropped for cloud."
+  },
+  {
+   "key": "gate",
+   "name": "Gate",
+   "kind": "term",
+   "def": "Decides which photos are re-stacked: new subs, a moved pin, a recipe change, or an owner re-stack request."
+  },
+  {
+   "key": "condition",
+   "name": "Condition",
+   "kind": "term",
+   "def": "The render chain from the master to the finished photo."
+  },
+  {
+   "key": "bgext",
+   "name": "Background extraction",
+   "kind": "term",
+   "def": "Removes the smooth sky glow: light pollution and gradients."
+  },
+  {
+   "key": "stretch",
+   "name": "Linear / stretch",
+   "kind": "term",
+   "def": "Linear is the data as measured (nearly black); the stretch is the tone curve that makes faint light visible."
+  },
+  {
+   "key": "starsplit",
+   "name": "Star split",
+   "kind": "term",
+   "def": "Separates the stars from the starless picture (StarNet) so each is processed on its own."
+  },
+  {
+   "key": "dualband",
+   "name": "Dual-band (LP filter)",
+   "kind": "term",
+   "def": "The light-pollution filter that passes mainly hydrogen-alpha and oxygen-III light."
+  },
+  {
+   "key": "spcc",
+   "name": "SPCC",
+   "kind": "term",
+   "def": "Colour calibration from the stars' catalogue colours."
+  },
+  {
+   "key": "denoise",
+   "name": "Denoise",
+   "kind": "term",
+   "def": "Noise reduction: once on the linear data and once on the finished picture, never more."
+  },
+  {
+   "key": "sensor",
+   "name": "Image sensor",
+   "kind": "term",
+   "def": "A measurement of a finished image: sky brightness, noise per scale, popcorn, star prominence and more."
+  },
+  {
+   "key": "fencepost",
+   "name": "Fencepost",
+   "kind": "term",
+   "def": "A sensor's cutoff between photos the owner confirmed and photos flagged for a defect."
+  },
+  {
+   "key": "confirmed",
+   "name": "CONFIRMED",
+   "kind": "term",
+   "def": "A photo the owner approved; banked and never re-rendered."
+  },
+  {
+   "key": "quarantine",
+   "name": "Quarantine",
+   "kind": "term",
+   "def": "A render with a suspected defect, held until the owner confirms or denies it (planned)."
+  }
+ ]
+}

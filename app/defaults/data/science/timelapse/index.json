@@ -1,0 +1,27 @@
+{
+ "generated_utc": "2026-12-19T00:36:40.437",
+ "videos": [
+  {
+   "verdict": null,
+   "verdict_text": null,
+   "target": "m31",
+   "target_name": "M 31",
+   "sid": "375033078249501824",
+   "host_id": "375033078249501824",
+   "star_name": "Gaia DR3 375033078249501824",
+   "title": "M 31 transit candidate",
+   "subtitle": "Gaia DR3 375033078249501824",
+   "kind": "transit_candidate",
+   "planet": null,
+   "date": "2026-12-02",
+   "file": "375033078249501824_2026-12-02.webp",
+   "json": "375033078249501824_2026-12-02.json",
+   "n_frames": 120,
+   "fps": 10,
+   "duration_s": 12.0,
+   "size_bytes": 83624,
+   "missing": false,
+   "reason": null
+  }
+ ]
+}

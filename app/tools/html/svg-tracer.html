@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>SVG Tracer — quick contour builder</title>
+<style>
+  :root {
+    --ink: #e8ecf3;
+    --dim: #8f96a3;
+    --line: #2a2f3d;
+    --accent: #a48bfa;
+    --bg: #0a0c14;
+    --bg-1: #10131c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font: 13px/1.4 -apple-system, "SF Pro Text", sans-serif; }
+  .app { display: grid; grid-template-columns: 280px 1fr; height: 100%; }
+  .side { padding: 16px; border-right: 1px solid var(--line);
+          background: var(--bg-1); overflow-y: auto; }
+  h1 { margin: 0 0 10px; font-size: 15px; letter-spacing: 0.02em; }
+  h2 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase;
+       letter-spacing: 0.1em; color: var(--dim); font-weight: 600; }
+  button, input[type=file]::file-selector-button {
+    display: inline-block; margin: 2px 4px 2px 0; padding: 6px 10px;
+    background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px;
+    font: inherit; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0a0c14; border-color: var(--accent); font-weight: 600; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
+  label { color: var(--dim); font-size: 12px; }
+  input[type=number], input[type=range] { background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px;
+    font: inherit; width: 70px; }
+  input[type=range] { width: 140px; padding: 0; }
+  textarea { width: 100%; background: var(--bg); color: var(--ink);
+    border: 1px solid var(--line); border-radius: 6px; padding: 8px;
+    font: 11px/1.35 ui-monospace, SFMono-Regular, monospace;
+    min-height: 120px; resize: vertical; }
+  .hint { color: var(--dim); font-size: 11px; margin: 6px 0; }
+  .help kbd { display: inline-block; padding: 1px 5px;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px; }
+  .canvas-wrap { position: relative; overflow: hidden; background: #000;
+    display: flex; align-items: center; justify-content: center; }
+  #stage { position: relative; background: #111; }
+  #stage img { position: absolute; inset: 0; width: 100%; height: 100%;
+               object-fit: contain; pointer-events: none; }
+  #svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .status { padding: 8px 12px; color: var(--dim); font-size: 11px;
+    border-top: 1px solid var(--line); background: var(--bg-1); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <h1>SVG Tracer</h1>
+    <p class="hint">Drop a reference image, then click to place points on top of it. Each click extends the current path with a curve to the previous point — drag the mid-handle to bend it.</p>
+
+    <h2>Image</h2>
+    <input type="file" id="file" accept="image/*"/>
+    <div class="row">
+      <label>opacity</label>
+      <input type="range" id="opacity" min="0" max="100" value="45"/>
+    </div>
+
+    <h2>Grid</h2>
+    <div class="row">
+      <label>viewBox</label>
+      <input type="number" id="vb" value="100" min="10" max="1000"/>
+    </div>
+    <div class="row">
+      <label>snap</label>
+      <input type="number" id="snap" value="1" min="0" max="20" step="0.5"/>
+      <label style="margin-left:8px">show grid</label>
+      <input type="checkbox" id="showGrid" checked/>
+    </div>
+
+    <h2>Path</h2>
+    <div class="row">
+      <button id="newSub">New subpath (N)</button>
+      <button id="undo">Undo (U)</button>
+    </div>
+    <div class="row">
+      <button id="closePath">Close (Z)</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="row">
+      <label>segment type</label>
+      <select id="segType">
+        <option value="Q">Quadratic curve</option>
+        <option value="L">Straight line</option>
+      </select>
+    </div>
+
+    <h2>Import</h2>
+    <p class="hint">Paste an existing <code>d=</code> string here to load its
+      points back into the editor. Only <code>M</code>, <code>L</code>, and
+      <code>Q</code> commands are supported (matches what this tool exports).</p>
+    <textarea id="in" placeholder="M50 97 Q46 58 5 52 …"></textarea>
+    <div class="row">
+      <button id="load">Load path</button>
+    </div>
+
+    <h2>Output</h2>
+    <textarea id="out" readonly placeholder="SVG output appears here…"></textarea>
+    <div class="row">
+      <button class="primary" id="copy">Copy SVG</button>
+      <button id="copyPath">Copy d=</button>
+    </div>
+
+    <h2 class="help">Controls</h2>
+    <p class="hint">
+      <kbd>Click</kbd> place point &nbsp; <kbd>Drag</kbd> handle to bend<br>
+      <kbd>N</kbd> new subpath &nbsp; <kbd>U</kbd> undo<br>
+      <kbd>Z</kbd> close &nbsp; <kbd>L</kbd>/<kbd>Q</kbd> segment type<br>
+      Right-click a handle to delete it.
+    </p>
+    <p class="hint" id="stats"></p>
+  </aside>
+
+  <div class="canvas-wrap">
+    <div id="stage">
+      <img id="ref" alt=""/>
+      <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </div>
+</div>
+<div class="status" id="status">Drop a source image (or use the file picker) to start.</div>
+
+<script>
+(() => {
+"use strict";
+
+// ── State ────────────────────────────────────────────────────────────────
+const state = {
+  // paths[i] = { points: [{x,y}], segments: [{type:'Q'|'L', ctrl?:{x,y}}], closed: bool }
+  paths: [ blankPath() ],
+  vb: 100,
+  snap: 1,
+  showGrid: true,
+  drag: null,       // { pathIdx, kind: 'point'|'ctrl', segIdx }
+  imgW: 1,
+  imgH: 1,
+};
+function blankPath() { return { points: [], segments: [], closed: false }; }
+function currentPath() { return state.paths[state.paths.length - 1]; }
+
+// ── DOM ──────────────────────────────────────────────────────────────────
+const svg = document.getElementById('svg');
+const stage = document.getElementById('stage');
+const ref = document.getElementById('ref');
+const out = document.getElementById('out');
+const opacityR = document.getElementById('opacity');
+const vbIn = document.getElementById('vb');
+const snapIn = document.getElementById('snap');
+const showGridIn = document.getElementById('showGrid');
+const segTypeSel = document.getElementById('segType');
+const statusBar = document.getElementById('status');
+const stats = document.getElementById('stats');
+
+// ── Image load ───────────────────────────────────────────────────────────
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (f) loadImage(f);
+});
+window.addEventListener('dragover', e => { e.preventDefault(); });
+window.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0]; if (f && f.type.startsWith('image/')) loadImage(f);
+});
+function loadImage(f) {
+  const url = URL.createObjectURL(f);
+  ref.onload = () => {
+    state.imgW = ref.naturalWidth;
+    state.imgH = ref.naturalHeight;
+    layoutStage();
+    statusBar.textContent = `Loaded ${f.name} (${state.imgW}×${state.imgH}) — click on the stage to place points.`;
+  };
+  ref.src = url;
+}
+opacityR.addEventListener('input', () => { ref.style.opacity = (opacityR.value / 100).toFixed(2); });
+ref.style.opacity = 0.45;
+
+// ── Layout: fit stage to window & match image aspect ─────────────────────
+function layoutStage() {
+  const wrap = stage.parentElement;
+  const availW = wrap.clientWidth - 20;
+  const availH = wrap.clientHeight - 20;
+  const aspect = state.imgW / state.imgH;
+  let w, h;
+  if (availW / aspect <= availH) { w = availW; h = availW / aspect; }
+  else { h = availH; w = availH * aspect; }
+  stage.style.width = w + 'px';
+  stage.style.height = h + 'px';
+  // svg internal coord system = viewBox
+  svg.setAttribute('viewBox', `0 0 ${state.vb} ${state.vb * state.imgH / state.imgW}`);
+  redraw();
+}
+window.addEventListener('resize', layoutStage);
+vbIn.addEventListener('input', () => { state.vb = +vbIn.value || 100; layoutStage(); });
+snapIn.addEventListener('input', () => { state.snap = +snapIn.value || 0; redraw(); });
+showGridIn.addEventListener('input', () => { state.showGrid = showGridIn.checked; redraw(); });
+
+// ── Coord translation ────────────────────────────────────────────────────
+function toSvg(evt) {
+  const rect = stage.getBoundingClientRect();
+  const cx = evt.clientX - rect.left, cy = evt.clientY - rect.top;
+  const vbW = state.vb;
+  const vbH = state.vb * state.imgH / state.imgW;
+  let x = cx / rect.width * vbW;
+  let y = cy / rect.height * vbH;
+  const s = state.snap;
+  if (s > 0) { x = Math.round(x / s) * s; y = Math.round(y / s) * s; }
+  return { x, y };
+}
+
+// ── Click / drag ─────────────────────────────────────────────────────────
+svg.addEventListener('mousedown', e => {
+  if (e.button === 2) return;  // right-click handled separately
+  const hit = hitHandle(e);
+  if (hit) { state.drag = hit; return; }
+  // Empty click → append a point to current path
+  const p = toSvg(e);
+  const cur = currentPath();
+  cur.points.push(p);
+  if (cur.points.length > 1) {
+    const type = segTypeSel.value;
+    const prev = cur.points[cur.points.length - 2];
+    const mid = { x: (prev.x + p.x) / 2, y: (prev.y + p.y) / 2 };
+    cur.segments.push({ type, ctrl: type === 'Q' ? mid : null });
+  }
+  redraw();
+});
+window.addEventListener('mousemove', e => {
+  if (!state.drag) return;
+  const p = toSvg(e);
+  const { pathIdx, kind, segIdx, ptIdx } = state.drag;
+  const path = state.paths[pathIdx];
+  if (kind === 'point') path.points[ptIdx] = p;
+  else if (kind === 'ctrl') path.segments[segIdx].ctrl = p;
+  redraw();
+});
+window.addEventListener('mouseup', () => { state.drag = null; });
+
+svg.addEventListener('contextmenu', e => {
+  e.preventDefault();
+  const hit = hitHandle(e);
+  if (!hit) return;
+  const path = state.paths[hit.pathIdx];
+  if (hit.kind === 'point') {
+    // Delete this point and the segment leading to it (or from it).
+    path.points.splice(hit.ptIdx, 1);
+    if (hit.ptIdx === 0 && path.segments.length) path.segments.shift();
+    else if (path.segments[hit.ptIdx - 1]) path.segments.splice(hit.ptIdx - 1, 1);
+  } else if (hit.kind === 'ctrl') {
+    // Straighten this segment (drop control point → line).
+    path.segments[hit.segIdx].type = 'L';
+    path.segments[hit.segIdx].ctrl = null;
+  }
+  redraw();
+});
+
+// Determine which handle (if any) is under the pointer.
+function hitHandle(e) {
+  const p = toSvg(e);
+  const R = state.vb * 0.02;  // 2% viewBox = hit radius
+  for (let pi = 0; pi < state.paths.length; pi++) {
+    const path = state.paths[pi];
+    for (let i = 0; i < path.points.length; i++) {
+      const pt = path.points[i];
+      if (Math.hypot(pt.x - p.x, pt.y - p.y) < R) return { pathIdx: pi, kind: 'point', ptIdx: i };
+    }
+    for (let i = 0; i < path.segments.length; i++) {
+      const c = path.segments[i].ctrl;
+      if (!c) continue;
+      if (Math.hypot(c.x - p.x, c.y - p.y) < R) return { pathIdx: pi, kind: 'ctrl', segIdx: i };
+    }
+  }
+  return null;
+}
+
+// ── Keyboard ─────────────────────────────────────────────────────────────
+window.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.key === 'n' || e.key === 'N') { newSub(); }
+  else if (e.key === 'u' || e.key === 'U') { undo(); }
+  else if (e.key === 'z' || e.key === 'Z') { close(); }
+  else if (e.key === 'l' || e.key === 'L') { segTypeSel.value = 'L'; }
+  else if (e.key === 'q' || e.key === 'Q') { segTypeSel.value = 'Q'; }
+});
+
+// ── Buttons ──────────────────────────────────────────────────────────────
+document.getElementById('newSub').onclick = newSub;
+document.getElementById('undo').onclick = undo;
+document.getElementById('closePath').onclick = close;
+document.getElementById('clear').onclick = () => {
+  if (!confirm('Clear all paths?')) return;
+  state.paths = [ blankPath() ]; redraw();
+};
+document.getElementById('copy').onclick = () => copyText(buildSvg());
+document.getElementById('copyPath').onclick = () => copyText(buildD());
+document.getElementById('load').onclick = () => {
+  const t = document.getElementById('in').value.trim();
+  if (!t) return;
+  try { loadD(t); redraw(); statusBar.textContent = 'Path loaded.'; }
+  catch (e) { statusBar.textContent = 'Parse failed: ' + e.message; }
+};
+
+// Parse a subset of SVG path syntax (M, L, Q, Z — the same commands
+// this tool ever emits) back into the internal path/segment model so
+// the user can iterate on a shape without redoing it from scratch.
+function loadD(d) {
+  const tokens = d.replace(/([MLQZmlqz])/g, ' $1 ').trim().split(/[\s,]+/);
+  const paths = [ blankPath() ];
+  let cur = paths[0];
+  let cmd = null;
+  const nums = [];
+  const flush = () => {
+    if (cmd === null) return;
+    while (nums.length) {
+      if (cmd === 'M' || cmd === 'm') {
+        if (cur.points.length) { paths.push(blankPath()); cur = paths[paths.length - 1]; }
+        cur.points.push({ x: +nums.shift(), y: +nums.shift() });
+        cmd = (cmd === 'M') ? 'L' : 'l';   // subsequent pairs become implicit L
+      } else if (cmd === 'L' || cmd === 'l') {
+        const x = +nums.shift(), y = +nums.shift();
+        cur.points.push({ x, y });
+        cur.segments.push({ type: 'L', ctrl: null });
+      } else if (cmd === 'Q' || cmd === 'q') {
+        const cx = +nums.shift(), cy = +nums.shift();
+        const x = +nums.shift(), y = +nums.shift();
+        cur.points.push({ x, y });
+        cur.segments.push({ type: 'Q', ctrl: { x: cx, y: cy } });
+      } else break;
+    }
+  };
+  for (const tok of tokens) {
+    if (!tok) continue;
+    if (/^[MLQZmlqz]$/.test(tok)) {
+      flush();
+      if (tok === 'Z' || tok === 'z') { cur.closed = true; cmd = null; }
+      else cmd = tok;
+    } else {
+      nums.push(tok);
+    }
+  }
+  flush();
+  if (paths[paths.length - 1].points.length === 0 && paths.length > 1) paths.pop();
+  state.paths = paths.length ? paths : [ blankPath() ];
+}
+
+function newSub() {
+  if (currentPath().points.length) state.paths.push(blankPath());
+  redraw();
+}
+function undo() {
+  const cur = currentPath();
+  if (cur.points.length) {
+    cur.points.pop();
+    if (cur.segments.length) cur.segments.pop();
+  } else if (state.paths.length > 1) {
+    state.paths.pop();
+  }
+  redraw();
+}
+function close() {
+  currentPath().closed = !currentPath().closed;
+  redraw();
+}
+
+// ── Build d= and full SVG ────────────────────────────────────────────────
+function fmt(n) {
+  // Preserve significant digits without float dust.
+  if (state.snap >= 1) return String(Math.round(n));
+  const s = state.snap > 0 ? state.snap : 0.5;
+  const rounded = Math.round(n / s) * s;
+  return String(+rounded.toFixed(3));
+}
+function buildD() {
+  const parts = [];
+  for (const path of state.paths) {
+    if (!path.points.length) continue;
+    const [p0, ...rest] = path.points;
+    parts.push(`M${fmt(p0.x)} ${fmt(p0.y)}`);
+    for (let i = 0; i < rest.length; i++) {
+      const p = rest[i];
+      const seg = path.segments[i] || { type: 'L' };
+      if (seg.type === 'Q' && seg.ctrl) {
+        parts.push(`Q${fmt(seg.ctrl.x)} ${fmt(seg.ctrl.y)} ${fmt(p.x)} ${fmt(p.y)}`);
+      } else {
+        parts.push(`L${fmt(p.x)} ${fmt(p.y)}`);
+      }
+    }
+    if (path.closed) parts.push('Z');
+  }
+  return parts.join(' ');
+}
+function buildSvg() {
+  const w = state.vb;
+  const h = state.vb * state.imgH / state.imgW;
+  const d = buildD();
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fmt(w)} ${fmt(h)}"
+     fill="none" stroke="currentColor" stroke-width="4"
+     stroke-linecap="round" stroke-linejoin="round">
+  <path d="${d}"/>
+</svg>`;
+}
+function copyText(t) {
+  navigator.clipboard.writeText(t).then(
+    () => statusBar.textContent = 'Copied to clipboard.',
+    () => statusBar.textContent = 'Copy failed — see output box.'
+  );
+}
+
+// ── Redraw SVG ───────────────────────────────────────────────────────────
+function redraw() {
+  svg.innerHTML = '';
+  const w = state.vb;
+  const h = state.vb * state.imgH / state.imgW;
+
+  // Grid
+  if (state.showGrid && state.snap > 0) {
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('stroke', '#334');
+    g.setAttribute('stroke-width', String(w * 0.001));
+    const step = state.snap;
+    for (let x = 0; x <= w + 0.001; x += step) g.innerHTML += `<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>`;
+    for (let y = 0; y <= h + 0.001; y += step) g.innerHTML += `<line x1="0" y1="${y}" x2="${w}" y2="${y}"/>`;
+    svg.appendChild(g);
+  }
+
+  // Paths (traced)
+  const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  pathEl.setAttribute('d', buildD());
+  pathEl.setAttribute('fill', 'none');
+  pathEl.setAttribute('stroke', '#a48bfa');
+  pathEl.setAttribute('stroke-width', String(w * 0.008));
+  pathEl.setAttribute('stroke-linecap', 'round');
+  pathEl.setAttribute('stroke-linejoin', 'round');
+  svg.appendChild(pathEl);
+
+  // Handles
+  for (const path of state.paths) {
+    // Control-line hints
+    for (let i = 0; i < path.segments.length; i++) {
+      const seg = path.segments[i];
+      if (!seg.ctrl) continue;
+      const a = path.points[i], b = path.points[i + 1];
+      const l1 = svgLine(a, seg.ctrl, '#556');
+      const l2 = svgLine(seg.ctrl, b, '#556');
+      svg.appendChild(l1); svg.appendChild(l2);
+    }
+    // Point + control handles
+    path.points.forEach((p, i) => svg.appendChild(svgHandle(p, '#fff', w * 0.014)));
+    path.segments.forEach(s => { if (s.ctrl) svg.appendChild(svgHandle(s.ctrl, '#f5a623', w * 0.011)); });
+  }
+
+  out.value = buildSvg();
+  const total = state.paths.reduce((a, p) => a + p.points.length, 0);
+  stats.textContent = `${state.paths.length} subpath(s), ${total} points`;
+}
+
+function svgHandle(p, fill, r) {
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('r', r);
+  c.setAttribute('fill', fill); c.setAttribute('stroke', '#000'); c.setAttribute('stroke-width', r * 0.15);
+  return c;
+}
+function svgLine(a, b, stroke) {
+  const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  l.setAttribute('x1', a.x); l.setAttribute('y1', a.y);
+  l.setAttribute('x2', b.x); l.setAttribute('y2', b.y);
+  l.setAttribute('stroke', stroke); l.setAttribute('stroke-dasharray', '1 1');
+  l.setAttribute('stroke-width', state.vb * 0.002);
+  return l;
+}
+
+// initial layout
+layoutStage();
+redraw();
+})();
+</script>
+</body>
+</html>

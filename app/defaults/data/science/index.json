@@ -1,0 +1,116 @@
+{
+ "generated_utc": "2026-12-19T00:36:46.045",
+ "scope": {
+  "targets": 1,
+  "measured": 1,
+  "ircut_subs": 180,
+  "lp_subs": 0,
+  "hours": 1.0
+ },
+ "failures": [],
+ "targets": [
+  {
+   "id": "m31",
+   "name": "M 31",
+   "type": "galaxy",
+   "preset": "galaxy",
+   "measured": true,
+   "status": "ok",
+   "error": null,
+   "ra_deg": 10.76425,
+   "dec_deg": 41.301047,
+   "field": {
+    "ra_deg": 10.76425,
+    "dec_deg": 41.301047,
+    "width_deg": 1.9963,
+    "height_deg": 3.7075,
+    "pa_deg": 352.45,
+    "pixel_scale_arcsec": 3.667,
+    "width_px": 1960,
+    "height_px": 3640,
+    "master": "m31_master.fits"
+   },
+   "ircut_subs": 180,
+   "lp_subs": 0,
+   "subs": 180,
+   "nights": 1,
+   "night_list": [
+    "2026-12-02"
+   ],
+   "first_utc": "2026-12-02T04:04:26.447299",
+   "last_utc": "2026-12-02T05:17:49.538023",
+   "hours": 1.0,
+   "night_counts": {
+    "2026-12-02": {
+     "ircut": 180,
+     "lp": 0,
+     "hours": 1.0
+    }
+   },
+   "stars": 4973,
+   "gaia": 4695,
+   "gaia_fraction": 0.9441,
+   "tags": {
+    "variable": 1,
+    "mover": 0,
+    "new_source": 0,
+    "transit_candidate": 1
+   },
+   "credible": {
+    "variable": 0,
+    "mover": 0,
+    "new_source": 0,
+    "transit_candidate": 0
+   },
+   "n_tags": 2,
+   "n_credible": 0,
+   "precision": [
+    {
+     "g_lo": 8,
+     "g_hi": 9,
+     "n": 24,
+     "scatter": 0.0212
+    },
+    {
+     "g_lo": 9,
+     "g_hi": 10,
+     "n": 50,
+     "scatter": 0.0255
+    },
+    {
+     "g_lo": 10,
+     "g_hi": 11,
+     "n": 126,
+     "scatter": 0.0411
+    },
+    {
+     "g_lo": 11,
+     "g_hi": 12,
+     "n": 300,
+     "scatter": 0.0718
+    },
+    {
+     "g_lo": 12,
+     "g_hi": 13,
+     "n": 515,
+     "scatter": 0.1672
+    },
+    {
+     "g_lo": 13,
+     "g_hi": 14,
+     "n": 1117,
+     "scatter": 0.3699
+    }
+   ],
+   "sky_median": 18.46,
+   "files": {
+    "catalogue": "data/science/catalogue_m31.json",
+    "tags": "data/science/tags_m31.json",
+    "lightcurves": "data/science/lightcurves_m31.json",
+    "sky": "data/science/sky_m31.json",
+    "subs": "data/science/subs_m31.json",
+    "series": "data/science/series_m31.json"
+   }
+  }
+ ]
+}

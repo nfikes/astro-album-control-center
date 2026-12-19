@@ -1,0 +1,22 @@
+{
+ "generated_utc": "2026-12-19T00:36:45.962",
+ "targets": {
+  "m31": {
+   "name": "M 31",
+   "started_utc": "2026-12-19T00:34:25.071",
+   "status": "ok",
+   "updated_utc": "2026-12-19T00:36:45.962",
+   "error": null,
+   "elapsed_s": 140.9,
+   "n_ircut": 180,
+   "n_lp": 0,
+   "n_stars": 4973,
+   "n_gaia": 4695,
+   "n_subs_used": 180,
+   "n_tags": 2,
+   "n_credible": 0,
+   "seconds_ircut": 46.21416115760803,
+   "seconds_lp": null
+  }
+ }
+}

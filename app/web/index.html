@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Astro Album Control Center</title>
+
+  <!-- PWA install hooks. iOS Safari obeys the apple-* metas (and ignores the
+       manifest's icons for the home-screen launcher, hence the dedicated
+       apple-touch-icon link). On install: tap Share → "Add to Home Screen"
+       and the app opens full-screen with the same dark theme as the page. -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png" />
+  <!-- Browser tab favicon. Safari/Chrome pick the closest size for the tab
+       (16-20px on a non-retina display, 32-40px on retina). The 192px entry
+       is reused from the PWA manifest so there's only one square-image
+       master to keep in sync. -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <meta name="theme-color" content="#0a0d1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Astro Album" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="format-detection" content="telephone=no" />
+  <!-- Leaflet is vendored locally so the app works offline (dark sites have
+       no WiFi). vendor/leaflet/ also carries the marker / layers images the
+       CSS references. Replace these files by re-running:
+         curl -sf https://unpkg.com/leaflet@1.9.4/dist/leaflet.css -o vendor/leaflet/leaflet.css
+         curl -sf https://unpkg.com/leaflet@1.9.4/dist/leaflet.js  -o vendor/leaflet/leaflet.js
+  -->
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=178" />
+  <script src="customize.js?v=6"></script>
+  <link rel="stylesheet" href="pipeline_nodes.css?v=53" />
+</head>
+<body>
+  <!-- Headline bar — always at the top of the app (owner 2026-12-09). Three
+       labelled tiles: how much disk the system uses, how many hours it has
+       captured and how the current night is running, and severe weather in
+       the next 48 h. Every number and every tile carries a description in
+       its title; the tiny → button is the click-through. It is sticky so it
+       stays visible while the album scrolls, and it hides in bar mode so the
+       100vh status bar is untouched. -->
+  <section class="headline-bar" id="headline-bar" aria-label="Astro system headline">
+    <div class="hl-tile hl-level-idle" id="hl-storage" data-hl-action="storage"
+         title="Storage — how much space the astrophotography system occupies. Click for System Actions.">
+      <div class="hl-top">
+        <span class="hl-label">Storage</span>
+        <button type="button" class="hl-open" data-hl-action="storage"
+                title="Open System Actions (the disk and the night's deposit stages)">System →</button>
+      </div>
+      <div class="hl-main" id="hl-storage-main"
+           title="Total bytes in the app folder plus the telescope archive, with hard links and the archive junction counted once">Astro system —</div>
+      <div class="hl-sub" id="hl-storage-sub"
+           title="Free space on the drive that holds the app; green at 200 GB or more, amber from 100 GB to 200 GB, red below 100 GB">Disk free —</div>
+    </div>
+
+    <div class="hl-tile hl-level-idle" id="hl-hours" data-hl-action="hours"
+         title="Hours — all sub exposure time in the archive, and how long tonight has been running. Click for the night plan (full screen).">
+      <div class="hl-top">
+        <span class="hl-label">Hours</span>
+        <!-- owner 2026-12-11: "I don't know what the start night button is so remove it" (the night starts at the plan's start) -->
+        <button type="button" class="hl-open" data-hl-action="hours"
+                title="Open the night plan (full screen)">Plan →</button>
+      </div>
+      <div class="hl-main" id="hl-captured"
+           title="Total exposure time of every captured sub in the archive, summed from data/filter_inventory.json's captured hours">Captured —</div>
+      <div class="hl-sub" id="hl-tonight"
+           title="Time since tonight's start (the Create plan start, or the Start night stamp). The battery check is a rough estimate from Settings; the app has no live link to the telescope.">Tonight: no start yet</div>
+    </div>
+
+    <div class="hl-tile hl-level-idle" id="hl-severe-tile" data-hl-action="weather"
+         title="Severe weather in the next 48 h from the existing Open-Meteo hourly forecast. Click for the weather card.">
+      <div class="hl-top">
+        <span class="hl-label">Severe weather soon (next 48 h)</span>
+        <button type="button" class="hl-open" data-hl-action="weather"
+                title="Scroll to the Day Score / weather card">Weather →</button>
+      </div>
+      <div class="hl-main" id="hl-severe"
+           title="The soonest thunderstorm, freezing rain, heavy snow, heavy rain or damaging-gust event in the next 48 h">Loading forecast…</div>
+      <div class="hl-sub" id="hl-severe-sub"
+           title="Open-Meteo hourly forecast. Official government alerts are not used (that would send this site to another service).">Open-Meteo</div>
+    </div>
+  </section>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">
+        Astro Album Control Center
+        <!-- owner 2026-12-11: "retire the refresh all button and just have the app refresh when it can" -- autoRefreshWhenIdle() -->
+        <!-- owner 2026-11-29 (user_interact/APP_feedback_2026-11-29.txt): "Cache for offline" is
+             automatic now (precacheForOffline runs quietly after every open), "Scan photos" lives in
+             System Actions, and the old Dev drawer's console / data layer / errors are a page of
+             Settings. Settings sits at the far right. -->
+        <button id="system-btn" class="settings-btn"
+          title="System Actions — run a deposit stage by stage, with logs"
+          aria-haspopup="dialog" aria-controls="system-drawer">🛠 System Actions</button>
+        <button id="dev-btn" class="settings-btn"
+          title="Pipeline Development — every family's processing stages as nodes, with their exact settings and each step's image">🧩 Pipeline Development</button>
+        <!-- THE SCIENCE SECTION. The app already has every sub on disk; this
+             drawer reads the measurements made from them (tools/science) and
+             shows the catalogue, tags, light curves and the sky-brightness log.
+             It prepares reports; it never submits one. -->
+        <button id="science-btn" class="settings-btn"
+          title="Science — what the subs measured: catalogue, tags, light curves and sky brightness"
+          aria-haspopup="dialog" aria-controls="science-drawer">🔭 Science</button>
+        <button id="page-refresh" class="page-refresh"
+          title="Reload the page (picks up new photos / app updates)"
+          onclick="window.location.reload()">↻</button>
+        <span class="topbar-spacer"></span>
+        <button id="settings-btn" class="settings-btn"
+          title="Settings — telescope, location, look, language, updates and the reference manual"
+          aria-haspopup="dialog" aria-controls="settings-drawer">⚙ Settings</button>
+      </div>
+    </div>
+
+    <!-- Settings drawer — slides in from the right when ⚙ is clicked.
+         Houses the home-less preferences that don't have an obvious inline
+         spot (auto-advance interval, keyboard help, reset). Closes on
+         scrim click, X button, or Esc. -->
+    <!-- System Actions. A night's deposit as a column of buttons instead
+         of twenty typed commands, each with its own progress bar and its own
+         log. Stages come from tools/deposit_stage.py --list rather than
+         being listed again here, so the two cannot drift apart.
+
+         The routes behind this are localhost-only: this server binds 0.0.0.0
+         so a phone can read the album, and these buttons run scripts. -->
+    <div id="system-scrim" class="settings-scrim hidden" aria-hidden="true"></div>
+    <aside id="system-drawer" class="settings-drawer hidden"
+           role="dialog" aria-modal="true" aria-labelledby="system-title"
+           tabindex="-1">
+      <div class="settings-head">
+        <h2 id="system-title" class="settings-title">🛠 System Actions</h2>
+        <button id="system-close" class="settings-close"
+                aria-label="Close system actions">✕</button>
+      </div>
+      <!-- Two columns: what you press on the left, what it is doing on the
+           right. The console used to be a collapsed "Show log" fold under
+           the buttons, which meant the honest answer to "is this working?"
+           was one click away and scrolled off. A deposit takes an hour and
+           moves 10 GB; watching it is the normal case, not the debug case.
+           The runner writes to a real terminal nowhere the user can see, so
+           this pane IS the terminal. -->
+      <div class="settings-body sys-body">
+        <div class="sys-main">
+          <!-- A render run, live (owner 2026-11-29): which photo, which step of the pipeline,
+               how many done, time left. From data/render_progress (pipeline/progress.py). -->
+          <section id="sys-render" class="sys-render" hidden aria-live="polite"></section>
+          <div class="sys-drop-row">
+            <label class="settings-row-label" for="sys-since">Drop starts</label>
+            <input id="sys-since" type="date" class="sys-date" />
+          </div>
+          <div class="sys-runall">
+            <button id="sys-run-all" class="btn sys-run-all" type="button">
+              ▶ Run all</button>
+            <span class="sys-runall-note">Deposit → Categorize → Check → Condition → Ship
+            </span>
+          </div>
+          <div id="sys-list" class="sys-list" aria-live="polite"></div>
+          <div class="sys-scan-row">
+            <button id="rescan-btn" class="btn" type="button"
+              title="Re-read the album folder and rebuild the photo list. The page reloads when the scan finishes.">🔍 Scan photos</button>
+            <span class="sys-runall-note">Re-reads the photos/ folder after you add or rename a photo by hand.</span>
+          </div>
+          <!-- Shown only after a run that changed files. It replaces an
+               automatic window.location.reload(), which threw away the
+               drawer, the chosen folder and any scroll position the moment
+               a run ended -- including a run the user had just cancelled. -->
+          <div id="sys-reload" class="sys-reload" hidden>
+            <span id="sys-reload-msg">Data on disk changed.</span>
+            <button id="sys-reload-btn" class="btn" type="button">Reload app</button>
+          </div>
+        </div>
+        <div class="sys-console">
+          <div class="sys-console-head">
+            <span class="sys-console-title">Console</span>
+            <span id="sys-console-state" class="sys-console-state">idle</span>
+            <button id="sys-pause" class="btn sys-pause" type="button" hidden
+                    title="Pause the render where it is (it keeps its place and carries on when resumed), e.g. to test a pipeline">⏸ Pause</button>
+            <button id="sys-stop" class="btn sys-stop" type="button" hidden
+                    title="Stop the running action. Finished photos are kept; the one in progress is abandoned">&#9632; Stop</button>
+            <button id="sys-log-copy" class="btn" type="button">Copy</button>
+            <button id="sys-log-toggle" class="btn" type="button"
+                    aria-expanded="true" aria-controls="sys-log">Hide</button>
+          </div>
+          <pre id="sys-log" class="sys-log"></pre>
+        </div>
+      </div>
+    </aside>
+
+    <div id="settings-scrim" class="settings-scrim hidden" aria-hidden="true"></div>
+
+
+
+    <!-- ── Science ────────────────────────────────────────────────────
+         2026-12-09: one scrolling page, no tabs. A headline board, seven
+         question cards, the glossary and a collapsed diagnostics fold.
+         "All objects" reads data/science/combined.json + index.json; a picked
+         object loads its own catalogue, tags and light curves only then. -->
+    <div id="science-scrim" class="settings-scrim hidden" aria-hidden="true"></div>
+    <aside id="science-drawer" class="settings-drawer hidden"
+           role="dialog" aria-modal="true" aria-labelledby="science-title"
+           tabindex="-1">
+      <div class="settings-head">
+        <h2 id="science-title" class="settings-title">🔭 Science</h2>
+        <button id="science-tour-btn" class="science-tour-btn" type="button"
+                title="A short guided walk through the Science page">New here? Take the 2-minute tour</button>
+        <label class="science-picker-label" for="science-target">Object</label>
+        <select id="science-target" class="science-target"
+                aria-label="Science object"
+                title="Choose one object, or All objects for the whole album">
+          <option value="">All objects</option>
+        </select>
+        <label class="science-picker-label" for="science-nights">Nights</label>
+        <select id="science-nights" class="science-nights"
+                aria-label="Science night range"
+                title="Filter every card to a range of measured nights">
+          <option value="all">All nights</option>
+          <option value="last">Last night</option>
+          <option value="last7">Last 7 nights</option>
+          <option value="last30">Last 30 nights</option>
+          <option value="custom">Custom start–end</option>
+        </select>
+        <span id="science-custom" class="science-custom hidden">
+          <input type="date" id="science-start" class="science-date" aria-label="First night" title="First night in the range">
+          <span class="science-custom-to">to</span>
+          <input type="date" id="science-end" class="science-date" aria-label="Last night" title="Last night in the range">
+        </span>
+        <button id="science-refresh" class="btn" type="button"
+                title="Reload data/science/*.json and rebuild the Science page">Refresh</button>
+        <button id="science-close" class="settings-close"
+                aria-label="Close science">✕</button>
+      </div>
+      <div class="settings-shell">
+        <nav id="science-nav" class="settings-nav" aria-label="Jump to a science card"></nav>
+        <div class="settings-body">
+          <div id="science-body" class="science-body">No measurements yet.</div>
+        </div>
+      </div>
+    </aside>
+
+    <aside id="settings-drawer" class="settings-drawer hidden"
+           role="dialog" aria-modal="true" aria-labelledby="settings-title"
+           tabindex="-1">
+      <div class="settings-head">
+        <h2 id="settings-title" class="settings-title">⚙ Settings</h2>
+        <button id="settings-close" class="settings-close" aria-label="Close settings">✕</button>
+      </div>
+      <!-- Settings sections wrapped in a single-open accordion at the
+           compact breakpoint (audit [82]). At widths > 480 px every panel
+           stays expanded (the drawer scrolls). At <= 480 px the controller
+           in app.js enforces exactly-one-open. -->
+      <div class="settings-shell">
+      <!-- owner 2026-11-29: Settings opens as its own full window, a menu of pages on the left
+           (built by wireSettingsDrawer from each section's title) -->
+      <nav id="settings-nav" class="settings-nav" aria-label="Settings pages"></nav>
+      <div class="settings-body" data-accordion="single-open">
+        <section class="settings-group" data-tab="sky" data-page="telescope">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-telescope">Telescope</button>
+          </h3>
+          <div id="settings-panel-telescope" class="settings-group-panel">
+            <!-- owner 2026-12-08: "Under Telescope it should have a way to select a profile at the very top add or delete
+                 one." Profiles live in data/device_definition.json. -->
+            <div class="settings-row">
+              <span class="settings-row-label">Profile</span>
+              <span class="settings-row-control">
+                <select id="setting-profile"><option value="">—</option></select>
+                <button type="button" class="btn" id="setting-profile-delete" title="Delete the selected profile from device_definition.json">Delete</button>
+              </span>
+            </div>
+            <div class="settings-row">
+              <span class="settings-row-label">Add profile</span>
+              <span class="settings-row-control">
+                <input id="setting-profile-name" type="text" maxlength="60" placeholder="Name for the setup below" />
+                <button type="button" class="btn" id="setting-profile-save" title="Save the setup below as a profile (same name replaces it)">Add</button>
+                <span id="setting-profile-status" class="settings-help"></span>
+              </span>
+            </div>
+            <label class="settings-row">
+              <span class="settings-row-label">Setup</span>
+              <span class="settings-row-control">
+                <select id="setting-device"></select>
+              </span>
+            </label>
+            <!-- owner 2026-12-01: "an entire setup picker ... if I choose Seestar S30 Pro, it should fill in
+                 everything else". Picking a setup fills every row; changing a row makes it a Custom setup. -->
+            <div id="setting-device-custom" class="settings-device-custom">
+              <div class="settings-subhead">Telescope (optics)</div>
+              <label class="settings-row"><span class="settings-row-label">Optics</span>
+                <span class="settings-row-control"><input id="setting-dev-optics" type="text" maxlength="60" /></span></label>
+              <label class="settings-row"><span class="settings-row-label">Focal length (mm)</span>
+                <span class="settings-row-control"><input id="setting-dev-fl" type="number" min="50" max="6000" step="1" /></span></label>
+              <label class="settings-row"><span class="settings-row-label">Aperture (mm)</span>
+                <span class="settings-row-control"><input id="setting-dev-ap" type="number" min="20" max="1000" step="1" /></span></label>
+              <div class="settings-subhead">Filter type (image processing)</div>
+              <label class="settings-row"><span class="settings-row-label">Filter</span>
+                <span class="settings-row-control"><select id="setting-dev-filter"></select></span></label>
+              <div class="settings-subhead">Mount style</div>
+              <label class="settings-row"><span class="settings-row-label">Mount</span>
+                <span class="settings-row-control"><select id="setting-dev-mount"></select></span></label>
+              <div class="settings-subhead">Camera sensor (pipeline nodes)</div>
+              <label class="settings-row"><span class="settings-row-label">Sensor</span>
+                <span class="settings-row-control"><input id="setting-dev-sensor" type="text" maxlength="40" /></span></label>
+              <label class="settings-row"><span class="settings-row-label">Colour</span>
+                <span class="settings-row-control"><select id="setting-dev-colour"></select></span></label>
+              <label class="settings-row"><span class="settings-row-label">Pixel size (µm)</span>
+                <span class="settings-row-control"><input id="setting-dev-px" type="number" min="1" max="15" step="0.01" /></span></label>
+              <label class="settings-row"><span class="settings-row-label">Sensor (px)</span>
+                <span class="settings-row-control"><input id="setting-dev-w" type="number" min="320" max="20000" step="1" />
+                × <input id="setting-dev-h" type="number" min="240" max="20000" step="1" /></span></label>
+              <div class="settings-subhead">Accessories</div>
+              <label class="settings-row"><span class="settings-row-label">Glare shield</span>
+                <span class="settings-row-control"><select id="setting-dev-shield"></select></span></label>
+              <label class="settings-row"><span class="settings-row-label">Field flattener</span>
+                <span class="settings-row-control"><select id="setting-dev-flattener"></select></span></label>
+              <label class="settings-row"><span class="settings-row-label">Spider vanes</span>
+                <span class="settings-row-control"><select id="setting-dev-vanes"></select></span></label>
+              <label class="settings-row"><span class="settings-row-label">Dew heater</span>
+                <span class="settings-row-control"><select id="setting-dev-dew"></select></span></label>
+            </div>
+            <div class="settings-help" id="setting-device-readout"></div>
+            <ul class="settings-help setup-nodes" id="setting-device-nodes"></ul>
+          </div>
+        </section>
+        <section class="settings-group" data-tab="sky" data-page="location">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-location">Location &amp; sky</button>
+          </h3>
+          <div id="settings-panel-location" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Where am I</span>
+              <span class="settings-row-control">
+                <span class="settings-row-value" id="setting-loc-now">—</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Precise location</span>
+              <span class="settings-row-control">
+                <button id="geo-btn" class="btn" type="button">📍 Allow once</button>
+                <span class="settings-row-value" id="geo-status"></span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Network position</span>
+              <span class="settings-row-control">
+                <select id="ip-locate-select">
+                  <option value="on">Automatic (from this computer's internet address)</option>
+                  <option value="off">Off (only a typed place, a saved place or GPS)</option>
+                </select>
+              </span>
+            </label>
+            <div class="settings-help">Automatic: each time it opens the album asks a web service (over HTTPS) roughly where this computer is, and offers to move if you have travelled. It never changes a saved place by itself. Allowing precise location once lets it use GPS / Wi-Fi positioning automatically from then on.</div>
+            <label class="settings-row">
+              <span class="settings-row-label">Light pollution</span>
+              <span class="settings-row-control">
+                <select id="bortle-select">
+                  <option value="1">Bortle 1 — Excellent dark</option>
+                  <option value="2">Bortle 2 — Truly dark</option>
+                  <option value="3">Bortle 3 — Rural</option>
+                  <option value="4">Bortle 4 — Rural/suburban</option>
+                  <option value="5">Bortle 5 — Suburban</option>
+                  <option value="6">Bortle 6 — Bright suburban</option>
+                  <option value="7">Bortle 7 — Suburban/urban</option>
+                  <option value="8">Bortle 8 — City</option>
+                  <option value="9">Bortle 9 — Inner city</option>
+                </select>
+              </span>
+            </label>
+            <div class="settings-help">Automatic reads the atlas for wherever you are. Pick a class only if your spot is darker or brighter than the atlas says (trees, a floodlight, haze).</div>
+          </div>
+        </section>
+        <section class="settings-group" data-tab="display">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-appearance">Appearance</button>
+          </h3>
+          <div id="settings-panel-appearance" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Temperature</span>
+              <span class="settings-row-control">
+                <select id="setting-unit-temp"><option value="C">°C</option><option value="F">°F</option></select>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Wind</span>
+              <span class="settings-row-control">
+                <select id="setting-unit-wind"><option value="kmh">km/h</option><option value="mph">mph</option></select>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Rain</span>
+              <span class="settings-row-control">
+                <select id="setting-unit-rain" title="Rainfall amounts for the severe-weather tile"><option value="mm">mm</option><option value="in">in</option></select>
+              </span>
+            </label>
+            <div class="settings-help">Rainfall in millimetres or inches. The severe-weather tile shows its heavy-rain rate in this unit.</div>
+            <label class="settings-row">
+              <span class="settings-row-label">Page zoom</span>
+              <span class="settings-row-control">
+                <input id="setting-font-scale" type="range" min="0.80" max="1.50" step="0.05" />
+                <span class="settings-row-value" id="setting-font-scale-val">100%</span>
+              </span>
+            </label>
+            <div class="settings-help">Same effect as the browser's Cmd-+ / Cmd--. At &lt;100% the page renders smaller (margins on the sides); at &gt;100% the page becomes scrollable.</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="display">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-language">Language</button>
+          </h3>
+          <div id="settings-panel-language" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Language</span>
+              <span class="settings-row-control">
+                <select id="setting-language">
+                  <option value="en">English</option>
+                </select>
+              </span>
+            </label>
+            <div class="settings-help" id="setting-language-help"></div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="display">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-slideshow">Slideshow</button>
+          </h3>
+          <div id="settings-panel-slideshow" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Auto-advance interval</span>
+              <span class="settings-row-control">
+                <input id="setting-slide-interval" type="range" min="3" max="60" step="1" />
+                <span class="settings-row-value" id="setting-slide-interval-val">10 s</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Slide zoom limit</span>
+              <span class="settings-row-control">
+                <input id="setting-slide-zoom" type="range" min="1" max="6" step="0.5" />
+                <span class="settings-row-value" id="setting-slide-zoom-val">3×</span>
+              </span>
+            </label>
+            <div class="settings-help">Click a slide, then the mouse wheel zooms up to this much.</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="system">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-power">Power</button>
+          </h3>
+          <div id="settings-panel-power" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Dormant after idle</span>
+              <span class="settings-row-control">
+                <input id="setting-idle-hours" type="range" min="0" max="24" step="1" />
+                <span class="settings-row-value" id="setting-idle-hours-val">5 h</span>
+              </span>
+            </label>
+            <div class="settings-help">When the tab sits untouched for this long the slideshow, sync monitor, cloud-map refresh and the 60s catalog poll all suspend until the next click, key, or scroll. Set to Off to keep them running indefinitely.</div>
+            <!-- owner 2026-12-09: the headline's battery check needs ONE number from the
+                 owner. Empty by default: the tile says "set battery hours in Settings"
+                 rather than guessing from the telescope profile. -->
+            <label class="settings-row">
+              <span class="settings-row-label">Battery hours</span>
+              <span class="settings-row-control">
+                <input id="setting-battery-hours" type="number" min="0" max="48" step="0.5"
+                       placeholder="empty = no estimate" />
+                <span class="settings-row-value">h</span>
+              </span>
+            </label>
+            <div class="settings-help">How long the telescope runs on its own battery after the night's start. Leave empty and the headline says so instead of guessing. The app has no live link to the telescope, so this is an estimate only.</div>
+          </div>
+        </section>
+        <!-- owner 2026-12-10: "have the cap limit and the warn limit". Only durable data (raw subs, masters,
+             photos) counts; empty = automatic (tools/storage_report.py: disk - not astro - Windows - the biggest
+             re-stack - render room). At the cap a deposit refuses new subs; past the warning it warns. -->
+        <section class="settings-group" data-tab="system">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-storage">Storage</button>
+          </h3>
+          <div id="settings-panel-storage" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Storage cap</span>
+              <span class="settings-row-control">
+                <input id="setting-storage-cap" type="number" min="1" max="99999" step="10" placeholder="auto" />
+                <span class="settings-row-value">GB</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Warn at</span>
+              <span class="settings-row-control">
+                <input id="setting-storage-warn" type="number" min="1" max="99999" step="10" placeholder="auto" />
+                <span class="settings-row-value">GB</span>
+              </span>
+            </label>
+            <div class="settings-help" id="setting-storage-help"></div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="sky">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-gear">Gear &amp; scoring</button>
+          </h3>
+          <div id="settings-panel-gear" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Dew heater / anti-dew</span>
+              <span class="settings-row-control">
+                <input id="setting-dew-heater" type="checkbox" />
+              </span>
+            </label>
+            <div class="settings-help">The Seestar S30 Pro's anti-dew band holds the lens above the dewpoint. With this on, the night score drops the dew and lens-fogging humidity penalties (keeping only a small water-vapour transparency effect), so a clear but humid night can still score well. Turn off if you image without the heater.</div>
+            <label class="settings-row">
+              <span class="settings-row-label">Transit cloud gate</span>
+              <span class="settings-row-control">
+                <input id="setting-transit-max-cloud" type="number" min="0" max="100" step="1" value="10" />
+                <span class="settings-row-value">% total cloud</span>
+              </span>
+            </label>
+            <div class="settings-help">A scheduled exoplanet crossing is only RECOMMENDED when every forecast hour from ingress to egress has total cloud at or below this value and no low, mid or high layer above 20%. Default 10%.</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="system">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-notify">Notifications</button>
+          </h3>
+          <div id="settings-panel-notify" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Nightly imaging alert</span>
+              <span class="settings-row-control">
+                <input id="setting-notify-enabled" type="checkbox" />
+                <span class="settings-row-value" id="setting-notify-status">off</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Fire at</span>
+              <span class="settings-row-control">
+                <input id="setting-notify-time" type="time" step="900" />
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Minimum score</span>
+              <span class="settings-row-control">
+                <input id="setting-notify-score" type="range" min="20" max="90" step="5" />
+                <span class="settings-row-value" id="setting-notify-score-val">40</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Test now</span>
+              <span class="settings-row-control">
+                <button id="setting-notify-test" class="btn" type="button">Send test notification</button>
+                <span class="settings-row-value" id="setting-notify-test-result"></span>
+              </span>
+            </label>
+            <div class="settings-help">When enabled, the app checks tonight's imaging score at the chosen time each day. If any dark hour is at least the minimum score, your OS shows a notification. The app needs to be open (browser tab or installed PWA) — Safari blocks background triggers.</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="display">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-keyboard">Keyboard shortcuts</button>
+          </h3>
+          <div id="settings-panel-keyboard" class="settings-group-panel">
+            <dl class="settings-kbd">
+              <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous / next slide</dd>
+              <dt><kbd>Space</kbd></dt><dd>Pause / play</dd>
+              <dt><kbd>S</kbd></dt><dd>Shuffle on/off</dd>
+              <dt><kbd>C</kbd></dt><dd>Conditioned mode on/off</dd>
+              <dt><kbd>A</kbd></dt><dd>Adjust panel</dd>
+              <dt><kbd>?</kbd></dt><dd>Show this list</dd>
+            </dl>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="system" data-page="offline">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-offline">Offline</button>
+          </h3>
+          <div id="settings-panel-offline" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">Offline cache</span>
+              <span class="settings-row-control">
+                <span class="settings-row-value" id="offline-cache-status">not yet</span>
+              </span>
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label"></span>
+              <span class="settings-row-control">
+                <button id="offline-cache-now" class="btn" type="button">Refresh now</button>
+              </span>
+            </label>
+            <div class="settings-help">Every time the album opens it quietly saves the map, the cloud forecast and the planet positions for where you are, so it keeps working at a dark site with no Wi-Fi. Photos are always on this computer; the photo option only matters for a phone reading the album.</div>
+          </div>
+        </section>
+        <section class="settings-group" data-tab="system" data-page="updates">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-updates">Updates &amp; setup</button>
+          </h3>
+          <div id="settings-panel-updates" class="settings-group-panel">
+            <label class="settings-row">
+              <span class="settings-row-label">App updates</span>
+              <span class="settings-row-control">
+                <button id="update-check" class="btn" type="button">Check for updates</button>
+                <button id="update-apply" class="btn" type="button" hidden>Update now</button>
+              </span>
+            </label>
+            <div class="settings-help" id="update-status">The app looks for a newer release once a week and whenever you press the button. A new one opens its download page; your photos, library and settings are not touched.</div>
+            <label class="settings-row">
+              <span class="settings-row-label">First-time setup</span>
+              <span class="settings-row-control">
+                <button id="setup-again" class="btn" type="button">Run it again</button>
+              </span>
+            </label>
+            <div class="settings-help">The three questions a new user is asked: telescope and units, where you observe, and how photos get in.</div>
+          </div>
+        </section>
+        <section class="settings-group" data-tab="system">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-data">Data</button>
+          </h3>
+          <div id="settings-panel-data" class="settings-group-panel">
+            <!-- Backup comes BEFORE reset, deliberately. Until this existed
+                 the only control in this panel was one that destroyed the
+                 checklist, the per-photo colour profiles and a manual Bortle
+                 override — none of which have any file behind them. -->
+            <button id="setting-backup" class="btn">Back up my data now</button>
+            <div id="setting-backup-status" class="settings-help"></div>
+            <button id="setting-reset" class="settings-danger">Reset all preferences</button>
+            <div class="settings-help">Clears saved location, time mode, image profiles, weather cache, share/conditioned/shuffle flags, and votes. Photos on disk are NOT touched.</div>
+          </div>
+        </section>
+
+        <!-- owner 2026-12-02: "Would be nice to have in the APP settings some terms and their definitions like image
+             defect classification names." From data/glossary.json (the same defect keys the sensors and tags use) -->
+        <!-- owner 2026-12-08: "put all documentation and usage guidance info into one tab ... a good reference manual on each
+             node ... scan the entire ASIP pipeline so that each node is used correctly for the types of images it consumes".
+             Built by tools/node_manual.py -> data/node_manual.json -->
+        <section class="settings-group" data-tab="manual" data-page="manual">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-manual">ASIP node manual</button>
+          </h3>
+          <div id="settings-panel-manual" class="settings-group-panel">
+            <div class="settings-row">
+              <span class="settings-row-label">View</span>
+              <span class="settings-row-control">
+                <select id="nm-view"><option value="scan">Scan: every node by image class</option><option value="chapters">Chapters: full reference</option></select>
+                <select id="nm-class"><option value="all">All classes</option><option value="galaxy">Galaxy</option><option value="nebula">Nebula</option><option value="cluster">Cluster</option></select>
+                <input id="nm-search" type="search" placeholder="Find a node, flag or word" />
+              </span>
+            </div>
+            <div id="nm-body" class="ds-body nm-body">Loading…</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="manual" data-page="glossary">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-glossary">Glossary</button>
+          </h3>
+          <div id="settings-panel-glossary" class="settings-group-panel">
+            <div class="settings-row">
+              <span class="settings-row-label">Show</span>
+              <span class="settings-row-control"><select id="gl-kind">
+                <option value="all">All</option><option value="defect">Image defects</option><option value="term">Terms</option><option value="node">Nodes</option>
+              </select></span>
+            </div>
+            <div id="gl-body" class="ds-body">Loading…</div>
+          </div>
+        </section>
+
+        <!-- owner 2026-12-01: "The datasheets can go into the settings of the app if people want to know more
+             information." Built by tools/node_calibration.py datasheet -> data/node_datasheets.json -->
+        <section class="settings-group" data-tab="manual" data-page="datasheets">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-datasheets">Node datasheets (measured)</button>
+          </h3>
+          <div id="settings-panel-datasheets" class="settings-group-panel">
+            <div class="settings-row">
+              <span class="settings-row-label">Node</span>
+              <span class="settings-row-control"><select id="ds-node"></select></span>
+            </div>
+            <div id="ds-body" class="ds-body">Loading…</div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="customize">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-customize">Customize</button>
+          </h3>
+          <div id="settings-panel-customize" class="settings-group-panel">
+            <div id="customize-panel"></div>
+          </div>
+        </section>
+        <section class="settings-group" data-tab="folders">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-folders">Folders</button>
+          </h3>
+          <div id="settings-panel-folders" class="settings-group-panel">
+            <div id="folders-panel"></div>
+          </div>
+        </section>
+
+        <section class="settings-group" data-tab="about">
+          <h3 class="settings-group-title">
+            <button class="settings-group-toggle" type="button"
+                    aria-expanded="true" aria-controls="settings-panel-about">About</button>
+          </h3>
+          <div id="settings-panel-about" class="settings-group-panel">
+            <div class="settings-about" id="settings-about">Loading…</div>
+          </div>
+        </section>
+      </div>
+      </div>
+    </aside>
+
+    <div class="topbar-row">
+      <div class="loc-block" id="loc-block">
+        <div class="block-title">Where</div>
+        <div class="loc-controls">
+          <!-- owner 2026-11-29: saved places -- switching brings that site's own horizon (keyed per ~100 m) -->
+          <select id="place-select" class="place-select" title="Saved places: switch to one, or save where you are"></select>
+          <span id="place-save" class="place-save" hidden>
+            <input id="place-name" type="text" maxlength="40" placeholder="Name this place" />
+            <button id="place-save-ok" class="btn" type="button">Save</button>
+            <button id="place-save-x" class="btn" type="button" aria-label="Cancel">✕</button>
+          </span>
+          <input id="lat-input" type="number" step="0.0001" placeholder="lat" />
+          <input id="lon-input" type="number" step="0.0001" placeholder="lon" />
+        </div>
+        <div class="muted">
+          <span id="location-label">Location not set</span>
+        </div>
+      </div>
+
+      <div class="time-block" id="time-block">
+        <div class="block-title">When</div>
+        <div class="flip-clock" id="flip-clock">
+          <!-- Each card is draggable up/down or scrollable with the mouse wheel.
+               Drag delta > 18 px = ±1 unit; flips animate on every change. -->
+          <div class="flip-card" data-unit="year"   title="Drag or scroll to change year">
+            <div class="flip-card-value" id="flip-year">2026</div>
+            <div class="flip-card-label">year</div>
+          </div>
+          <div class="flip-card-sep">/</div>
+          <div class="flip-card" data-unit="month"  title="Drag or scroll to change month">
+            <div class="flip-card-value" id="flip-month">06</div>
+            <div class="flip-card-label">mo</div>
+          </div>
+          <div class="flip-card-sep">/</div>
+          <div class="flip-card" data-unit="day"    title="Drag or scroll to change day">
+            <div class="flip-card-value" id="flip-day">12</div>
+            <div class="flip-card-label">day</div>
+          </div>
+          <div class="flip-card-gap"></div>
+          <div class="flip-card big" data-unit="hour"   title="Drag or scroll to change hour">
+            <div class="flip-card-value" id="flip-hour">22</div>
+            <div class="flip-card-label">hh</div>
+          </div>
+          <div class="flip-card-sep colon">:</div>
+          <div class="flip-card big" data-unit="minute" title="Drag or scroll to change minute">
+            <div class="flip-card-value" id="flip-minute">30</div>
+            <div class="flip-card-label">mm</div>
+          </div>
+          <button class="flip-clock-now" id="flip-now" title="Lock the time picker to the current moment">
+            <span class="dot"></span>NOW
+          </button>
+        </div>
+        <!-- owner 2026-11-29: "it might need a timeline scrollbar below it as people don't know the
+             drag the numbers": noon to noon around the picked night, sunset and sunrise marked -->
+        <div class="time-scrub" id="time-scrub-wrap">
+          <input id="time-scrub" type="range" min="0" max="1440" step="10" aria-label="Time tonight, noon to noon" />
+          <div class="time-scrub-marks" id="time-scrub-marks" aria-hidden="true"></div>
+        </div>
+        <div class="muted"><span id="current-time"></span> · Moon: <span id="moon-phase"></span></div>
+      </div>
+
+      <div class="bortle-block" id="bortle-block">
+        <div class="block-title">Light pollution
+          <!-- owner 2026-12-11: "add a button for the light pollution panel that opens the bortle map website" (no location in the link) -->
+          <a id="lp-bortle-map" class="lp-bortle-map" href="https://www.lightpollutionmap.info/" target="_blank" rel="noopener"
+             title="Open the light pollution (Bortle) map in the browser">Bortle map ↗</a></div>
+        <div class="bortle-controls">
+          <!-- automatic from the location (owner 2026-11-29); a hand override is in Settings -> Location -->
+          <div id="bortle-auto" class="bortle-auto">—</div>
+        </div>
+        <div class="muted" id="bortle-desc"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bar mode (audit [83]) — invisible at normal aspect ratios. Each
+       cell uses the full short-axis space (icon + primary value +
+       sublabel) for a glanceable status read. Hysteresis (enter 8:1,
+       exit 6:1) is JS-owned in app.js to prevent flicker. -->
+  <nav class="app-bar" role="toolbar" aria-label="Status bar" aria-orientation="horizontal" id="astro-bar">
+    <button type="button" class="bar-cell" data-bar-cell="score" data-bar-priority="10"
+            data-bar-source="tonights-best"
+            data-bar-source-hint="forecast score tonight rating judgement"
+            aria-label="Tonight's score, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">⛅</span>
+      <span class="bar-cell__value" id="bar-val-score">—</span>
+      <span class="bar-cell__sub" id="bar-sub-score">score</span>
+      <span class="bar-cell__detail" id="bar-detail-score"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="clouds" data-bar-priority="20"
+            data-bar-source="cloud-map-section" aria-label="Cloud cover, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">☁</span>
+      <span class="bar-cell__value" id="bar-val-clouds">—</span>
+      <span class="bar-cell__sub" id="bar-sub-clouds">clouds</span>
+      <span class="bar-cell__detail" id="bar-detail-clouds"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="time" data-bar-priority="30"
+            data-bar-source="time-block" aria-label="Time, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">🕐</span>
+      <span class="bar-cell__value" id="bar-val-time">—</span>
+      <span class="bar-cell__sub" id="bar-sub-time">local</span>
+      <span class="bar-cell__detail" id="bar-detail-time"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="location" data-bar-priority="40"
+            data-bar-source="loc-block" aria-label="Location, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">📍</span>
+      <span class="bar-cell__value" id="bar-val-location">—</span>
+      <span class="bar-cell__sub" id="bar-sub-location">site</span>
+      <span class="bar-cell__detail" id="bar-detail-location"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="moon" data-bar-priority="50"
+            data-bar-source="time-block" aria-label="Moon phase, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">🌕</span>
+      <span class="bar-cell__value" id="bar-val-moon">—</span>
+      <span class="bar-cell__sub" id="bar-sub-moon">phase</span>
+      <span class="bar-cell__detail" id="bar-detail-moon"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="bortle" data-bar-priority="60"
+            data-bar-source="bortle-block" aria-label="Light pollution, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">🌃</span>
+      <span class="bar-cell__value" id="bar-val-bortle">—</span>
+      <span class="bar-cell__sub" id="bar-sub-bortle">sky</span>
+      <span class="bar-cell__detail" id="bar-detail-bortle"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="weather" data-bar-priority="70"
+            data-bar-source="weather-panel"
+            data-bar-source-hint="weather temperature humidity wind clouds"
+            aria-label="Weather, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">🌡</span>
+      <span class="bar-cell__value" id="bar-val-weather">—</span>
+      <span class="bar-cell__sub" id="bar-sub-weather">temp</span>
+      <span class="bar-cell__detail" id="bar-detail-weather"></span>
+    </button>
+    <button type="button" class="bar-cell" data-bar-cell="peak" data-bar-priority="80"
+            data-bar-source="tonights-best"
+            data-bar-source-hint="peak imaging hour score forecast"
+            aria-label="Peak imaging time, loading">
+      <span class="bar-cell__glyph" aria-hidden="true">⭐</span>
+      <span class="bar-cell__value" id="bar-val-peak">—</span>
+      <span class="bar-cell__sub" id="bar-sub-peak">peak</span>
+      <span class="bar-cell__detail" id="bar-detail-peak"></span>
+    </button>
+    <button type="button" class="bar-cell bar-cell--overflow" data-bar-overflow=""
+            aria-label="More sections" aria-haspopup="menu">
+      <span class="bar-cell__glyph" aria-hidden="true">⋯</span>
+      <span class="bar-cell__value">more</span>
+      <span class="bar-cell__sub">menu</span>
+    </button>
+  </nav>
+  <aside class="bar-popover" role="region" hidden></aside>
+
+  <section class="weather-and-cloud">
+    <section id="weather-panel" class="weather"></section>
+    <section id="cloud-map-section" class="cloud-map-section">
+      <div class="cloud-map-head">
+        <div class="cloud-map-title">
+          <span class="block-title">Forecast · next 24h</span>
+          <select id="cloud-map-layer" class="cloud-map-layer" title="What the map shows">
+            <option value="cloud">Clouds</option>
+            <option value="precip">Rain chance</option>
+            <option value="seeing">Seeing (jet stream)</option>
+            <option value="humidity">Humidity / dew</option>
+          </select>
+          <span id="cloud-map-frame-label" class="cloud-map-frame-label"></span>
+        </div>
+        <div class="cloud-map-controls">
+          <button id="cloud-map-play" class="btn" title="Play / pause animation">▶</button>
+          <input id="cloud-map-slider" type="range" min="0" max="0" value="0" title="Scrub forecast hour" />
+          <label class="cloud-res-label" title="Higher resolution = more API points + smoother detail">
+            <span class="cloud-res-title">Resolution</span>
+            <input id="cloud-map-resolution" type="range" min="0" max="3" step="1" value="1" />
+            <span id="cloud-map-resolution-name" class="cloud-res-name">Standard</span>
+          </label>
+          <span id="cloud-map-source" class="src src-loading">cloud forecast · Open-Meteo</span>
+          <button id="cloud-map-recenter" class="btn" title="Snap the map back to your location at county-level zoom">🎯 Recenter</button>
+          <button id="cloud-map-refresh" class="link">Refresh</button>
+        </div>
+      </div>
+      <div id="cloud-map" class="cloud-map">
+        <div id="cloud-map-empty" class="cloud-map-empty">Set a location above to see the cloud forecast map.</div>
+      </div>
+      <div class="cloud-map-legend">
+        <span class="legend-label" id="cloud-legend-label">Cloud cover:</span>
+        <span class="legend-swatch s-0"></span><span class="legend-tick" data-k="0">0%</span>
+        <span class="legend-swatch s-25"></span><span class="legend-tick" data-k="1">25%</span>
+        <span class="legend-swatch s-50"></span><span class="legend-tick" data-k="2">50%</span>
+        <span class="legend-swatch s-75"></span><span class="legend-tick" data-k="3">75%</span>
+        <span class="legend-swatch s-100"></span><span class="legend-tick" data-k="4">100%</span>
+        <span class="legend-hint" id="cloud-legend-hint">· your spot is the purple dot · green = clear, red = overcast</span>
+      </div>
+    </section>
+  </section>
+
+  <!-- Portrait-only hint: the slideshow stage rotates the photo 90° so it
+       reads landscape on desktop, which makes it a tall thin strip on phone
+       portrait. CSS shows this banner only under (max-width: 640px) AND
+       (orientation: portrait), so it disappears the moment the user rotates. -->
+  <div class="slideshow-portrait-hint">Rotate your phone to landscape for the slideshow view.</div>
+  <section id="slideshow" class="slideshow slideshow-row"></section>
+
+  <!-- Tonight's Best — auto-curated list of deep-sky targets currently high
+       in the sky AND resolvable on the S30 Pro. Rebuilds whenever the time
+       picker, location, or catalog changes. Empty when no good target is
+       above 30°. Click a row to scroll to that object's catalog card. -->
+  <!-- owner 2026-11-29: two rows split 2/3 : 1/3 -- the wide panels (Local Horizon, Collection) on the
+       left, Tonight's Best and Tonight's Shot List to their right -->
+  <div class="pair-row">
+    <section id="local-horizon" class="local-horizon hz-wide"></section>
+    <section id="tonights-best" class="tonights-best tb-compact"></section>
+  </div>
+  <div class="pair-row">
+    <section id="collection-stats" class="collection-stats cs-wide"></section>
+    <!-- owner 2026-12-11: Known transits take the retired Tonight's Shot List's place ("I don't use it").
+         Scheduled crossings of confirmed exoplanets a Seestar can measure, from data/science/known_transits.json;
+         weather from the app's own forecast. The location never leaves the browser. -->
+    <section id="known-transits" class="known-transits" aria-label="Known transits"></section>
+  </div>
+
+  <section class="filters">
+    <input id="search" type="search" placeholder="Search: M31, Andromeda, Crab, Helix, Jupiter…" />
+    <select id="filter-catalog">
+      <option value="all">All catalogs</option>
+      <option value="Messier">Messier</option>
+      <option value="NGC">NGC</option>
+      <option value="Stars">Stars</option>
+      <option value="Solar System">Solar system</option>
+      <option value="type:cluster">Clusters (open + globular)</option>
+      <option value="type:galaxy">Galaxies</option>
+      <option value="type:nebula">Nebulae</option>
+    </select>
+    <select id="filter-sort">
+      <option value="alt-desc">Sort: highest in sky first</option>
+      <option value="alt-asc">Sort: lowest in sky first</option>
+      <option value="rising">Sort: rising fastest first</option>
+      <option value="falling-urgency">Sort: falling — shoot now (high &amp; setting first)</option>
+      <option value="mag-asc">Sort: brightest first</option>
+      <option value="mag-desc">Sort: faintest first</option>
+      <option value="name-asc">Sort: name A→Z</option>
+      <option value="catalog">Sort: catalog order</option>
+    </select>
+    <!-- The four boolean filters were loose checkboxes out-weighing the two
+         selects beside them. They fold into one dropdown of the same height.
+         Same inputs and same ids, so every existing handler still binds. -->
+    <details class="filter-drop" id="drop-show">
+      <summary class="check">Show<span class="drop-badge" id="show-summary"></span></summary>
+      <div class="filter-drop-body">
+        <label class="check"><input id="filter-visible" type="checkbox" /> <span id="filter-visible-label">Visible now</span></label>
+        <label class="check" title="Hide deep-sky targets whose major axis projects to fewer than this many pixels at S30 Pro scale (3.6″/px). Stars and planets always pass. 0 = no filter — useful if you swap to a longer-FL scope later.">
+          Min px
+          <input id="filter-min-px" type="number" min="0" max="200" step="1" value="5" />
+        </label>
+        <label class="check"><input id="filter-photographed" type="checkbox" /> Photographed</label>
+        <label class="check" title="Show only objects that have at least one photo flagged for recapture (the ★ button in the slideshow)."><input id="filter-recapture" type="checkbox" /> ★ Flagged for recapture</label>
+      </div>
+    </details>
+
+    <!-- The dials were several times the size of everything else on the row.
+         Same widgets, behind a control of the same height, with the live
+         range in the summary so it can be read without opening it. -->
+    <details class="filter-drop filter-drop-wide" id="drop-altaz">
+      <summary class="check">🎯 <span id="altaz-summary">Alt / compass</span></summary>
+      <div class="filter-drop-body">
+        <label class="check dial-toggle" title="When ON, hide objects whose current altitude is outside the semicircle's range OR whose azimuth is outside the compass arc. When OFF, the dials are ignored and every object is shown (this is the default, so you're not surprised by below-horizon targets vanishing).">
+          <input id="filter-altaz-active" type="checkbox" />
+          Use alt/compass filters
+        </label>
+        <div class="dial-row" title="Drag the handles to set an altitude range (semicircle) and a compass arc (full circle). Enable the toggle above to apply them to Tonight's Best AND the grid. Double-click a dial to reset it.">
+          <div class="dial-widget" data-dial="alt">
+            <div class="dial-label">Altitude</div>
+            <svg class="dial-svg alt-svg" viewBox="0 0 130 76" role="img" aria-label="Altitude range">
+              <path d="M 12 64 A 53 53 0 0 1 118 64" class="dial-track"/>
+              <path id="alt-highlight" class="dial-highlight" d=""/>
+              <text x="12"  y="72" class="dial-tick" text-anchor="middle">0°</text>
+              <text x="65"  y="10" class="dial-tick" text-anchor="middle">90°</text>
+              <text x="118" y="72" class="dial-tick" text-anchor="middle">0°</text>
+              <circle id="alt-h-lo" class="dial-handle" r="5" data-handle="alt-lo"/>
+              <circle id="alt-h-hi" class="dial-handle" r="5" data-handle="alt-hi"/>
+            </svg>
+            <!-- Centered [All] button — one-click reset to the default 15–90°
+                 range. Same effect as double-clicking the semicircle, but
+                 discoverable at a glance. Absolute-positioned so it sits over
+                 the geometric middle of the SVG semicircle without disturbing
+                 the SVG viewBox math. -->
+            <button type="button" class="dial-all-btn" id="alt-all-btn"
+                    title="Reset altitude to 15°–90° (full range)">All</button>
+            <div class="dial-value"><span id="alt-value-min">15</span>°–<span id="alt-value-max">90</span>°</div>
+          </div>
+          <div class="dial-widget" data-dial="az">
+            <div class="dial-label">Compass</div>
+            <svg class="dial-svg az-svg" viewBox="0 0 100 100" role="img" aria-label="Compass azimuth range">
+              <circle cx="50" cy="50" r="42" class="dial-track"/>
+              <path id="az-highlight" class="dial-highlight" d=""/>
+              <text x="50" y="9"  class="dial-tick" text-anchor="middle">N</text>
+              <text x="93" y="53" class="dial-tick" text-anchor="middle">E</text>
+              <text x="50" y="98" class="dial-tick" text-anchor="middle">S</text>
+              <text x="7"  y="53" class="dial-tick" text-anchor="middle">W</text>
+              <circle id="az-h-from" class="dial-handle" r="5" data-handle="az-from"/>
+              <circle id="az-h-to"   class="dial-handle" r="5" data-handle="az-to"/>
+            </svg>
+            <button type="button" class="dial-all-btn" id="az-all-btn"
+                    title="Reset compass to Any→Any (full 360°)">All</button>
+            <div class="dial-value"><span id="az-value-from">Any</span>→<span id="az-value-to">Any</span></div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <span class="stats" id="stats"></span>
+  </section>
+
+  <main id="object-grid" class="grid"></main>
+  <!-- owner 2026-12-18: "there should only be maybe 50 and then left and right arrows" -->
+  <nav id="object-pager" class="obj-pager" aria-label="Card pages" hidden>
+    <button id="object-prev" class="btn obj-pager-btn" type="button" aria-label="Previous 50 cards">◀</button>
+    <span id="object-page" class="obj-pager-text" aria-live="polite"></span>
+    <button id="object-next" class="btn obj-pager-btn" type="button" aria-label="Next 50 cards">▶</button>
+  </nav>
+
+  <footer class="footer">
+    <div>New photos: connect the telescope and press <b>Deposit from Telescope</b>, then <b>Condition images</b>, in 🛠 System Actions. Want to edit one yourself? Each photo card has <b>📦 Siril</b>.</div>
+    <div>Data:
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> for weather ·
+      <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noopener">NASA JPL Horizons</a> for solar-system positions ·
+      <a href="https://github.com/mattiaverga/OpenNGC" target="_blank" rel="noopener">OpenNGC</a> (CC-BY-SA 4.0) for deep-sky ·
+      <a href="https://www.iau.org/public/themes/naming_stars/" target="_blank" rel="noopener">IAU Catalog of Star Names</a> (CC BY 4.0) for named stars ·
+      map tiles © Esri ·
+      processing pipeline: Adaptive Starloom Image Pipeline (ASIP) by Nathan Fikes.</div>
+    <div>ASIP is built on dedicated astronomy programs: <a href="https://siril.org/" target="_blank" rel="noopener">Siril</a> (registration, drizzle, SPCC colour calibration, StarNet host) · <a href="https://www.hnsky.org/astap.htm" target="_blank" rel="noopener">ASTAP</a> (plate solving) · <a href="https://www.graxpert.com/" target="_blank" rel="noopener">GraXpert</a> (AI denoise) · <a href="https://www.starnetastro.com/" target="_blank" rel="noopener">StarNet</a> (star removal) · star colours from <a href="https://www.cosmos.esa.int/gaia" target="_blank" rel="noopener">ESA Gaia DR3</a> (processed by DPAC) · and <a href="https://www.astropy.org/" target="_blank" rel="noopener">Astropy</a>, <a href="https://numpy.org/" target="_blank" rel="noopener">NumPy</a>, <a href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a>, <a href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a>.</div>
+  </footer>
+
+  <!-- Per-image color-channel and curve adjustments. The image's CSS `filter`
+       chains these inline filter primitives, and each <feFunc*> / matrix is
+       mutated live by the playground sliders. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="image-fx" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceGraphic" result="curve">
+          <feFuncR id="fx-r" type="gamma" amplitude="1" exponent="1" offset="0" />
+          <feFuncG id="fx-g" type="gamma" amplitude="1" exponent="1" offset="0" />
+          <feFuncB id="fx-b" type="gamma" amplitude="1" exponent="1" offset="0" />
+        </feComponentTransfer>
+        <feColorMatrix id="fx-channels" in="curve" type="matrix"
+          values="1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 1 0" />
+      </filter>
+    </defs>
+  </svg>
+  <script src="transit_planner.js?v=3"></script>
+  <script src="filter_advice.js?v=1"></script>
+  <script src="night_planner.js?v=10"></script>
+  <script src="dome_screen.js?v=5"></script>
+  <script src="sky_plan.js?v=4"></script>
+  <script src="seestar_qr.js?v=5"></script>
+  <script src="science_calendar.js?v=2"></script>
+  <script src="science_lab.js?v=1"></script>
+  <script src="headline.js?v=1"></script>
+  <script src="app.js?v=235"></script>
+  <script src="pipeline_nodes.js?v=126"></script>
+  <script src="renders_browser.js?v=31"></script>
+  <script src="pipeline_compare.js?v=14"></script>
+</body>
+</html>

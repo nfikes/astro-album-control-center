@@ -1,0 +1,10 @@
+{
+ "rule": {
+  "p10_min": 0.85,
+  "zp_band": 0.05,
+  "zp_scatter": 0.03,
+  "twilight_mag": 0.15,
+  "source": "siril/<id>/output/<id>_cloud.json + data/science/sky_<id>.json"
+ },
+ "targets": {}
+}

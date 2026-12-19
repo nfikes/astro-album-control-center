@@ -1,0 +1,136 @@
+# ============================================================================
+# presets/cluster.yaml — globular / open cluster preset.
+# Extends base.yaml; overrides denoise strength + cluster-specific gate slack.
+# ============================================================================
+
+extends: base.yaml
+
+stages:
+  denoise:
+    # Iter 39A hypothesis validated: less upstream denoise → fewer puddles
+    strength: 0.10
+  finish:
+    # cluster_finish.py env-var overrides. When the tuning engine adjusts
+    # these, they get injected as environment variables at finish-stage
+    # invocation time (cluster_finish.py reads them via _env_float()).
+    env:
+      # ROLLBACK (Jul-2026 late) — the synth-chroma + vibrancy-boost
+      # stack was producing olive/green tinted skies (both Cb and Cr
+      # < 0.5 = simultaneous yellow + cyan = green). Root cause: star
+      # gaussians' tails leaked into sky pixels, giving them partial
+      # star_protect > 0. That both starved the sky of neutralization
+      # AND fed it a chroma boost, amplifying residual green.
+      # Reverting to legacy chroma path (median+gauss+dark-sky-neutralize)
+      # which produced clean-sky output for months. Keeping the star
+      # feather fix (0.4) since it doesn't affect sky.
+      LEGACY_CHROMA_SMOOTH:  "1"    # re-enabled
+      STAR_BG_BM3D_SIGMA:    "0.060"
+      STAR_MASK_SIZE:        "5"
+      STAR_MASK_MIN_HEIGHT:  "0.012"
+      WARM_MULT_R:           "1.10"
+      WARM_MULT_G:           "1.00"
+      WARM_MULT_B:           "0.90"
+      SATURATION_BOOST:      "1.00"
+      ABOVE_SKY_BOOST:       "1.0"    # disabled by default
+      ABOVE_SKY_FLOOR:       "0.20"
+      FILMIC_ENABLED:        "0"
+      # Post-boost BM3D pass was the redundant third denoise on sky Y.
+      # Removing it dropped ACF(1) from 0.89 → target ~0.65 (bench 0.61).
+      # See image_design_intent.md: "keep noise low but do not scrub to zero".
+      BM3D_POST_SIGMA:       "0"
+      # Sweep found bilateral interpolation regressed puddle_area at every
+      # sigma tested (0.6-1.5). Keep off; rely on BM3D_TEXTURE_MIX for
+      # the natural-noise character instead.
+      POST_INTERP_SIGMA:     "0"
+      # After grey_opening residual was replaced with real natural noise
+      # (Y - gaussian_filter(Y, σ=2)), MIX no longer needs to be high —
+      # the natural-noise term only affects subpixel scales (1-4 px)
+      # which the puddle detector can't see anyway. Zero to keep the
+      # bg_denoised layer clean; heavy BM3D above handles smoothing.
+      BM3D_TEXTURE_MIX:      "0.00"
+      # Synthetic gaussian brightness modulation — final step. Detects
+      # every star, builds an idealized flat-sky + geometric-star
+      # template (constant PSF width, additive overlap), and blends
+      # the real image toward it by F. Flattens sky waves while
+      # preserving star geometry.
+      #   F=0.30 → mild flattening
+      #   F=0.50 → half-strength (recommended)
+      #   F=1.00 → pure synthetic (plastic-looking)
+      SYNTH_MODULATION_F:    "0.00"     # OFF — synth-modulation was source of regression
+      # Star brighten — additive gaussian at each detected star. Peak
+      # gets +strength × its own height, spread by PSF. v5 config chosen
+      # after A/B testing: mild strength (0.10) with wide PSF (3.0) for
+      # subtle glow, tight detection thresholds to keep noise peaks out.
+      STAR_BRIGHTEN_STRENGTH: "0.10"
+      STAR_BRIGHTEN_PSF:      "3.0"
+      STAR_BRIGHTEN_MIN_Y:    "0.30"
+      STAR_BRIGHTEN_MIN_PROM: "0.08"
+      # Post-brighten sky denoise. Pulls the mild noise lift the star
+      # gaussians introduced (each star's tail adds slight sky brightness).
+      # BM3D on Y, blended into sky-only pixels (Y<mask) — stars & cluster
+      # core pass through untouched. 27% noise reduction at σ=0.030.
+      POST_BRIGHTEN_BM3D_SIGMA: "0.030"
+      POST_BRIGHTEN_MASK_Y:     "0.20"
+      # PSF width (2D gaussian σ, pixels). Physical stars share one PSF
+      # set by optics + seeing; 2.0 matches typical for this data.
+      SYNTH_PSF_SIGMA:       "2.0"
+      # False-star rejection: reject candidates whose height doesn't
+      # exceed local sky mean by ≥ K·local_sky_σ. Set to 8σ (up from 5)
+      # after false-star audit showed 100K+ detections in short-exposure
+      # M10 data — most were noise blobs surviving the loose 5σ gate.
+      SYNTH_REJECT_K:        "8.0"
+      # Initial-detection thresholds. Tightened from 0.12/0.012 defaults
+      # so we start with fewer candidates in the first place — no amount
+      # of downstream rejection fixes a too-loose front end.
+      SYNTH_MIN_Y:           "0.15"
+      SYNTH_MIN_PROM:        "0.025"
+      # PSF is auto-measured from bright isolated stars in the input;
+      # a small bloom margin makes the synth slightly wider than natural
+      # so the F-blend doesn't visibly shrink the star field. AUTO=0 to
+      # force SYNTH_PSF_SIGMA below instead.
+      SYNTH_PSF_AUTO:        "1"
+      SYNTH_PSF_BLOOM:       "1.5"    # up from 0.6 — wider synth gaussians so stars bloom
+      # Per-star F protection strength. 1.0 = raw star passes through
+      # untouched (same size as natural). Below 1.0 lets some synth
+      # blend in at star positions, actively widening them into
+      # bloomed points. 0.5 = 50% protection = noticeable widening.
+      SYNTH_STAR_F_PROTECT_MAX: "0.55"
+      # Star vibrancy boost — multiply chroma deviation from neutral by
+      # (1 + boost·star_mask). Sky stays neutral; star colors get more pop.
+      SYNTH_STAR_SAT_BOOST:  "0.00"     # OFF — was amplifying sky color contamination
+      # Cluster-glow protection. Globulars are packed masses of
+      # unresolved stars — their SUM produces a diffuse envelope that
+      # the per-star synth misses. Without this, F blends the glow
+      # toward the flat sky and crushes it. AUTO=1 finds the cluster
+      # via broad-luminance peak; RADIUS is the mask half-width; PROTECT
+      # is the F attenuation at the core (0.85 → F drops to 15% of base).
+      SYNTH_CLUSTER_AUTO:    "1"
+      SYNTH_CLUSTER_RADIUS:  "300"
+      SYNTH_CLUSTER_PROTECT: "0.85"
+      # Chroma modulation. Uses the same synth as a star-protection
+      # mask: push sky pixels toward measured average sky chroma while
+      # leaving star centers alone. Kills color mottling in the sky
+      # (teal/green blotches) without desaturating stars.
+      #   F=0.30 → mild sky-neutralization
+      #   F=0.50 → half-strength
+      #   F=1.00 → sky is uniform mean-color (only star pixels keep hue)
+      SYNTH_CHROMA_F:        "0.00"     # OFF — legacy chroma path handles sky
+      # Synth-value at which star-protection reaches 1.0. Lower =
+      # tighter protection around stars (halos also protected). Higher =
+      # only bright cores protected. 0.05 protects the visible halo.
+      SYNTH_CHROMA_PROTECT:  "0.05"
+
+gates:
+  # blotch_gate (rebuilt Jul-2026) is the primary blotchiness check.
+  # Score is (1 - CoV_of_local_sigma) * 100. Bench reads ~35, current
+  # winning config C reads ~35, tessellated D reads ~57.
+  blotch_gate:
+    max_score: 42.0     # allow small margin over bench (~35)
+  # puddle_gate kept for legacy but demoted — proven to have false
+  # negatives on tessellation. Threshold relaxed since blotch_gate is
+  # now doing the real work.
+  puddle_gate:
+    max_puddle_area_frac:   0.20
+    max_largest_puddle_px:  4000
+
+# auto_retry rules inherited from base

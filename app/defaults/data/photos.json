@@ -1,0 +1,16 @@
+{
+ "byObject": {
+  "M31": [
+   {
+    "path": "photos/M 31_2026-12-01_conditioned.jpg",
+    "filename": "M 31_2026-12-01_conditioned.jpg",
+    "tags": [],
+    "date": "2026-12-01",
+    "device": "conditioned",
+    "conditionedBy": "ASIP 3.0.0"
+   }
+  ]
+ },
+ "unmatched": [],
+ "total": 1
+}
