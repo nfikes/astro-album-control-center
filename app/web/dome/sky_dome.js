@@ -3605,6 +3605,7 @@
       gl.uniform4f(gpCol, OV[0], OV[1], OV[2], OV[3] * chromeAlpha);
       gl.drawArrays(gl.LINES, 0, s.outline.length / 3);
     }
+    superDraw(gpPos, gpCol);
 
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
@@ -3632,6 +3633,76 @@
     // camera flight redraws every display frame itself, so it is not doubled
     // here — the opening used to draw from its own loop AND from schedule().
     if (!flying && introActive()) schedule();
+  }
+
+  /* App only (owner 2026-12-19): SUPER TARGETS, neighborhood frames placed in the dome that the planner tiles over many
+   * nights ("in the dome I position a yellow frame ... recognized in the system as a super target"). The app hands the
+   * dome window.DOME_SUPER = [{ name, c, r, u, hwRad, hhRad }] (the capture region's own terms) and calls
+   * SkyDome.redraw(); the website never sets it, so its dome draws nothing here. */
+  const SUPER_RGBA = [1.0, 0.72, 0.0, 1.0], SUPER_DEL_RGBA = [1.0, 0.22, 0.18, 1.0], SUPER_RING = 4 * 24 * 2;
+  let superBuf = null, superKey = "", superVerts = 0;
+  function superDraw(gpPos, gpCol) {
+    const list = Array.isArray(window.DOME_SUPER) ? window.DOME_SUPER : [];
+    const key = JSON.stringify(list);
+    if (key !== superKey) {
+      superKey = key;
+      const v = [];
+      for (const s of list) {
+        const tx = Math.tan(s.hwRad), ty = Math.tan(s.hhRad), K = 24, ring = [];
+        for (let k = 0; k < 4 * K; k++) {
+          const e = Math.floor(k / K), t = (k % K) / K;
+          const xy = e === 0 ? [-tx + 2 * tx * t, -ty] : e === 1 ? [tx, -ty + 2 * ty * t] : e === 2 ? [tx - 2 * tx * t, ty] : [-tx, ty - 2 * ty * t];
+          ring.push(norm3(add3(add3(s.c, mul3(s.r, xy[0])), mul3(s.u, xy[1]))));
+        }
+        ring.forEach((a, i) => { v.push(...a, ...ring[(i + 1) % ring.length]); });
+      }
+      if (!superBuf) superBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, superBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+      superVerts = v.length / 3;
+    }
+    if (!superVerts) return;
+    gl.bindBuffer(gl.ARRAY_BUFFER, superBuf);
+    gl.vertexAttribPointer(gpPos, 3, gl.FLOAT, false, 0, 0);
+    for (let i = 0; i * SUPER_RING < superVerts; i++) {
+      const C = i === superHover ? SUPER_DEL_RGBA : SUPER_RGBA;
+      gl.uniform4f(gpCol, C[0], C[1], C[2], C[3] * chromeAlpha);
+      gl.drawArrays(gl.LINES, i * SUPER_RING, SUPER_RING);
+    }
+  }
+  // the saved frame under a screen point (the smallest, when frames overlap), or -1
+  function superHit(x, y) {
+    const list = Array.isArray(window.DOME_SUPER) ? window.DOME_SUPER : [];
+    const d = dirAt(x, y);
+    let best = -1, area = Infinity;
+    list.forEach((s, i) => {
+      const z = dot3(d, s.c), tx = Math.tan(s.hwRad), ty = Math.tan(s.hhRad);
+      if (z > 1e-6 && Math.abs(dot3(d, s.r) / z) <= tx && Math.abs(dot3(d, s.u) / z) <= ty && tx * ty < area) { best = i; area = tx * ty; }
+    });
+    return best;
+  }
+  function superHoverAt(e) {
+    const h = capOn && capKind === "super" && e.shiftKey ? superHit(e.clientX, e.clientY) : -1;
+    if (h !== superHover) { superHover = h; canvas.style.cursor = h >= 0 ? "pointer" : "grab"; schedule(); }
+  }
+  async function superDelete(i) {
+    const s = (Array.isArray(window.DOME_SUPER) ? window.DOME_SUPER : [])[i];
+    if (!s || typeof window.domeDeleteSuperTarget !== "function") return;
+    superHover = -1;
+    const r = await window.domeDeleteSuperTarget(s.id).catch((e) => ({ ok: false, error: String((e && e.message) || e) }));
+    capStatus(r && r.ok ? (domeJa() ? `削除しました: ${s.name}` : `Deleted super target: ${s.name}`)
+                        : `${domeJa() ? "削除できませんでした" : "Not deleted"}: ${(r && r.error) || "?"}`, !(r && r.ok));
+    schedule();
+  }
+
+  async function capSaveSuper() {
+    const reg = capRegion();
+    if (!reg || capBusy || typeof window.domeSaveSuperTarget !== "function") return;
+    const r = await window.domeSaveSuperTarget({ region: { c: Array.from(reg.c), r: Array.from(reg.r), u: Array.from(reg.u), hwRad: reg.hw, hhRad: reg.hh } })
+      .catch((e) => ({ ok: false, error: String((e && e.message) || e) }));
+    capStatus(r && r.ok ? (domeJa() ? `スーパーターゲットとして保存しました: ${r.name}` : `Saved as a super target: ${r.name} — plan it in the night planner's Sky dome panel`)
+                        : `${domeJa() ? "保存できませんでした" : "Not saved"}: ${(r && r.error) || "?"}`, !(r && r.ok));
+    schedule();
   }
 
   function schedule() {
@@ -3719,6 +3790,15 @@
   let capP1 = null;
   let capP2 = null;
   let capP3 = null;
+  /* App only (owner 2026-12-19): "make the super target capture a mode instead of using the main capture mode ... That
+   * way we can control what goes on." The same three-handle frame under its own button (made only where the app hands
+   * the dome window.domeSaveSuperTarget), with the guides but without Snap shot. Both modes can latch the frame to an aspect
+   * ratio (owner: "I need a way to latch the snap shot square to a certain aspect ratio"); a super target starts at
+   * 3:2, the 18x12 print format. In Super Target mode Shift-click deletes a saved frame (it turns red under Shift). */
+  let capKind = "capture";
+  const CAP_ASPECTS = [["Free", 0], ["3:2", 3 / 2], ["4:3", 4 / 3], ["5:4", 5 / 4], ["16:9", 16 / 9], ["2:1", 2], ["1:1", 1]];
+  const capAspect = { capture: 0, super: 3 / 2 };
+  let superHover = -1;
   let capDragHandle = 0;      // 1, 2 or 3 while a handle is being dragged
   let capBusy = false;
   let capFB = null, capTex = null, capW = 0, capH = 0;
@@ -4565,6 +4645,7 @@
         poly.setAttribute("points", pts.map(local)
           .map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" "));
       }
+      poly.style.stroke = capKind === "super" ? "rgb(255,184,0)" : "";
     }
     capUpdateGuide(reg, local);
     const handles = [[capEls.hA, capP1], [capEls.hB, capP2],
@@ -4630,13 +4711,14 @@
     const reg = capRegion();
     if (capEls.panel) capEls.panel.hidden = !capOn;
     if (capEls.toggle) {
-      capEls.toggle.classList.toggle("is-on", capOn);
-      capEls.toggle.setAttribute("aria-pressed", capOn ? "true" : "false");
+      const capOnCap = capOn && capKind === "capture";
+      capEls.toggle.classList.toggle("is-on", capOnCap);
+      capEls.toggle.setAttribute("aria-pressed", capOnCap ? "true" : "false");
       // The button says what pressing it will DO, not what mode you are in —
       // with Snap shot and Clear sitting under it, a label naming the state
       // reads as a third action.
-      capEls.toggle.textContent = dt(capOn ? "Exit Mode" : "Capture Mode");
-      const t = dt(capOn ? "Leave custom capture"
+      capEls.toggle.textContent = dt(capOnCap ? "Exit Mode" : "Capture Mode");
+      const t = dt(capOnCap ? "Leave custom capture"
                          : "Custom capture — frame your own photograph");
       capEls.toggle.title = t;
       capEls.toggle.setAttribute("aria-label", t);
@@ -4645,6 +4727,7 @@
     // are on the Snap shot button's tooltip now: the readout was more text
     // over the sky, and computing the count meant walking every frame on
     // each pointer move.
+    capModeControls(reg);
     if (capEls.snap) {
       capEls.snap.disabled = !reg || capBusy;
       capEls.snap.title = reg
@@ -4745,14 +4828,105 @@
     }
   }
 
+  /* The aspect latch (both modes) and the Super Target mode's own controls. Made here, not in the page, so an older
+   * gallery.html still works and the website gets the latch but never the super-target controls. */
+  function capModeControls(reg) {
+    if (!capEls.panel || !capEls.snap || typeof capEls.snap.insertAdjacentElement !== "function") return;
+    const app = typeof window.domeSaveSuperTarget === "function", sup = capOn && capKind === "super";
+    if (!capEls.aspect) {
+      const s = document.createElement("select");
+      s.id = "dome-cap-aspect";
+      s.className = "dome-cap-btn";
+      s.title = domeJa() ? "縦横比を固定" : "Latch the frame to an aspect ratio";
+      s.innerHTML = CAP_ASPECTS.map(([k, v]) => `<option value="${v}">${k === "Free" ? (domeJa() ? "自由" : "Free") : k}</option>`).join("");
+      s.addEventListener("change", () => { capAspect[capKind] = Number(s.value) || 0; capLatch(0); capUpdateUI(); schedule(); });
+      capEls.snap.insertAdjacentElement("beforebegin", s);
+      capEls.aspect = s;
+    }
+    capEls.aspect.value = String(capAspect[capKind] || 0);
+    if (app && !capEls.superBtn) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.id = "dome-cap-super";
+      b.className = capEls.snap.className;
+      b.textContent = domeJa() ? "保存" : "Save super target";
+      b.title = "Keep this frame as a super target: the night planner tiles it with panels over as many nights as it takes";
+      b.addEventListener("click", () => capSaveSuper());
+      capEls.snap.insertAdjacentElement("afterend", b);
+      capEls.superBtn = b;
+      const z = document.createElement("span");
+      z.id = "dome-cap-size";
+      z.className = "dome-cap-size";
+      b.insertAdjacentElement("afterend", z);
+      capEls.size = z;
+    }
+    if (app && capEls.toggle && !capEls.superToggle) {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.id = "dome-super-toggle";
+      t.className = capEls.toggle.className;
+      t.addEventListener("click", () => capToggleKind("super"));
+      capEls.toggle.insertAdjacentElement("beforebegin", t);
+      capEls.superToggle = t;
+    }
+    const show = (el, on) => { if (el) el.style.display = on ? "" : "none"; };
+    show(capEls.snap, !sup); show(capEls.helpBtn, !sup);                // the guides serve both (owner 12-19: "Super targets should get the guide lines too")
+    show(capEls.superBtn, sup); show(capEls.size, sup);
+    if (capEls.superToggle) {
+      capEls.superToggle.classList.toggle("is-on", sup);
+      capEls.superToggle.setAttribute("aria-pressed", sup ? "true" : "false");
+      capEls.superToggle.textContent = sup ? dt("Exit Mode") : (domeJa() ? "スーパーターゲット" : "Super Target");
+      capEls.superToggle.title = sup ? "Leave Super Target mode"
+        : "Super Target mode: place a big frame the night planner tiles with panels over many nights (Shift-click a saved frame to delete it)";
+    }
+    if (capEls.superBtn) capEls.superBtn.disabled = !reg || capBusy;
+    if (capEls.size) capEls.size.textContent = reg ? `${(2 * Math.tan(reg.hw) / DEG).toFixed(1)}° × ${(2 * Math.tan(reg.hh) / DEG).toFixed(1)}°` : "";
+  }
+
+  function capToggleKind(kind) {
+    if (capOn && capKind === kind) { capSetMode(false); return; }
+    capKind = kind;
+    superHover = -1;
+    capSetMode(true);
+    if (kind === "super") capStatus(domeJa() ? "枠を置いて保存。Shift+クリックで保存した枠を削除。"
+                                             : "Place the frame and save it. Shift-click a saved frame to delete it.");
+  }
+
+  /* Hold the frame to the latched aspect: the width along the P1-P2 edge over the height, measured as the capture is
+   * (tangent plane at the region's own centre, capRegion). Dragging the height handle moves the width to match; any
+   * other change moves the height. A few passes, because the centre moves with the height. */
+  function capLatch(moved) {
+    const R = capAspect[capKind];
+    if (!R || !capP1 || !capP2 || !capP3) return;
+    for (let it = 0; it < 6; it++) {
+      const reg = capRegion();
+      if (!reg) return;
+      const actual = Math.tan(reg.hw) / Math.tan(reg.hh);
+      if (Math.abs(actual / R - 1) < 2e-4) return;
+      const m = norm3(add3(capP1, capP2));
+      let r = add3(capP2, mul3(m, -dot3(capP2, m)));
+      if (Math.hypot(r[0], r[1], r[2]) < 1e-9) return;
+      r = norm3(r);
+      const n0 = norm3(cross3(r, m)), z2 = dot3(capP2, m), z3 = dot3(capP3, m);
+      if (z2 <= 1e-6 || z3 <= 1e-6) return;
+      if (moved === 3) {
+        const k = Math.abs(dot3(capP2, r) / z2) * R / actual;
+        capP1 = norm3(add3(m, mul3(r, -k)));
+        capP2 = norm3(add3(m, mul3(r, k)));
+      } else {
+        capP3 = norm3(add3(m, mul3(n0, dot3(capP3, n0) / z3 * actual / R)));
+      }
+    }
+  }
+
   function capSetMode(on) {
     capOn = !!on;
-    if (!capOn) { capStatus(""); capShowHelp(false); }
+    if (!capOn) { capStatus(""); capShowHelp(false); superHover = -1; }
     // Pressing Capture always puts a fresh rectangle in the middle of what
     // is currently on screen. Keeping the previous one sounds tidier and is
     // not: after panning somewhere else it is off-screen, and pressing the
     // button appears to do nothing at all.
-    else { capDefaultRegion(); setMenu(true); }
+    else { capDefaultRegion(); capLatch(0); setMenu(true); }
     // No crosshair: nothing is drawn by dragging the sky any more, and a
     // crosshair over a frame that can still be clicked is a lie about what
     // the pointer does.
@@ -4801,6 +4975,7 @@
     if (capDragHandle === 1) capP1 = d;
     else if (capDragHandle === 2) capP2 = d;
     else capP3 = d;
+    capLatch(capDragHandle);
     capUpdateUI();
     schedule();
     return true;
@@ -5617,6 +5792,10 @@
       // Capture mode owns single-pointer presses: they draw and drag the
       // region. Two fingers still pinch, so the view can be framed without
       // leaving the mode.
+      if (e.shiftKey && capOn && capKind === "super" && pointers.size === 0) {
+        const i = superHit(e.clientX, e.clientY);
+        if (i >= 0) { superDelete(i); return; }
+      }
       if (capOn && pointers.size === 0 && capPointerDown(e)) {
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
         pointers.set(e.pointerId, [e.clientX, e.clientY]);
@@ -5639,6 +5818,7 @@
       // After the pinch branch would be wrong (the region has to track the
       // finger), but a SECOND finger still belongs to the view: capture
       // only claims the move while exactly one pointer is down.
+      superHoverAt(e);
       if (pointers.size < 2 && capPointerMove(e)) return;
       if (pointers.size === 2 && pinchStart > 0) {
         const [a, b] = [...pointers.values()];
@@ -5786,7 +5966,10 @@
     capEls.guide  = id("dome-cap-guide");
     capEls.guideBtn = id("dome-cap-guide-btn");
     if (capEls.toggle) {
-      capEls.toggle.addEventListener("click", () => capSetMode(!capOn));
+      capEls.toggle.addEventListener("click", () => capToggleKind("capture"));
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "Shift" && superHover >= 0) { superHover = -1; canvas.style.cursor = "grab"; schedule(); }
+      });
     }
     if (capEls.snap)  capEls.snap.addEventListener("click", () => capSnap());
     if (capEls.clear) capEls.clear.addEventListener("click", () => capClear());
@@ -6478,6 +6661,7 @@
 
   window.SkyDome = {
     open, close, toggle, applyLang,
+    redraw: () => schedule(),
     isOpen: () => opened,
     /* Custom capture, exposed so the album can drive it and a harness can
      * check the geometry without a pointer. `captureRegion` reports the
@@ -6485,7 +6669,11 @@
      * and the frames that fall inside it — rather than the screen
      * rectangle it was drawn with, which is not what gets rendered. */
     capture: {
-      mode: (on) => (on === undefined ? capOn : (capSetMode(on), capOn)),
+      mode: (on, kind) => { if (on === undefined) return capOn; if (kind) capKind = kind; capSetMode(on); return capOn; },
+      kind: () => capKind,
+      aspect: (r) => { if (r !== undefined) { capAspect[capKind] = Number(r) || 0; capLatch(0); capUpdateUI(); schedule(); } return capAspect[capKind]; },
+      superHit: (x, y) => superHit(x, y),
+      superDelete: (i) => superDelete(i),
       /* Set the region from three sky directions, the same thing the three
        * handles produce: p1 and p2 are the ends of one edge, p3 sets the
        * height by its perpendicular distance from that edge. Unit vectors.

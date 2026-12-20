@@ -4970,9 +4970,28 @@ html.pipe-open .rb-win { inset: calc(2vh + 40px) 2vw 2vh 2vw; zoom: calc(1 / var
 body.np-fullscreen { overflow: hidden; }
 .np-head {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
-  padding-bottom: 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+  padding-bottom: 6px; margin-bottom: 6px;
 }
 .np-title { font-weight: 700; font-size: 15px; margin-right: 4px; }
+/* owner 12-20 "clustered and disorganized": the plan's rules on their own quieter line under the night and the actions */
+.np-rules {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -2px 0 10px; padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.np-rules-label { color: var(--ink-mute); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.np-rules select, .np-head select {
+  background: var(--bg-3); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; font: inherit;
+}
+.np-sky-ctl { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; font-size: 12px; }
+.np-sky-ctl select { background: var(--bg-3); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; font: inherit; }
+.np-sky-more, .np-tl-more {
+  border: 1px solid var(--line); background: var(--bg-3); color: var(--ink-dim); border-radius: 6px; padding: 3px 9px;
+  cursor: pointer; font: inherit; font-size: 11px;
+}
+.np-sky-more { display: block; margin: 6px auto 0; }
+.np-sky-more:hover, .np-tl-more:hover { border-color: var(--accent); color: var(--ink); }
+.np-timeline-head .np-tl-legend { display: inline-flex; margin: 0 0 0 12px; vertical-align: middle; }
+.np-timeline-col .np-sky { max-width: 760px; margin-top: 16px; }
 .np-time { display: inline-flex; align-items: center; gap: 4px; color: var(--ink-dim); font-size: 12px; }
 .np-time input {
   background: var(--bg-3); color: var(--ink); border: 1px solid var(--line);
@@ -5059,6 +5078,9 @@ body.np-fullscreen { overflow: hidden; }
 .np-hz-active { background: var(--bg-3); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; font-size: 12px; padding: 2px 6px; }
 .np-hz-svg { display: block; width: 100%; max-width: 360px; height: auto; }
 .np-hz-track polyline { fill: none; stroke-width: 2.2; stroke-linecap: round; }
+/* tonight's sky dome frames on the plan's obstruction chart (owner 12-20), amber for a super target's */
+.np-hz-dome polygon { fill: rgba(125, 211, 252, 0.16); stroke: rgba(125, 211, 252, 0.9); stroke-width: 0.7; stroke-linejoin: round; }
+.np-hz-dome.np-hz-super polygon { fill: rgba(255, 184, 0, 0.14); stroke: rgba(255, 184, 0, 0.9); }
 .np-hz-track text { font-size: 8px; font-weight: 700; fill: var(--ink); }
 .np-hz-ircut polyline { stroke: rgba(154, 163, 199, 0.95); }
 .np-hz-ircut circle { fill: rgba(154, 163, 199, 0.95); }
@@ -5074,6 +5096,9 @@ body.np-fullscreen { overflow: hidden; }
 
 /* Horizon dial: ceiling layer + typed window preview */
 .hz-ceiling-wedge { fill: rgba(183, 148, 246, 0.22); stroke: rgba(183, 148, 246, 0.55); stroke-width: 0.6; }
+/* owner 12-20: the trees' buffer line (the plan keeps above it; the house keeps its drawn line) */
+.hz-tree-buffer { fill: none; stroke: rgba(74, 222, 128, 0.95); stroke-width: 1.3; stroke-dasharray: 3 2; stroke-linejoin: round; }
+.np-sw-trees { background: rgba(74, 222, 128, 0.95); }
 .hz-window-preview { fill: rgba(74, 222, 128, 0.18); stroke: rgba(74, 222, 128, 0.8); stroke-width: 0.9; stroke-dasharray: 3 2; }
 .hz-sw-ceiling { background: rgba(183, 148, 246, 0.45); border: 1px solid rgba(183, 148, 246, 0.8); }
 .hz-sw-window { background: rgba(74, 222, 128, 0.25); border: 1px dashed rgba(74, 222, 128, 0.9); }

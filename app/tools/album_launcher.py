@@ -122,10 +122,38 @@ _singleton_sock = None    # module-level so it is never garbage-collected
 BAR_CELLS = 24
 
 
-def bar_text(pct: int, text: str) -> str:
-    """The loading bar as text for the splash strip (Consolas: both block glyphs are one cell wide)."""
-    k = max(0, min(BAR_CELLS, round(pct / 100 * BAR_CELLS)))
-    return "\u2588" * k + "\u2591" * (BAR_CELLS - k) + f"  {pct:3d}%  {text}"
+def bar_text(pct: int, text: str, detail: str = "") -> str:
+    """The splash's one line, "percent|step|detail": its script (album_launcher.spec) draws the bar, the percentage,
+    the step beside the bar and the detail under it. One line only, so no newline or bar reaches it."""
+    clean = lambda s: " ".join(str(s).replace("|", "/").split())[:110]
+    return f"{max(0, min(100, int(pct)))}|{clean(text)}|{clean(detail)}"
+
+
+class SplashLines:
+    """Stands in for stdout while a repo script runs: each line it prints becomes the splash's detail (at most five a
+    second), and the bar creeps from lo toward hi as lines arrive."""
+    def __init__(self, step: str, lo: int, hi: int, first: str):
+        self.step, self.lo, self.hi, self.n, self.buf, self.t = step, lo, hi, 0, "", 0.0
+        self.under = sys.stdout
+        splash(bar_text(lo, step, first))
+
+    def write(self, s: str) -> int:
+        if self.under is not None:
+            try:
+                self.under.write(s)
+            except Exception:
+                pass
+        self.buf += s
+        while "\n" in self.buf:
+            line, self.buf = self.buf.split("\n", 1)
+            if line.strip() and time.time() - self.t > 0.2:
+                self.n += 1
+                self.t = time.time()
+                splash(bar_text(min(self.hi, self.lo + 3 * self.n), self.step, line.strip()))
+        return len(s)
+
+    def flush(self) -> None:
+        pass
 
 
 def quiet_webview_focus() -> None:
@@ -149,6 +177,91 @@ def quiet_webview_focus() -> None:
 
     form.on_shown = on_shown
     form._album_quiet = True
+
+
+def centre_splash() -> None:
+    """Owner 2026-12-19: "you can have the splash appear in the middle of the screen and you don't need it on the side".
+    The bootloader (the parent process) centres its splash on what its Tk takes for the screen; this moves it to the
+    middle of the work area of the monitor the pointer is on, where the user is looking. Nothing moves when it is
+    already there."""
+    if os.name != "nt" or not getattr(sys, "frozen", False):
+        return
+    try:
+        import ctypes
+        import ctypes.wintypes as wt
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [("cbSize", wt.DWORD), ("rcMonitor", wt.RECT), ("rcWork", wt.RECT), ("dwFlags", wt.DWORD)]
+        u = ctypes.windll.user32
+        mine = (os.getpid(), os.getppid())
+        found = []
+
+        @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
+        def each(h, _):
+            pid = wt.DWORD()
+            u.GetWindowThreadProcessId(h, ctypes.byref(pid))
+            if pid.value in mine and u.IsWindowVisible(h):
+                r = wt.RECT()
+                u.GetWindowRect(h, ctypes.byref(r))
+                if 500 <= r.right - r.left <= 1400 and 250 <= r.bottom - r.top <= 900:     # the 840 x 450 splash
+                    found.append((h, r))
+            return True
+        u.EnumWindows(each, 0)
+        pt = wt.POINT()
+        u.GetCursorPos(ctypes.byref(pt))
+        mi = MONITORINFO()
+        mi.cbSize = ctypes.sizeof(mi)
+        if not u.GetMonitorInfoW(u.MonitorFromPoint(pt, 2), ctypes.byref(mi)):          # MONITOR_DEFAULTTONEAREST
+            return
+        work = mi.rcWork
+        for h, r in found:
+            w, ht = r.right - r.left, r.bottom - r.top
+            x = work.left + max(0, (work.right - work.left - w) // 2)
+            y = work.top + max(0, (work.bottom - work.top - ht) // 2)
+            if abs(x - r.left) > 2 or abs(y - r.top) > 2:
+                u.SetWindowPos(h, 0, x, y, 0, 0, 0x0001 | 0x0004 | 0x0010)              # NOSIZE | NOZORDER | NOACTIVATE
+    except Exception:
+        pass
+
+
+# what the album page holds so far, read from the page itself (no place: only whether it has one)
+PAGE_FACTS = """(() => { const o = {};
+  try { o.cat = ((CATALOG && CATALOG.objects) || []).length; } catch (e) {}
+  try { o.objs = Object.keys((PHOTOS && PHOTOS.byObject) || {}).length; } catch (e) {}
+  try { o.loc = state.lat != null; o.wx = !!(state.weather && state.weatherFor); o.err = state.weatherError || "";
+        o.src = state.weatherSource || ""; } catch (e) {}
+  return JSON.stringify(o); })()"""
+
+
+def album_ready(win, wait_s: float = 25.0) -> None:
+    """Owner 2026-12-19: "the splash can wait until the weather loads in before it opens the app". The page has an
+    answer from the weather server (a forecast, or the reason there is none: state.weatherError), or wait_s passed.
+    Meanwhile the splash says what the page has loaded so far."""
+    t0 = time.time()
+    last = None
+    while time.time() - t0 < wait_s:
+        try:
+            raw = win.evaluate_js(PAGE_FACTS)
+            o = json.loads(raw) if isinstance(raw, str) else {}
+        except Exception:
+            o = {}
+        album = f"Album: {o.get('cat', 0):,} catalogue objects, {o.get('objs', 0):,} with photos"
+        if o.get("wx") or o.get("err"):
+            done = f"forecast in from {o.get('src') or 'the forecast server'}" if o.get("wx") else f"no forecast: {o.get('err')}"
+            splash(bar_text(100, "Ready", f"{album}  ·  Weather: {done}"))
+            time.sleep(0.5)                              # the forecast's paint, and a moment to read it
+            return
+        if not o.get("cat"):
+            msg = (85, "Loading the album page…", "Reading the catalogue and the photo list")
+        elif not o.get("loc"):
+            msg = (90, "Finding your location…", f"{album}  ·  Weather waits for the location")
+        else:
+            msg = (min(99, 93 + int(time.time() - t0) // 3), "Loading the weather…", f"{album}  ·  Asking the forecast server")
+        if msg != last:
+            splash(bar_text(*msg))
+            last = msg
+        time.sleep(0.25)
+    splash(bar_text(100, "Ready", "The weather is still on its way: the album shows it when it lands"))
 
 
 def user_waiting() -> bool:
@@ -374,6 +487,7 @@ def wait_for_server(url: str, timeout_s: float = 20.0) -> bool:
 def main() -> int:
     root = repo_root()
     os.chdir(root)
+    centre_splash()
 
     # Already running? Focus that window and leave, rather than starting a
     # second server on a second port with a second WebView2 stack.
@@ -414,18 +528,23 @@ def main() -> int:
         """Rescan, then the server; `step` moves the loading bar."""
         if os.path.exists(rescan_path):
             step(15, "Rescanning photos…")
-            run_script(rescan_path, ["rescan.py"])
+            out, sys.stdout = sys.stdout, SplashLines("Rescanning photos…", 15, 65, "src/rescan.py: reading photos/ against the catalogue")
+            try:
+                run_script(rescan_path, ["rescan.py"])
+            finally:
+                sys.stdout = out
         step(70, "Starting the server…")
+        splash(bar_text(70, "Starting the server…", f"src/serve.py on port {port}: photos, plans, weather and the dome"))
         server.start()
         wait_for_server(url)
-        step(100, "Opening the album…")
+        splash(bar_text(80, "Opening the album…", f"Loading the album page from {url}"))
 
     if "--browser" not in sys.argv:
         try:
             import webview
             background = "--background" in sys.argv   # a restart by a tool: nothing comes to the front
             quiet_webview_focus()
-            splash(bar_text(8, "Opening the window…"))
+            splash(bar_text(8, "Opening the window…", "Starting WebView2 for the album window (kept off screen until it is ready)"))
             # off screen until the album is in it: the splash carries the loading bar meanwhile
             win = webview.create_window(
                 WINDOW_TITLE, html=LOADING_HTML, focus=False, background_color="#0b0d12",
@@ -446,6 +565,7 @@ def main() -> int:
                 while time.time() < t_end and not str(win.get_current_url() or "").startswith(url):
                     time.sleep(0.2)
                 time.sleep(1.0)                          # the album's first paint
+                album_ready(win)
                 waiting = user_waiting() and not background
                 win.focus = True                     # pywebview re-checks this on every activation
                 window_can_take_focus(WINDOW_TITLE)

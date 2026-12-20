@@ -362,6 +362,7 @@ body.dome-open { overflow: hidden; }
   border: 1px solid rgba(90, 169, 255, 0.35);
   background: rgba(8, 14, 28, 0.92);
 }
+.dome-cap-size { font-size: 13px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .dome-cap-btn {
   background: rgba(10, 13, 26, 0.82);
   height: 28px;

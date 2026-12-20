@@ -131,6 +131,16 @@ async function makeDomeFrame(mapUrl) {
     .map(e => e && e.result).find(r => r && r.solved && Array.isArray(r.crval));
   if (firstSolve && !(map.shots || []).length) w.domeStart = firstSolve.crval;
   w.domeFullCapture = domeFullCapture;
+  // Super targets (owner 12-19): a Capture Mode frame kept for the planner, outlined on the dome (sky_plan.js)
+  if (typeof saveSuperTarget === "function") {
+    await restoreSuperTargets();
+    w.DOME_SUPER = superTargetRegions();
+    w.domeSaveSuperTarget = async (job) => {
+      const t = await saveSuperTarget(job.region);
+      return t.stored && t.stored.ok ? { ok: true, name: t.name } : { ok: false, error: `kept for now, not saved to disk (${(t.stored && t.stored.error) || "?"})` };
+    };
+    w.domeDeleteSuperTarget = (id) => deleteSuperTarget(id);
+  }
   d.getElementById("dome-close").addEventListener("click", domeWantsOut);
   d.addEventListener("skydome:capture", (e) => saveDomeSnapshot(w, e.detail));
   await new Promise((ok, no) => {

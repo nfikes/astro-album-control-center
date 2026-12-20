@@ -21,7 +21,10 @@
 // IMPORTANT: bump STATIC_VERSION whenever app.js / style.css / index.html
 // change. The activate handler deletes any cache whose name doesn't match,
 // so a bump = fresh shell on next online visit, no kill-and-relaunch.
-const STATIC_VERSION  = 'astro-static-v267';   // v267: the plan books lifetime fields whole (owner 12-19)
+const STATIC_VERSION  = 'astro-static-v270';   // v270: the night planner reorganized (owner 12-20)
+// v269: Superframes in the sky; no Horizons call before a site is set (owner 12-20)
+// v268: plans read the obstruction profile once (owner 12-19)
+// v267: the plan books lifetime fields whole (owner 12-19)
 // v266: the obstruction dome's stitch list network-first (owner 12-19)
 // v263: Settings → Folders (owner 12-18)
 // v262: slideshow zooms only after a click, with the wheel (owner 12-18)
@@ -45,8 +48,8 @@ const DYNAMIC_VERSION = 'astro-dynamic-v1';
 // Match index.html's current cache-buster values. Used for the install-time
 // pre-cache list — but the runtime fetch handler is now network-first for
 // HTML/CSS/JS so bumps land even without re-installing the SW.
-const APP_JS_VER = 237;
-const STYLE_CSS_VER = 179;
+const APP_JS_VER = 239;
+const STYLE_CSS_VER = 180;
 
 const STATIC_ASSETS = [
   '/',
@@ -60,8 +63,8 @@ const STATIC_ASSETS = [
   '/night_planner.js?v=11',
   '/horizon_trace.js?v=1',
   '/dome_screen.js?v=5',
-  '/sky_plan.js?v=5',
-  '/seestar_qr.js?v=5',
+  '/sky_plan.js?v=7',
+  '/seestar_qr.js?v=6',
   '/science_calendar.js?v=2',
   '/science_lab.js?v=1',
   '/pipeline_nodes.js?v=126',

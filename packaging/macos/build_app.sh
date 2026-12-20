@@ -125,7 +125,13 @@ import socketserver
 socketserver.TCPServer.allow_reuse_address = True
 EOF
 say "precompiling the runtime"
-"$PY" -s -E -m compileall -q -f -j 0 --invalidation-mode unchecked-hash "$RT/lib/python3.13" >/dev/null 2>&1 || true
+# -d: a .pyc records its source path, and without it that is this build folder under your home folder (your user
+# name). Record the path inside the app instead, then refuse the build if any .pyc still names the home folder.
+"$PY" -s -E -m compileall -q -f -j 0 --invalidation-mode unchecked-hash -d "runtime/lib/python3.13" "$RT/lib/python3.13" >/dev/null 2>&1 || true
+if grep -rlF --include='*.pyc' "$HOME" "$RT" >/dev/null 2>&1; then
+  echo "$(grep -rlF --include='*.pyc' "$HOME" "$RT" | wc -l | tr -d ' ') .pyc files still name the home folder" >&2
+  die "build-machine paths leaked into the precompiled runtime"
+fi
 
 # 4. The app's own files
 say "copying the app"

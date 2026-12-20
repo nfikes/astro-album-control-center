@@ -3,17 +3,17 @@
 **A local home for your astrophotography: album, night planning and ASIP processing.**
 
 <p align="center">
-  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe"><img src="docs/buttons/download-windows-ready.svg" alt="Download for Windows (0.1.0 alpha)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe"><img src="docs/buttons/download-windows-ready.svg" alt="Download for Windows (0.2.0 alpha)" height="64"></a>
   <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg"><img src="docs/buttons/download-macos-ready.svg" alt="Download for macOS (0.2.0 alpha)" height="64"></a>
-  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz"><img src="docs/buttons/download-ubuntu-ready.svg" alt="Download for Ubuntu (0.1.0 alpha)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz"><img src="docs/buttons/download-ubuntu-ready.svg" alt="Download for Ubuntu (0.2.0 alpha)" height="64"></a>
 </p>
 <!-- Each ready button points at the installer file of a named release tag (releases/download/<tag>/<file>).
      Alpha releases are marked pre-release, and "latest" skips those, so the buttons name the tag. Bump the tag on each release. -->
 
-> **🚧 Early preview: 0.1.0 alpha.**
-> Alpha installers for Windows, Ubuntu and macOS are on the [0.1.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha), and the
+> **🚧 Early preview: 0.2.0 alpha.**
+> Alpha installers for Windows, macOS and Ubuntu are on the [0.2.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha), and the
 > code also runs from source ([Run from source](#run-from-source)). The Windows installer was tested on Windows 11 and
-> the Ubuntu package on Ubuntu 22.04. The macOS app (0.2.0 alpha) was built and tested on an Apple Silicon Mac running macOS 27. This page also describes what version 1.0.0 is planned
+> the Ubuntu package on Ubuntu 22.04. The macOS app was built and tested on an Apple Silicon Mac running macOS 27. This page also describes what version 1.0.0 is planned
 > to be, and details can still change.
 
 Astro Album Control Center is a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
@@ -33,21 +33,21 @@ whole pipeline, step by step.
 | Part | State |
 | --- | --- |
 | Development build (the one in the screenshots) | Working, on the author's own computer |
-| Public version, for any telescope and any location | Early preview in this repository; runs from source, tested on Windows 11 |
-| Installers | Windows, Ubuntu and macOS: 0.1.0 alpha ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha)). macOS is untested |
+| Public version, for any telescope and any location | Early preview in this repository: installers below, or run from source |
+| Installers | Windows, macOS and Ubuntu: 0.2.0 alpha ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha)) |
 | Sample dataset, about 1 h of M 31 | Published: [m31-sample-v1](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1) |
 | DSND denoiser weights | Not included yet (too large for git); ASIP skips that step |
 
 ## Download
 
-The 0.1.0 alpha installers are unsigned, so Windows SmartScreen will warn before the first run ("More info", then "Run anyway").
-They install for your user only, with no administrator rights, and an uninstall keeps your library.
+The alpha installers are unsigned, so your browser and your system warn before the first run; [Install](#install) shows
+each step. On Windows you choose "Install for me only" (no administrator rights) or "Install for all users".
 
 | Platform | Installer | Availability | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.1.0 alpha** &mdash; [AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe) (418 MB); uninstall from Settings &rarr; Apps | `83ac38d40eb164ac5df9ea68a0e7f95478d736cee5278c542d71de616b267460` |
+| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.2.0 alpha** &mdash; [AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe) (398 MB); install for you only or for all users; uninstall from Settings &rarr; Apps | `d56f7f478b8fb120c7c985aacc04c22d73f2989e87f730af4c2a4db4cee43ba5` |
 | macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **0.2.0 alpha** &mdash; [Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg) (about 590 MB); open it and drag the app folder to Applications; [first launch](#macos) needs one click in System Settings; uninstall with the uninstaller in the app's folder | in the release's `.dmg.sha256` |
-| Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.1.0 alpha** &mdash; [astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz) (579 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `a6709ada442682a512ccacfb9b0ebe7f4fa5f0dfc28a4500bf047b4ff81660c3` |
+| Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.2.0 alpha** &mdash; [astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz) (596 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `eca244bb3b43f9be7220d6c6d26e337ee48416b81c5e58bc8f6658066ec94955` |
 
 Each file's SHA-256 checksum is in the table above and in `SHA256SUMS.txt` on the release page. Check it before you run an installer.
 
@@ -234,16 +234,38 @@ To process those subs yourself:
 - Tested on Windows 11, on Ubuntu 22.04, and (the 0.2.0 alpha app) on an Apple Silicon Mac.
 - The DSND denoiser's weights are not included (they are too large for git). ASIP runs without that step and the
   render's record says so.
-- Your library lives inside `app/` for now; the separate library folder in [folder_structure](folder_structure/README.md)
-  comes with the installers.
+- Run from source, your library lives inside `app/`; the Windows installer keeps it in
+  `%LOCALAPPDATA%\Astro Album Control Center\app\`. The separate library folder in
+  [folder_structure](folder_structure/README.md) comes later.
 
 ## Install
 
-The 0.1.0 alpha packages are on the [0.1.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha). Each brings its own Python, installs for your user only, and leaves your library in place when you uninstall.
+The 0.2.0 alpha packages are on the [0.2.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha) (the first alpha is on [0.1.0-alpha](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha)). Each brings its own Python; the steps for each system are below.
 
 ### Windows
 
-Download the `.exe` installer and run it. Windows may say "Windows protected your PC". Click More info -> Run anyway. The installer is unsigned; the SHA-256 is in the table above.
+Windows 10 or 11, x64. Windows on ARM runs it through Windows' own x64 emulation.
+
+1. **Download** the `-windows-x64-setup.exe` from the table above. The installer is new and unsigned, so Microsoft
+   Edge may hold it back: open Downloads (Ctrl+J), point at the file, click **...** (More actions), then **Keep**,
+   then **Show more** and **Keep anyway**. Chrome and Firefox warn in a similar way. To check the file, compare
+   `Get-FileHash <file> -Algorithm SHA256` in PowerShell with the SHA-256 in the table.
+2. **Run it.** If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+3. **Choose who it is for.** "Install for me only" needs no administrator rights and goes to
+   `%LOCALAPPDATA%\Programs`. "Install for all users" goes to Program Files and asks for administrator rights. Then
+   come the licence, the folder, an optional desktop shortcut, and **Launch** on the last page.
+4. **Start it** from the Start menu. It opens in its own window; right-click its taskbar button and choose
+   **Pin to taskbar** to keep it there.
+
+**Your library** (photos, raw telescope files, renders, settings and logs) lives in
+`%LOCALAPPDATA%\Astro Album Control Center`, never in the program folder. To update, run a newer installer over the
+old one: the library stays.
+
+**Uninstall** from Settings -> Apps -> Installed apps, from **Uninstall Astro Album Control Center** in the Start menu,
+or from the same shortcut in the install folder. It removes the program **and your library**, after two warnings that
+show how much the library holds and offer to open it first. Move anything you want to keep before you confirm, above
+all `app\seestar_stash`, your raw telescope files. A silent uninstall (`/SILENT`) keeps the library unless you add
+`/DELETELIBRARY=yes`.
 
 ### macOS
 
@@ -319,7 +341,8 @@ is the one folder to back up. The full map, with a "where do I find…" table, i
 
 In the source preview everything of yours is inside `app/`: raw subs in `app/seestar_stash/`, stacks in `app/siril/`,
 renders in `app/renders/`, the review queue in `app/shipping_review/`, the album in `app/photos/`, and your settings
-in `app/data/`. Settings → Folders opens each of them. `.gitignore` keeps all of it out of git.
+in `app/data/`. Settings → Folders opens each of them. `.gitignore` keeps all of it out of git. With the Windows
+installer, that `app/` folder is `%LOCALAPPDATA%\Astro Album Control Center\app\`.
 
 ## Privacy
 

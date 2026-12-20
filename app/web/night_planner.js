@@ -31,6 +31,15 @@ const NightPlanner = (function () {
   // clear; now it must keep clearDeg of sky between it and every wall, ceiling and block edge (sideways too). 0 = the
   // old on-the-line test; the app passes the owner's choice.
   const CLEAR_DEFAULT = 0;
+  // Owner 2026-12-19: "we shouldn't plan anywhere near one full frame rotation plus a buffer near the obstruction border
+  // for the robotic auto plan for the full night." On an alt-az mount the frame turns about where the telescope points,
+  // sweeping a circle of its half-diagonal; with opts.frameDeg [w, h] that circle plus TURN_BUFFER_DEG is the least
+  // clearance kept, whatever was chosen. And a step is judged at its middle while the sky moves at most SKY_DEG_MIN
+  // cos(dec) degrees a minute, so the clearance asked there grows by that over half a step: it then holds at EVERY
+  // minute of the step (measured: experiments/night_planner/turn_clear.js).
+  const TURN_BUFFER_DEG = 1, SKY_DEG_MIN = 360 / 1436.07;
+  const turnFloor = (frameDeg) => (Array.isArray(frameDeg) && frameDeg.length === 2
+    ? Math.hypot(Number(frameDeg[0]) || 0, Number(frameDeg[1]) || 0) / 2 + TURN_BUFFER_DEG : 0);
 
   /** Why (alt, az) is too close to a drawn obstruction, or "" when it keeps m degrees of sky clear all round.
    *  Small-angle distance from the target to the blocked part of each column az' within reach: the wall blocks
@@ -45,12 +54,18 @@ const NightPlanner = (function () {
       const dx = Math.abs(d) * ca;
       if (dx >= m) continue;
       const z = ((az + d) % 360 + 360) % 360;
-      let h = 0, c = 90;
-      try { h = Number(horizonAt(z)); } catch (e) { h = 0; }
-      try { c = ceilingAt ? Number(ceilingAt(z)) : 90; } catch (e) { c = 90; }
-      if (Number.isFinite(h) && h > 0 && Math.hypot(dx, Math.max(0, alt - h)) < m) wall = true;
-      if (Number.isFinite(c) && c < 90 && Math.hypot(dx, Math.max(0, c - alt)) < m) ceil = true;
-      if (wall && ceil) break;
+      // a side already found is not asked again (2026-12-19: a complex profile made the plan pause; same verdicts)
+      if (!wall) {
+        let h = 0;
+        try { h = Number(horizonAt(z)); } catch (e) { h = 0; }
+        if (Number.isFinite(h) && h > 0 && Math.hypot(dx, Math.max(0, alt - h)) < m) wall = true;
+      }
+      if (!ceil && ceilingAt) {
+        let c = 90;
+        try { c = Number(ceilingAt(z)); } catch (e) { c = 90; }
+        if (Number.isFinite(c) && c < 90 && Math.hypot(dx, Math.max(0, c - alt)) < m) ceil = true;
+      }
+      if (wall && (ceil || !ceilingAt)) break;
     }
     return wall ? "too close to the wall" : ceil ? "too close to the ceiling" : "";
   }
@@ -227,7 +242,7 @@ const NightPlanner = (function () {
       switchMin: Math.max(0, num(o.switchMin, SWITCH_DEFAULT)),
       cloudMax: num(o.cloudMax, CLOUD_MAX_DEFAULT),
       altPrefer: num(o.altPrefer, ALT_PREFER_DEFAULT),
-      clearDeg: Math.max(0, num(o.clearDeg, CLEAR_DEFAULT)),
+      clearDeg: Math.max(0, num(o.clearDeg, CLEAR_DEFAULT), turnFloor(o.frameDeg)),
     };
     opts.altPrefer = Math.max(opts.altMin, opts.altPrefer);
     const stepMs = opts.stepMin * 60e3;
@@ -275,6 +290,7 @@ const NightPlanner = (function () {
     const n = step.start.length;
     for (const t of targets) {
       const alt = new Array(n), az = new Array(n), ok = new Array(n);
+      const clear = opts.clearDeg > 0 ? opts.clearDeg + SKY_DEG_MIN * Math.abs(Math.cos(Number(t.dec) * Math.PI / 180) || 1) * opts.stepMin / 2 : 0;
       for (let i = 0; i < n; i++) {
         let p = null;
         try { p = input.altAz(Number(t.ra), Number(t.dec), step.time[i]); } catch (e) { p = null; }
@@ -289,7 +305,7 @@ const NightPlanner = (function () {
         const dark = step.sunAlt[i] <= opts.sunMax;
         const cloudOk = step.cloud[i] === null || step.cloud[i] <= opts.cloudMax;
         ok[i] = dark && cloudOk && a >= opts.altMin && a <= opts.altMax && a >= h && a <= c
-          && (!(opts.clearDeg > 0) || !clearWhy(a, z, input.horizonAt, input.ceilingAt, opts.clearDeg));
+          && (!(clear > 0) || !clearWhy(a, z, input.horizonAt, input.ceilingAt, clear));
       }
       t._alt = alt; t._az = az; t._ok = ok;
       const runs = [];
@@ -751,6 +767,9 @@ const NightPlanner = (function () {
     windowLayers,
     timeline,
     clearWhy,
+    turnFloor,
+    TURN_BUFFER_DEG,
+    SKY_DEG_MIN,
     DEFAULTS: {
       stepMin: STEP_DEFAULT, altMin: ALT_MIN_DEFAULT, altMax: ALT_MAX_DEFAULT,
       altPrefer: ALT_PREFER_DEFAULT, sunMax: SUN_MAX_DEFAULT,

@@ -207,7 +207,15 @@ def capture(job: dict) -> dict:
             "tiles": {"made": tiles.made, "maxOrder": tiles.top, "arcsecPerPx": round(HP.pixel_arcsec(tiles.top, tiles.T), 3)}}
     jpeg_comment(part, json.dumps(meta))
     part.replace(out)
-    res = {"ok": True, "file": str(out), "w": x1 - x0, "h": y1 - y0, "mp": round((x1 - x0) * (y1 - y0) / 1e6, 1),
+    # owner 12-20: "Snapshots could save with some information txt file" -- the integration behind the region beside it
+    say(96, "adding up the subs behind it")
+    info = None
+    try:
+        import snapshot_info
+        info = str(snapshot_info.write({k: reg[k] for k in ("c", "r", "u", "hwRad", "hhRad")}, out))
+    except Exception as e:                                      # noqa: BLE001 -- the picture stands without its notes
+        print(f"snapshot notes not written: {type(e).__name__}: {e}"[:300], flush=True)
+    res = {"ok": True, "file": str(out), "info": info, "w": x1 - x0, "h": y1 - y0, "mp": round((x1 - x0) * (y1 - y0) / 1e6, 1),
            "arcsec": round(arcsec, 2), "px_per_deg": round(3600 / arcsec), "bytes": out.stat().st_size,
            "covered_pct": round(100 * covered / (W * H), 1), "seconds": round(time.time() - t0, 1),
            "shrunk": shrink < 1}

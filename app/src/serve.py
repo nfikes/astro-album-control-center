@@ -8,6 +8,7 @@ requests to /horizons-api?... are proxied to https://ssd.jpl.nasa.gov/api/horizo
 """
 
 from __future__ import annotations
+import hashlib
 import hmac
 import http.server
 import ipaddress
@@ -594,10 +595,20 @@ def _fetch_met_norway(lat: float, lon: float) -> tuple[dict | None, str | None]:
             "hourly": hourly, "current": cur, "source": "MET Norway"}, None
 
 
+def _place_key(lat: float, lon: float) -> str:
+    """A cache file's name for a place, without the place in it (12-20 Windows/Mac tests: cache names held the
+    coordinates in plain text). Same 0.01 deg quantisation as before, so small nudges still share a file."""
+    return hashlib.sha256(f"{round(lat, 2):.2f},{round(lon, 2):.2f}".encode()).hexdigest()[:16]
+
+
+def _forecast_path(lat: float, lon: float) -> str:
+    return os.path.join(ROOT, "data", "cloud_cache", f"forecast_v2_{_place_key(lat, lon)}.json")
+
+
 def _forecast_for(lat: float, lon: float, refresh: bool = False) -> dict:
     """The 7-day hourly forecast (primary + the 4-model ensemble) for a place, from the day's disk copy when it is
     under FORECAST_KEEP_S old. Returns {primary, ensemble, fetchedAt ms, stale, error_kind, error, retryAt ms}."""
-    path = os.path.join(ROOT, "data", "cloud_cache", f"forecast_v1_{round(lat, 2):.2f}_{round(lon, 2):.2f}.json")
+    path = _forecast_path(lat, lon)
     cached = None
     try:
         with open(path, encoding="utf-8") as f:
@@ -1207,6 +1218,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/state-backup"):
             self.serve_state_backup()
             return
+        if self.path.startswith("/super-targets"):
+            self.serve_super_targets()
+            return
         if self.path.startswith("/app-splash"):
             self.serve_splash_post()
             return
@@ -1552,10 +1566,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 window.append({"az": round(((az % 360) + 360) % 360, 2),
                                "min": round(min(90.0, max(0.0, lo)), 2),
                                "max": round(min(90.0, max(0.0, hi)), 2)})
+        # owner 12-20: "add a green buffer line to where there are trees. The house is never changing" -- the tree
+        # stretches, [from, to] clockwise azimuths; the page raises them by its tree buffer and sways only them
+        trees = None
+        raw_trees = profile.get("trees")
+        if isinstance(raw_trees, list):
+            trees = []
+            for row in raw_trees[:36]:
+                try:
+                    a, b = float(row[0]), float(row[1])
+                except (TypeError, ValueError, IndexError, KeyError):
+                    continue
+                if math.isfinite(a) and math.isfinite(b):
+                    trees.append([round(a % 360, 2), round(b % 360, 2)])
         data = self._horizon_load()
         data[key] = {
             **layers,
             **({"window": window} if window is not None else {}),
+            **({"trees": trees} if trees else {}),
             "marksSession": str(profile.get("marksSession") or "")[:20],
             "updatedAt": str(profile.get("updatedAt") or "")[:40],
             "label": str(profile.get("label") or "")[:120],
@@ -2784,6 +2812,49 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
         self._send_json({"ok": True, "run": run_id, "stages": want}, status=202)
 
+    def serve_super_targets(self) -> None:
+        """Owner 2026-12-19: super targets, frames placed in the dome's Super Target mode that the night planner tiles with
+        panels over many nights. THE APP's window keeps nothing between runs, so the list lives in
+        data/super_targets.json, written whole on every change (web/sky_plan.js storeSuperTargets). Sky positions and
+        names only, no place."""
+        if self._deny_remote():
+            return
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n) or b"{}")
+            targets = body.get("targets")
+            if not isinstance(targets, list) or len(targets) > 200:
+                raise ValueError("targets must be a list")
+            keep = ("id", "name", "short", "named", "contents", "c", "r", "u", "hwRad", "hhRad", "ra", "dec", "w", "h", "pa",
+                    "hours", "made")
+            clean = []
+            for t in targets:
+                if not isinstance(t, dict) or not isinstance(t.get("id"), str):
+                    raise ValueError("a target without an id")
+                for k in ("c", "r", "u"):
+                    v = t.get(k)
+                    if not (isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) for x in v)):
+                        raise ValueError(f"{t.get('id')}: {k} is not a sky direction")
+                clean.append({k: t[k] for k in keep if k in t})
+            # a name the owner gave (named) survives a window that still holds the old automatic one
+            try:
+                disk = json.loads((Path(ROOT) / "data" / "super_targets.json").read_text(encoding="utf-8")).get("targets") or []
+            except Exception:
+                disk = []
+            given = {d.get("id"): d for d in disk if isinstance(d, dict) and d.get("named")}
+            for t in clean:
+                d = given.get(t["id"])
+                if d and not t.get("named"):
+                    t.update({k: d[k] for k in ("name", "short", "named", "contents") if k in d})
+        except Exception as e:
+            self._send_json({"ok": False, "error": f"bad body: {e}"}, status=400)
+            return
+        payload = {"note": "Super targets placed in THE APP's dome (Super Target mode); written by serve.py /super-targets.",
+                   "savedAt": _dt.datetime.now().isoformat(timespec="seconds"),
+                   "chosen": str(body.get("chosen") or ""), "targets": clean}
+        atomic_write_text(Path(ROOT) / "data" / "super_targets.json", json.dumps(payload, indent=1, ensure_ascii=False), encoding="utf-8")
+        self._send_json({"ok": True, "count": len(clean)})
+
     def serve_state_backup(self) -> None:
         """Write the app's localStorage blob to disk.
 
@@ -3306,8 +3377,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                               lon + (j - half) * lon_step))
 
         # Cache key — quantise inputs so small location nudges share a hit.
-        ck = (f"cloud_v2_{round(lat, 2):.2f}_{round(lon, 2):.2f}"           # v2: with the extra layers
-              f"_n{n}_s{step:.2f}.json")
+        ck = f"cloud_v3_{_place_key(lat, lon)}_n{n}_s{step:.2f}.json"     # v3: the place hashed, not named
         cache_path = os.path.join(ROOT, "data", "cloud_cache", ck)
         os.makedirs(os.path.dirname(cache_path), exist_ok=True)
         TTL = _grid_ttl_s(len(cells))  # seconds, sized to the daily budget

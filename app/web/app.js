@@ -798,6 +798,89 @@ function ceilingAt(az) {
   return typeof v === "number" ? v : 90;
 }
 
+/** One plan's horizon: the profile read ONCE into its 1-degree columns. A plan asks tens of thousands of times (the
+ *  clearance test walks every column within reach of every target and dome frame), and horizonAt/ceilingAt re-read and
+ *  re-check the whole profile on each ask. Owner 2026-12-19: "complex obstruction profiles should not make the plan
+ *  pause for so long." Same answers as horizonAt/ceilingAt while the profile is unchanged (a plan is rebuilt on edit). */
+function horizonSnapshot() {
+  const p = horizonProfile();
+  if (!p) return { horizonAt: () => 0, ceilingAt: () => 90 };
+  const h = new Float64Array(HORIZON_BUCKETS), c = new Float64Array(HORIZON_BUCKETS);
+  for (let b = 0; b < HORIZON_BUCKETS; b++) {
+    h[b] = Math.max(layerAt(p.wall, b), layerAt(p.marks, b));
+    const v = p.ceiling ? p.ceiling[b] : null;
+    c[b] = typeof v === "number" ? v : 90;
+  }
+  // Wind sway (owner 12-20: branches swung into NGC 752's frames, "Branches sway in the cross direction of ALT"): the
+  // plan's line is widened SIDEWAYS by windSwayDeg() on the sky at the line's own height. A profile with marked trees
+  // (horizonTreeMask) raises them by TREE_BUFFER_DEG and widens only them; one without widens the whole line.
+  const trees = horizonTreeMask(p), anyTrees = trees.some(Boolean);
+  if (anyTrees) for (let b = 0; b < HORIZON_BUCKETS; b++) if (trees[b] && h[b] > 0) h[b] = Math.min(89, h[b] + TREE_BUFFER_DEG);
+  const sway = windSwayDeg().deg;
+  if (sway > 0) {
+    const bw = 360 / HORIZON_BUCKETS, src = h.slice();
+    for (let b = 0; b < HORIZON_BUCKETS; b++) {
+      const v = src[b];
+      if (!(v > 0) || (anyTrees && !trees[b])) continue;                  // marked trees sway; the house does not
+      const k = Math.ceil(sway / Math.max(0.2, Math.cos(v * DEG)) / bw);
+      for (let d = -k; d <= k; d++) { const j = ((b + d) % HORIZON_BUCKETS + HORIZON_BUCKETS) % HORIZON_BUCKETS; if (h[j] < v) h[j] = v; }
+    }
+  }
+  return {
+    horizonAt: (az) => { const b = azBucket(az); return b >= 0 ? h[b] : 0; },     // b is NaN for a NaN azimuth
+    ceilingAt: (az) => { const b = azBucket(az); return b >= 0 ? c[b] : 90; },
+  };
+}
+
+/** Owner 12-20: "If you look at the 360 you can probably tell where the trees are and where they are not and add a
+ *  green buffer line to where there are trees. The house is never changing." A profile's `trees` is a list of
+ *  [from, to] azimuth stretches (clockwise) that are trees; plans treat the line there as TREE_BUFFER_DEG higher and
+ *  the wind margin widens only those stretches. The house keeps its drawn line exactly. TREE_BUFFER_DEG: branch tips
+ *  reached frames whose centres stood 11-12 deg above the drawn tree line on 12-20 (the frame reaches 2.5 deg). */
+const TREE_BUFFER_DEG = 10;
+function horizonTreeMask(p) {
+  const m = new Uint8Array(HORIZON_BUCKETS);
+  for (const r of (p && Array.isArray(p.trees) ? p.trees : [])) {
+    const a = Number(r && r[0]), b = Number(r && r[1]);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) continue;
+    const span = ((b - a) % 360 + 360) % 360;
+    for (let d = 0; d <= span; d++) m[azBucket(a + d)] = 1;
+  }
+  return m;
+}
+/** The green line: the tree stretches' buffered height on the obstruction charts (rim = horizon, centre = zenith). */
+function hzTreeBufferSvg(p) {
+  const m = horizonTreeMask(p);
+  if (!p || !m.some(Boolean)) return "";
+  const runs = [];
+  let cur = null;
+  for (let k = 0; k < HORIZON_BUCKETS + 1; k++) {
+    const b = k % HORIZON_BUCKETS, h = Math.max(layerAt(p.wall, b), layerAt(p.marks, b));
+    if (m[b] && h > 0) { if (!cur) runs.push(cur = []); const q = hzPoint(b + 0.5, hzRadiusForAlt(Math.min(89, h + TREE_BUFFER_DEG))); cur.push(`${q.x.toFixed(1)},${q.y.toFixed(1)}`); }
+    else cur = null;
+  }
+  return runs.filter((r) => r.length > 1).map((r) => `<polyline class="hz-tree-buffer" points="${r.join(" ")}"><title>Trees: the plan keeps ${TREE_BUFFER_DEG}° above the drawn line here</title></polyline>`).join("");
+}
+
+/** Owner 12-20. The sideways margin for swaying branches: state.windSway "auto" (default) widens the line by
+ *  WIND_SWAY_DEG when the forecast's strongest 10 m wind over the next 12 hours reaches WIND_SWAY_KMH, else nothing; a
+ *  number is the owner's own choice. PROVISIONAL numbers: NGC 752 took branches with the line 9 deg to its side (12-20),
+ *  and 12 km/h is where the weather score starts charging for wind; both are to be measured from subs with branches. */
+const WIND_SWAY_DEG = 10, WIND_SWAY_KMH = 12, WIND_SWAY_CHOICES = ["auto", 0, 5, 10, 15];
+function windSwayDeg() {
+  const v = state.windSway;
+  if (typeof v === "number" && v >= 0) return { deg: v, auto: false, kmh: null };
+  const h = state.weather && state.weather.hourly;
+  if (!h || !Array.isArray(h.time) || !Array.isArray(h.wind_speed_10m)) return { deg: 0, auto: true, kmh: null };
+  const now = Date.now();
+  let kmh = null;
+  for (let i = 0; i < h.time.length; i++) {
+    const t = new Date(h.time[i]).getTime(), w = Number(h.wind_speed_10m[i]);
+    if (t >= now - 3600e3 && t <= now + 12 * 3600e3 && Number.isFinite(w)) kmh = kmh === null ? w : Math.max(kmh, w);
+  }
+  return { deg: kmh !== null && kmh >= WIND_SWAY_KMH ? WIND_SWAY_DEG : 0, auto: true, kmh };
+}
+
 /** Is (az, alt) above the balcony roof / ceiling? */
 function ceilingBlocks(az, alt) {
   return typeof az === "number" && typeof alt === "number" && alt > ceilingAt(az) + 1e-9;
@@ -992,7 +1075,9 @@ function horizonPatternSave(name, { blank = false, layers = null } = {}) {
   const ceiling = traced ? layers.ceiling.slice() : blank ? blankHorizon() : p.ceiling.map((a) => (typeof a === "number" ? a : null));
   const now = new Date().toISOString();
   state.horizonPatterns = state.horizonPatterns || {};
+  const oldTrees = !blank && Array.isArray(state.horizonPatterns[name]?.trees) ? state.horizonPatterns[name].trees : null;
   state.horizonPatterns[name] = { wall, ceiling, window: blank || traced ? [] : (p.window || []).map((r) => ({ ...r })),
+                                  ...(oldTrees ? { trees: oldTrees.map((r) => r.slice()) } : {}),     // re-saving keeps the trees
                                   lat: state.lat, lon: state.lon,
                                   label: state.locationLabel || "", savedAt: now, updatedAt: now,
                                   ...(traced && layers.source ? { source: String(layers.source).slice(0, 80) } : {}) };
@@ -1070,7 +1155,8 @@ function horizonProfileCopy(src) {
   if (Array.isArray(c.alts) && !Array.isArray(c.wall)) c.wall = c.alts;
   delete c.alts;
   return { wall: resampleHorizon(c.wall), marks: resampleHorizon(c.marks), ceiling: resampleHorizon(c.ceiling),
-           window: Array.isArray(c.window) ? c.window : [], marksSession: c.marksSession || "" };
+           window: Array.isArray(c.window) ? c.window : [], marksSession: c.marksSession || "",
+           ...(Array.isArray(c.trees) ? { trees: c.trees } : {}) };
 }
 /** After a move: which saved profile fits here?  Never applied, only offered. */
 function horizonSuggestion() {
@@ -1484,7 +1570,7 @@ function renderHorizonPanel() {
         <circle class="hz-sky" cx="${HZ_C}" cy="${HZ_C}" r="${HZ_R}"></circle>
         ${rings}
         ${wedges}
-        ${ceilingWedges}
+        ${ceilingWedges}${hzTreeBufferSvg(profileNow)}
         ${windowPreviewD ? `<path class="hz-window-preview" d="${windowPreviewD}"><title>Window preview — the open wedge from the typed rows</title></path>` : ""}
         <circle class="hz-rim" cx="${HZ_C}" cy="${HZ_C}" r="${HZ_R}"></circle>
         ${geoD ? `<g class="hz-geo">
@@ -18486,16 +18572,19 @@ function currentNightPlanInput(startMs, endMs) {
   }
   const lat = state.lat, lon = state.lon;
   const cloudHours = nightPlanCloudHours();
+  const sky = horizonSnapshot();
   return {
     start: new Date(startMs), end: new Date(endMs), targets,
     opts: { stepMin: 15, altMin, altMax: 80, sunMax: -18, minBlockMin: nightPlanBlockMin(),
-            switchMin: 5, cloudMax: nightPlanCloudMax(), altPrefer: 30, clearDeg: nightPlanClearDeg() },
+            switchMin: 5, cloudMax: nightPlanCloudMax(), altPrefer: 30, clearDeg: nightPlanClearDeg(),
+            // owner 12-19: the frame's turning circle plus a buffer is the least clearance from the obstruction (night_planner.js)
+            frameDeg: (() => { const d = currentDevice(); return d && d.fovW ? [d.fovW / 60, d.fovH / 60] : null; })() },
     altAz: (raDeg, decDeg, date) => {
       const q = altAz(raDeg / 15, decDeg, lat, lon, date);
       return { alt: q.alt, az: q.az };
     },
-    horizonAt: (az) => horizonAt(az),
-    ceilingAt: (az) => ceilingAt(az),
+    horizonAt: sky.horizonAt,
+    ceilingAt: sky.ceilingAt,
     sunAlt: (date) => {
       const s = sunGeocentric(julianDate(date));
       return altAz(s.raHours, s.decDeg, lat, lon, date).alt;
@@ -18514,20 +18603,29 @@ function currentNightPlanInput(startMs, endMs) {
 /** Shortest shot the plan books, in minutes (owner 2026-12-11: "I generally want 2 hour shots"). Saved in state. */
 const NIGHT_PLAN_BLOCKS = [60, 90, 120, 180];
 // Owner 2026-12-13: "the plan isn't populating anything" -- the forecast left one hour under the fixed 30 % cloud
-// limit. The limit is his choice now (30 stays the default); 100 = "any", the forecast is shown but books nothing out.
+// limit. The limit is his choice now (default "any" since 12-20); 100 = "any", the forecast is shown but books nothing out.
 // The stacker harvests partly cloudy subs with per-pixel clearness weights, so a cloudier hour still adds signal.
 const NIGHT_PLAN_CLOUD = [30, 50, 70, 100];
 // Owner 2026-12-18: "50 degrees didn't work for my obstruction plan because 50 degrees bisects the roof [of] the house" /
 // "Maybe we try to pick targets far away from the obstruction limits." Degrees of sky every planned target and dome frame
 // keeps clear of the drawn walls, ceilings and block edges (0 = on the line, the old test). Saved in state.
 const NIGHT_PLAN_CLEAR = [0, 2, 5, 10, 15];
+// owner 12-20: "We can't have trees." Branches reached NGC 752 and the first dome frame with their centres 11-12 deg from
+// the drawn tree line. The marked trees now carry TREE_BUFFER_DEG of their own (the house "is never changing"), so the
+// general clearance is 5 again; a profile without marked trees gets 15 (the window keeps nothing: each launch starts here)
+const NIGHT_PLAN_CLEAR_DEFAULT = 5, NIGHT_PLAN_CLEAR_NO_TREES = 15;
 function nightPlanClearDeg() {
   const v = Number(state.nightPlanClearDeg);
-  return NIGHT_PLAN_CLEAR.includes(v) ? v : 5;
+  if (NIGHT_PLAN_CLEAR.includes(v)) return v;
+  const p = horizonProfile();
+  return p && horizonTreeMask(p).some(Boolean) ? NIGHT_PLAN_CLEAR_DEFAULT : NIGHT_PLAN_CLEAR_NO_TREES;
 }
+// owner 12-20: "set cloud to default to any all the time" -- the forecast is shown, nothing is booked out by it unless he
+// picks a limit (the window keeps nothing between runs, so each launch starts at "any")
+const NIGHT_PLAN_CLOUD_DEFAULT = 100;
 function nightPlanCloudMax() {
   const v = Number(state.nightPlanCloudMax);
-  return NIGHT_PLAN_CLOUD.includes(v) ? v : 30;
+  return NIGHT_PLAN_CLOUD.includes(v) ? v : NIGHT_PLAN_CLOUD_DEFAULT;
 }
 function nightPlanBlockMin() {
   const v = Number(state.nightPlanBlockMin);
@@ -18570,7 +18668,7 @@ function nightPlanRefreshDue() {
 
 /** Hours of the night kept for the sky dome (owner 2026-12-14: "the plan for every night can designate a certain amount of
  *  hours to dome building. Defaulted to about 2."). 0 = none. Its frames: web/sky_plan.js. */
-const NIGHT_DOME_HOURS = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 10];
+const NIGHT_DOME_HOURS = [0, 0.5, 1, 1.5, 2, 3, 4, 6, 10], NIGHT_DOME_DEFAULT = 10;   // 10 = "all night"
 function nightDomeHoursOffered() { return false; }
 function nightDomeHours() {
   if (typeof renderSkyPlan !== "function") return 0;
@@ -18720,21 +18818,23 @@ function nightPlanCloudLine() {
   if (!inp || typeof inp.cloudAt !== "function") return "";
   const t0 = new Date(inp.start.getTime()); t0.setMinutes(0, 0, 0);
   const parts = [];
+  let known = 0;                                    // owner 12-20 "clustered": a row of dashes says nothing; the notes already say "no forecast"
   for (let t = t0.getTime(); t < inp.end.getTime(); t += 3600e3) {
     const c = inp.cloudAt(new Date(t));
+    if (c != null) known++;
     const over = c != null && c > nightPlanCloudMax();
     parts.push(`<span class="${over ? "np-cloud-over" : ""}">${String(new Date(t).getHours()).padStart(2, "0")}h ${
       c == null ? "–" : Math.round(c) + "%"}</span>`);
   }
-  return parts.length ? `<div class="np-cloud" title="Forecast cloud by hour; struck through = over the cloud limit">cloud ${
+  return parts.length && known ? `<div class="np-cloud" title="Forecast cloud by hour; struck through = over the cloud limit">cloud ${
     parts.join(" · ")}</div>` : "";
 }
 
 function nightPlanHeldNote() {
   if (!_nightPlanState.madeAt) return "";
   const next = hhmmLabel(_nightPlanState.madeAt + NIGHT_PLAN_REFRESH_MS);
-  return `<div class="np-held">Plan made ${hhmmLabel(_nightPlanState.madeAt)} · refreshes ${next} (every 30 min, not while you
-    are changing it)${_nightPlanState.stale ? " · <b>newer forecast in</b> — Plan uses it now" : ""}</div>`;
+  return `<div class="np-held" title="The plan is made again every 30 minutes, never while you are changing it">Made ${hhmmLabel(_nightPlanState.madeAt)} · refreshes ${next}${
+    _nightPlanState.stale ? " · <b>newer forecast in</b> — Plan uses it now" : ""}</div>`;
 }
 
 function nightPlanTableHtml() {
@@ -18773,6 +18873,7 @@ function nightPlanTableHtml() {
     </table>${notes}${nightPlanCloudLine()}${nightPlanHeldNote()}${skipped}`;
 }
 
+const NP_TL_FEW = 12;                               // candidates beside the planned targets before "Show all"
 function nightPlanTimelineSvg() {
   const tl = _nightPlanState.timeline;
   if (!tl || !tl.steps || !tl.steps.length) return `<div class="np-empty">No timeline yet.</div>`;
@@ -18781,8 +18882,11 @@ function nightPlanTimelineSvg() {
   let rows = (tl.targets || []).filter((t) => t.usable && t.usable.some(Boolean));
   rows.sort((a, b) => (planned.has(b.id) ? 1 : 0) - (planned.has(a.id) ? 1 : 0)
     || (b.hours - a.hours) || String(a.name).localeCompare(String(b.name)));
-  const truncated = rows.length > 80;
-  rows = rows.slice(0, 80);
+  // owner 12-20 "clustered and disorganized": 80 candidate rows buried the one or two planned; the planned ones and the
+  // next NP_TL_FEW by usable hours show, the rest one press away (state.npTimelineAll)
+  const total = rows.length, cap = state.npTimelineAll ? 80 : planned.size + NP_TL_FEW;
+  const truncated = total > cap;
+  rows = rows.slice(0, cap);
   const W = 1000, LEFT = 190, RIGHT = 20, AXIS_Y = 30, AXIS_H = 20, ROW_H = 14;
   const TOP = AXIS_Y + AXIS_H + 18;
   const H = TOP + Math.max(1, rows.length) * ROW_H + 18;
@@ -18838,7 +18942,9 @@ function nightPlanTimelineSvg() {
     }
   });
   out += `</svg>`;
-  if (truncated) out += `<div class="np-tl-note">Showing the 80 most relevant candidates of ${(tl.targets || []).filter((t) => t.usable && t.usable.some(Boolean)).length}.</div>`;
+  if (truncated || state.npTimelineAll) out += `<div class="np-tl-note">${rows.length} of ${total} targets usable tonight${
+    state.npTimelineAll && truncated ? " (the 80 with the most usable hours)" : ""} <button type="button" class="np-tl-more">${
+    state.npTimelineAll ? "Show fewer" : `Show the top ${Math.min(80, total)}`}</button></div>`;
   return out;
 }
 
@@ -18881,7 +18987,7 @@ function nightPlanHorizonHtml() {
     <svg class="np-hz-svg" viewBox="-14 -4 228 214" role="img"
          aria-label="Obstruction profile. Rim is the horizon, centre is the zenith. Red is blocked, purple is above the ceiling; numbered lines are tonight's blocks.">
       <circle class="hz-sky" cx="${HZ_C}" cy="${HZ_C}" r="${HZ_R}"></circle>
-      ${rings}${wedges}${ceil}
+      ${rings}${wedges}${ceil}${hzTreeBufferSvg(horizonProfile())}
       <circle class="hz-rim" cx="${HZ_C}" cy="${HZ_C}" r="${HZ_R}"></circle>
       ${tracks}
       <text class="hz-card" x="${HZ_C}" y="12" text-anchor="middle">N</text>
@@ -18889,7 +18995,8 @@ function nightPlanHorizonHtml() {
       <text class="hz-card" x="${HZ_C}" y="${HZ_C + HZ_R + 16}" text-anchor="middle">S</text>
       <text class="hz-card" x="${HZ_C - HZ_R - 10}" y="${HZ_C + 4}" text-anchor="middle">W</text>
     </svg>
-    <div class="np-hz-legend"><span><i class="np-sw np-sw-blocked"></i>blocked</span><span><i class="np-sw np-sw-ceiling"></i>above the ceiling</span><span>numbers = plan order, line = the target's path during its block</span></div>
+    <div class="np-hz-legend"><span><i class="np-sw np-sw-blocked"></i>blocked</span><span><i class="np-sw np-sw-ceiling"></i>above the ceiling</span>${
+      horizonTreeMask(horizonProfile()).some(Boolean) ? `<span><i class="np-sw np-sw-trees"></i>trees + ${TREE_BUFFER_DEG}°</span>` : ""}<span>numbers = plan order, line = the target's path during its block</span></div>
   </div>`;
 }
 
@@ -18908,6 +19015,15 @@ function renderNightPlanInto(slot, rows) {
       <span class="np-title">Plan the night</span>
       <label class="np-time">start <input class="np-start" type="time" value="${escapeHtml(_nightPlanState.start)}" /></label>
       <label class="np-time">end <input class="np-end" type="time" value="${escapeHtml(_nightPlanState.end)}" /></label>
+      <button type="button" class="np-run" title="Re-plan for these times">Plan</button>
+      <span class="np-actions">
+        ${typeof renderSeestarQr === "function" && /seestar/i.test(currentDevice().name) ? `<button type="button" class="np-copy np-qr-btn" title="The plan as a QR code the Seestar app scans">Seestar QR</button>` : ""}
+        <button type="button" class="np-copy np-copy-text" title="Copy the plan as plain text">Copy as text</button>
+        <button type="button" class="np-close" title="Close the planner and return to the Create plan button">✕</button>
+      </span>
+    </div>
+    <div class="np-rules">
+      <span class="np-rules-label" title="How the plan is made; a change re-plans the night">Rules</span>
       <label class="np-time" title="Shortest shot the plan books on one target (it stays longer when nothing else needs the time)">shots <select class="np-block">${
         NIGHT_PLAN_BLOCKS.map((m) => `<option value="${m}"${m === nightPlanBlockMin() ? " selected" : ""}>${m / 60} h</option>`).join("")}</select></label>
       <label class="np-time" title="Hours forecast cloudier than this are left out of the plan">cloud ≤ <select class="np-cloudmax">${
@@ -18916,30 +19032,33 @@ function renderNightPlanInto(slot, rows) {
         NIGHT_PLAN_CLEAR.map((d) => `<option value="${d}"${d === nightPlanClearDeg() ? " selected" : ""}>${d === 0 ? "on the line" : d + "°"}</option>`).join("")}</select></label>
       ${typeof renderSkyPlan === "function" && nightDomeHoursOffered() ? `<label class="np-time" title="Hours kept for the sky dome; the targets are planned in the rest">dome <select class="np-dome-h">${
         NIGHT_DOME_HOURS.map((h) => `<option value="${h}"${h === nightDomeHours() ? " selected" : ""}>${h === 0 ? "none" : h === 10 ? "all night" : h + " h"}</option>`).join("")}</select></label>` : ""}
-      <button type="button" class="np-run" title="Re-plan for these times">Plan</button>
-      <span class="np-actions">
-        ${typeof renderSeestarQr === "function" && /seestar/i.test(currentDevice().name) ? `<button type="button" class="np-copy np-qr-btn" title="The plan as a QR code the Seestar app scans">Seestar QR</button>` : ""}
-        <button type="button" class="np-copy np-copy-text" title="Copy the plan as plain text">Copy as text</button>
-        <button type="button" class="np-close" title="Close the planner and return to the Create plan button">✕</button>
-      </span>
     </div>
     <div class="np-qr" hidden></div>
     <div class="np-body">
-      <div class="np-table-col">${nightPlanTableHtml()}<div class="np-sky"></div>${nightPlanHorizonHtml()}</div>
+      <div class="np-table-col">${nightPlanTableHtml()}${nightPlanHorizonHtml()}</div>
       <div class="np-timeline-col">
-        <div class="np-timeline-head">Timeline <span>blocks · filters · usable windows · moon / cloud shading</span></div>
-        <div class="np-timeline-scroll">${nightPlanTimelineSvg()}</div>
-        <div class="np-tl-legend">
-          <span><i class="np-sw np-sw-lp"></i>LP</span>
-          <span><i class="np-sw np-sw-ircut"></i>IRCUT</span>
-          <span><i class="np-sw np-sw-usable"></i>usable</span>
-          <span><i class="np-sw np-sw-cloud"></i>cloudy</span>
-          <span><i class="np-sw np-sw-moon"></i>moon up</span>
+        <div class="np-timeline-head">Timeline
+          <span class="np-tl-legend">
+            <span><i class="np-sw np-sw-lp"></i>LP</span>
+            <span><i class="np-sw np-sw-ircut"></i>IRCUT</span>
+            <span><i class="np-sw np-sw-usable"></i>usable</span>
+            <span><i class="np-sw np-sw-cloud"></i>cloudy</span>
+            <span><i class="np-sw np-sw-moon"></i>moon up</span>
+          </span>
         </div>
+        <div class="np-timeline-scroll">${nightPlanTimelineSvg()}</div>
+        <div class="np-sky"></div>
       </div>
     </div>
   </div>`;
   slot.querySelector(".np-close")?.addEventListener("click", closeNightPlan);
+  slot.querySelector(".np-timeline-col")?.addEventListener("click", (e) => {        // the timeline's "Show all" / "Show fewer"
+    if (!e.target.closest(".np-tl-more")) return;
+    state.npTimelineAll = !state.npTimelineAll;
+    saveState();
+    const sc = slot.querySelector(".np-timeline-scroll");
+    if (sc) sc.innerHTML = nightPlanTimelineSvg();
+  });
   if (typeof renderSkyPlan === "function") renderSkyPlan(slot.querySelector(".np-sky"));    // web/sky_plan.js: the dome's frames tonight
   slot.querySelector(".np-expand")?.addEventListener("click", () => {
     _nightPlanState.full = !_nightPlanState.full;
@@ -21212,8 +21331,10 @@ async function main() {
   initSlideshow();
   wireCloudMapControls();
 
-  // Fetch fresh Horizons tables in the background; re-render once they land
-  refreshHorizons(now).then(() => {
+  // Fetch fresh Horizons tables in the background; re-render once they land. A library with no site yet (a fresh
+  // public install) stays offline until one is chosen: "nothing network-bound runs until you ask for it" (12-20
+  // Windows test). The Keplerian model places the planets meanwhile, and the hourly tick below fetches once a site is set.
+  if (state.lat !== null && state.lon !== null) refreshHorizons(now).then(() => {
     renderHeader();
     renderCatalog();
     renderWeather();
@@ -21231,8 +21352,8 @@ async function main() {
     if (_idleDormant) return;
     if (state.timeMode === "now") {
       const tickNow = currentDate();
-      if (Date.now() - horizonsLastFetchMs > HORIZONS_REFRESH_MS) {
-        refreshHorizons(tickNow); // fire and forget
+      if (state.lat !== null && Date.now() - horizonsLastFetchMs > HORIZONS_REFRESH_MS) {
+        refreshHorizons(tickNow); // fire and forget (no site yet: offline, see above)
       }
       renderHeader();
       renderCatalog();

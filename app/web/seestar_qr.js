@@ -104,7 +104,7 @@ function seestarPlanRows() {
   day.setHours(0, 0, 0, 0);
   const byId = new Map(((s.input && s.input.targets) || []).map((t) => [t.id, t])), list = [];
   const sky = s.dome && typeof skyPlanMake === "function" && _skyPlan.data !== undefined ? skyPlanMake(_skyPlan.data) : null;
-  for (const [i, f] of ((sky && sky.made.frames) || []).entries()) list.push({ name: `Sky dome ${i + 1}`, ra: f.ra, dec: f.dec, a: f.start, b: f.end, lp: false, frame: true });
+  for (const [i, f] of ((sky && sky.made.frames) || []).entries()) list.push({ name: `${f.superName || (sky.made.super && !f.dome ? sky.made.super.t.short || "Super target" : "Sky dome")} ${i + 1}`, ra: f.ra, dec: f.dec, a: f.start, b: f.end, lp: false, frame: true });
   for (const b of res.blocks) {
     const t = byId.get(b.id);
     if (t && Number.isFinite(Number(t.ra)) && Number.isFinite(Number(t.dec)))
