@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe"><img src="docs/buttons/download-windows-ready.svg" alt="Download for Windows (0.1.0 alpha)" height="64"></a>
-  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz"><img src="docs/buttons/download-macos-ready.svg" alt="Download for macOS (0.1.0 alpha, untested)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg"><img src="docs/buttons/download-macos-ready.svg" alt="Download for macOS (0.2.0 alpha)" height="64"></a>
   <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz"><img src="docs/buttons/download-ubuntu-ready.svg" alt="Download for Ubuntu (0.1.0 alpha)" height="64"></a>
 </p>
 <!-- Each ready button points at the installer file of a named release tag (releases/download/<tag>/<file>).
@@ -13,7 +13,7 @@
 > **🚧 Early preview: 0.1.0 alpha.**
 > Alpha installers for Windows, Ubuntu and macOS are on the [0.1.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha), and the
 > code also runs from source ([Run from source](#run-from-source)). The Windows installer was tested on Windows 11 and
-> the Ubuntu package on Ubuntu 22.04. The macOS package has not been tried on a Mac yet. This page also describes what version 1.0.0 is planned
+> the Ubuntu package on Ubuntu 22.04. The macOS app (0.2.0 alpha) was built and tested on an Apple Silicon Mac running macOS 27. This page also describes what version 1.0.0 is planned
 > to be, and details can still change.
 
 Astro Album Control Center is a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
@@ -46,7 +46,7 @@ They install for your user only, with no administrator rights, and an uninstall 
 | Platform | Installer | Availability | SHA-256 |
 | --- | --- | --- | --- |
 | Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.1.0 alpha** &mdash; [AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe) (418 MB); uninstall from Settings &rarr; Apps | `83ac38d40eb164ac5df9ea68a0e7f95478d736cee5278c542d71de616b267460` |
-| macOS 13+ (Apple Silicon) | Archive `.tar.gz` <!-- DOWNLOAD:MACOS --> | **0.1.0 alpha, untested** &mdash; [astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz); unpack, run `./install.sh`, then start `aacc` (it opens in your browser). Built on Windows and not yet run on a Mac | in `SHA256SUMS.txt` |
+| macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **0.2.0 alpha** &mdash; [Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg) (about 590 MB); open it and drag the app folder to Applications; [first launch](#macos) needs one click in System Settings; uninstall with the uninstaller in the app's folder | in the release's `.dmg.sha256` |
 | Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.1.0 alpha** &mdash; [astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz) (579 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `a6709ada442682a512ccacfb9b0ebe7f4fa5f0dfc28a4500bf047b4ff81660c3` |
 
 Each file's SHA-256 checksum is in the table above and in `SHA256SUMS.txt` on the release page. Check it before you run an installer.
@@ -174,7 +174,7 @@ The Science drawer exists in the app today, but the science tools behind it are 
 | Platform | Requirement |
 | --- | --- |
 | Windows | Windows 10 or 11, x64. Installer, unsigned in v1. |
-| macOS | macOS 13 Ventura or newer, Apple Silicon. 0.1.0 alpha: `.tar.gz` with a per-user install script, untested. A signed `.dmg` is the plan for v1. |
+| macOS | macOS 13 Ventura or newer, Apple Silicon (the BM3D denoise step needs macOS 14). A drag-to-Applications `.dmg` with a native app; not notarized, so the first launch needs Open Anyway. |
 | Ubuntu | Ubuntu 22.04 or newer, x86_64. `.tar.gz` with a per-user install script (no sudo); opens in your web browser. |
 
 A CPU is enough to run the app. GPU acceleration is optional, and only where GraXpert or StarNet support it.
@@ -231,7 +231,7 @@ To process those subs yourself:
 
 ### Known limits of the preview
 
-- Tested on Windows 11 only. macOS and Ubuntu should start the same way, but nobody has tried them yet.
+- Tested on Windows 11, on Ubuntu 22.04, and (the 0.2.0 alpha app) on an Apple Silicon Mac.
 - The DSND denoiser's weights are not included (they are too large for git). ASIP runs without that step and the
   render's record says so.
 - Your library lives inside `app/` for now; the separate library folder in [folder_structure](folder_structure/README.md)
@@ -247,7 +247,35 @@ Download the `.exe` installer and run it. Windows may say "Windows protected you
 
 ### macOS
 
-Apple Silicon only, and not yet tried on a Mac: expect rough edges. Download the `.tar.gz`, then in Terminal unpack it, run `./install.sh` from the unpacked folder (no sudo) and start `aacc`; it opens in your browser. The package is unsigned, so macOS may refuse it at first: the install script clears the download quarantine on its own install folder only, or allow it from System Settings -> Privacy & Security -> Open Anyway.
+Apple Silicon Macs, macOS 13 or newer.
+
+1. Download [Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg) (about 590 MB). Its SHA-256 is in the table above; to check it, run `shasum -a 256 ~/Downloads/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg` in Terminal.
+2. Open the DMG. In the window that appears, drag the **Astro Album Control Center** folder onto **Applications**, then eject the disk image.
+3. Open **Astro Album Control Center** from Launchpad, Spotlight or the Applications folder.
+
+**First launch.** The app is free and not notarized by Apple, so the first time macOS shows:
+*"Apple could not verify "Astro Album Control Center" is free of malware that may harm your Mac or compromise your privacy."*
+Click **Done**. Do **not** click *Move to Trash*: that throws the app away. Then open **System Settings → Privacy & Security**,
+scroll down to the message that Astro Album Control Center was blocked, click **Open Anyway** and confirm with your password.
+From then on it opens normally. (Right-click → Open no longer skips this on macOS 15 and later.)
+
+The app opens in its own window with a start-up screen, and you can keep it in the Dock like any other app.
+
+**Your data** (library, raw captures, renders, settings, logs) lives in `~/Library/Application Support/Astro Album Control Center/`,
+outside the app, so replacing the app with a newer version keeps it.
+
+**Uninstall.** Open the `Astro Album Control Center` folder in Applications and run **Uninstall Astro Album Control Center**
+(the first time it also needs Open Anyway, as above). It warns you twice, then deletes the app **and all of its data**, leaving
+nothing behind. To keep anything, click **Show My Data** in the first warning and move what you want somewhere else first.
+
+<details><summary>Troubleshooting</summary>
+
+- *"…is damaged and can't be opened"*: the download was incomplete or altered. Delete it and download again; check the SHA-256.
+- *No Open Anyway button*: open the app once first (and click Done); the button appears for about an hour afterwards.
+- Advanced, only if you trust the download: `xattr -dr com.apple.quarantine "/Applications/Astro Album Control Center"` skips the check.
+- Start-up problems are logged in `~/Library/Application Support/Astro Album Control Center/launcher.log` and `server.log`.
+
+</details>
 
 ### Ubuntu
 
