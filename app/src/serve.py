@@ -8,8 +8,11 @@ requests to /horizons-api?... are proxied to https://ssd.jpl.nasa.gov/api/horizo
 """
 
 from __future__ import annotations
+import hmac
 import http.server
+import ipaddress
 import json
+import secrets
 import math
 import os
 import re
@@ -1037,6 +1040,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/recapture-flags"):
             self.serve_recapture_get()
             return
+        if self.path.startswith("/horizon-pano"):
+            if self._deny_remote():
+                return
+            self.serve_horizon_pano_get()
+            return
         if self.path.startswith("/horizon-profile"):
             self.serve_horizon_get()
             return
@@ -1061,6 +1069,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self.path.startswith("/stage-previews"):
             self.serve_stage_previews()
+            return
+        if self._serve_page():
             return
         super().do_GET()
 
@@ -1168,6 +1178,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self.path.startswith("/recapture-flags"):
             self.serve_recapture_post()
+            return
+        if self.path.startswith("/horizon-pano/build"):
+            if self._deny_remote():
+                return
+            self.serve_horizon_pano_build()
             return
         if self.path.startswith("/horizon-profile"):
             self.serve_horizon_post()
@@ -1318,6 +1333,92 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return json.loads(self._horizon_path().read_text(encoding="utf-8"))
         except (FileNotFoundError, json.JSONDecodeError):
             return {}
+
+    # -------------------------------------------------- obstruction profile traced on wide-camera photos
+    # Owner 12-18: "we stitch them together and then I draw the line where the obstructions are and we generate a
+    # pattern from it." tools/horizon_pano.py stitches; the page draws the line; the profile is saved by the page.
+    # The panorama shows the observer's surroundings: local requests only, never in git, never published.
+    _PANO_DIR = Path(ROOT) / "data" / "horizon_pano"
+
+    @staticmethod
+    def _pano_safe(sid: str) -> str:
+        return re.sub(r"[^A-Za-z0-9_-]+", "_", sid or "").strip("_")[:80] or "pano"
+
+    def _pano_run(self, args: list, timeout: int):
+        py = self._python_exe()
+        if not py:
+            return None, "no Python found to run the stitcher"
+        try:
+            r = subprocess.run([py, str(Path(ROOT) / "tools" / "horizon_pano.py"), *args], cwd=str(ROOT),
+                               capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=timeout, **_no_window())
+        except subprocess.TimeoutExpired:
+            return None, "the stitcher took too long"
+        if r.returncode:
+            tail = [ln for ln in (r.stdout + r.stderr).splitlines() if ln.strip() and not ln.startswith("@@WL")]
+            return None, (tail[-1] if tail else "the stitcher failed")[-300:]
+        return r.stdout, None
+
+    def serve_horizon_pano_get(self) -> None:
+        """GET /horizon-pano/sessions | /horizon-pano/meta?id=… | /horizon-pano/image?id=…"""
+        path = self.path.split("?", 1)[0].rstrip("/")
+        qs = urllib.parse.parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
+        sid = (qs.get("id") or [""])[0]
+        if path == "/horizon-pano/sessions":
+            out, err = self._pano_run(["--list-json"], 180)
+            if err:
+                self._send_json({"ok": False, "error": err}, status=500)
+                return
+            try:
+                ses = json.loads(out.strip().splitlines()[-1]) if out.strip() else []
+            except (ValueError, IndexError):
+                ses = []
+            self._send_json({"ok": True, "sessions": ses}, extra_headers={"Cache-Control": "no-store"})
+            return
+        base = self._PANO_DIR / self._pano_safe(sid)
+        if path == "/horizon-pano/meta":
+            f = base.with_suffix(".json")
+            if not sid or not f.is_file():
+                self._send_json({"ok": False, "error": "not stitched yet"}, status=404)
+                return
+            self._send_json({"ok": True, "meta": json.loads(f.read_text(encoding="utf-8"))},
+                            extra_headers={"Cache-Control": "no-store"})
+            return
+        if path == "/horizon-pano/image":
+            f = base.with_suffix(".jpg")
+            if not sid or not f.is_file():
+                self.send_error(404)
+                return
+            body = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "private, max-age=86400")     # the page asks with ?v=<built>
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        self._send_json({"ok": False, "error": "unknown"}, status=404)
+
+    def serve_horizon_pano_build(self) -> None:
+        """POST /horizon-pano/build {"id": "<folder>|<night>"} -> stitches (seconds) and returns the meta."""
+        try:
+            n = int(self.headers.get("Content-Length") or "0")
+            payload = json.loads((self.rfile.read(n) if n > 0 else b"{}").decode("utf-8") or "{}")
+        except (ValueError, json.JSONDecodeError):
+            self._send_json({"ok": False, "error": "bad JSON"}, status=400)
+            return
+        sid = str(payload.get("id") or "")
+        folder = sid.partition("|")[0]
+        if (not sid or len(sid) > 200 or "|" not in sid or not folder or folder.startswith(".")
+                or any(c in folder for c in "/\\:")):
+            self._send_json({"ok": False, "error": "pick a wide-camera night"}, status=400)
+            return
+        _, err = self._pano_run(["--session", sid], 900)
+        f = (self._PANO_DIR / self._pano_safe(sid)).with_suffix(".json")
+        if err or not f.is_file():
+            self._send_json({"ok": False, "error": err or "no panorama written"}, status=500)
+            return
+        self._send_json({"ok": True, "meta": json.loads(f.read_text(encoding="utf-8"))})
 
     def serve_horizon_get(self) -> None:
         self._send_json(self._horizon_load(), status=200)
@@ -3506,7 +3607,111 @@ def _serve_log(what: str) -> None:
 _DOT_OK = (".dome_survey", ".well-known")
 _ORIGINS_OK = {f"http://{h}:{p}" for h in ("127.0.0.1", "localhost") for p in (8765, 8777)}
 _REMOTE_PRIVATE = ("/location", "/horizon-profile", "/data/horizon.json", "/data/app_state_backup.json",
-                   "/data/cloud_cache")
+                   "/data/cloud_cache", "/horizon-pano", "/data/horizon_pano")
+
+
+# 12-19 public-app blocker 1 (watertight review 12-18, owner 12-19: installers): the public app listens on this computer
+# only, refuses a Host it does not know (a web page that re-points its own name at 127.0.0.1 -- "DNS rebinding" -- would
+# otherwise pass the Origin check, because its Origin and Host agree), and every write must carry the install's token.
+# The owner's album keeps listening on WiFi for his phone. tools/public_build.py sets PUBLIC_MODE = True in the export.
+#   phone access in the public app: create data/phone_access.on (or set AACC_LAN=1) and restart the app
+#   the token: data/.serve_token (hidden, so never served), made once per install; the app's own pages get it from a
+#   small script the server puts into each page (_serve_page), and tools/press_button.py reads the file.
+PUBLIC_MODE = True
+_ON = ("1", "on", "true", "yes")
+_LOCAL_NAMES = ("127.0.0.1", "localhost", "::1")
+_LAN_SUFFIXES = (".local", ".lan", ".home.arpa", ".internal", ".ts.net")
+_TOKEN = None
+_TOKEN_SCRIPT = r"""<script>/* the app's write token (src/serve.py _serve_page) */(()=>{const T="__T__",H="X-AACC-Token";
+const same=(u)=>{try{return new URL(u,location.href).origin===location.origin}catch(e){return false}};
+const f=window.fetch;window.fetch=function(i,o){o=o||{};const m=String(o.method||(i&&i.method)||"GET").toUpperCase();
+if(m!=="GET"&&m!=="HEAD"&&same(typeof i==="string"||i instanceof URL?i:i.url)){const h=new Headers(o.headers||(i instanceof Request?i.headers:undefined));
+h.set(H,T);o=Object.assign({},o,{headers:h})}return f.call(this,i,o)};
+const xo=XMLHttpRequest.prototype.open,xs=XMLHttpRequest.prototype.send;
+XMLHttpRequest.prototype.open=function(m,u){this.__w=String(m).toUpperCase()!=="GET"&&String(m).toUpperCase()!=="HEAD"&&same(u);return xo.apply(this,arguments)};
+XMLHttpRequest.prototype.send=function(){if(this.__w){try{this.setRequestHeader(H,T)}catch(e){}}return xs.apply(this,arguments)}})();</script>"""
+
+
+def _lan_on() -> bool:
+    env = os.environ.get("AACC_LAN", "").strip().lower()
+    if env:
+        return env in _ON
+    return (not PUBLIC_MODE) or os.path.exists(os.path.join(ROOT, "data", "phone_access.on"))
+
+
+def _token_required() -> bool:
+    return PUBLIC_MODE or os.environ.get("AACC_TOKEN", "").strip().lower() in _ON
+
+
+def _token() -> str:
+    global _TOKEN
+    if _TOKEN is None:
+        p = os.path.join(ROOT, "data", ".serve_token")
+        try:
+            t = open(p, encoding="utf-8").read().strip()
+        except OSError:
+            t = ""
+        if len(t) < 20:
+            t = secrets.token_urlsafe(24)
+            try:
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                with open(p + ".tmp", "w", encoding="utf-8") as fh:
+                    fh.write(t)
+                os.replace(p + ".tmp", p)
+            except OSError:                              # a read-only library still works, with a per-launch token
+                pass
+        _TOKEN = t
+    return _TOKEN
+
+
+def _token_ok(self) -> bool:
+    return hmac.compare_digest((self.headers.get("X-AACC-Token") or "").strip(), _token())
+
+
+def _host_ok(self) -> bool:
+    host = (self.headers.get("Host") or "").strip().lower()
+    if not host:                                         # an HTTP/1.0 client names no host
+        return True
+    name = host[1:host.find("]")] if host.startswith("[") else host.rsplit(":", 1)[0]
+    if name in _LOCAL_NAMES:
+        return True
+    if not _lan_on():
+        return False
+    try:
+        ipaddress.ip_address(name)
+        return True
+    except ValueError:
+        pass
+    return "." not in name or name.endswith(_LAN_SUFFIXES)
+
+
+def _serve_page(self) -> bool:
+    """The app's own pages (web/*.html) carry the token: a small script adds it to the page's own writes."""
+    path = urllib.parse.unquote((self.path or "").split("?", 1)[0]).replace("\\", "/")
+    if path.endswith("/"):
+        path += "index.html"
+    if not path.lower().endswith(".html") or ".." in path:
+        return False
+    f = self.translate_path(path)
+    try:
+        if os.path.commonpath([os.path.realpath(f), os.path.realpath(WEB)]) != os.path.realpath(WEB) or not os.path.isfile(f):
+            return False
+        page = open(f, encoding="utf-8", errors="replace").read()
+    except (OSError, ValueError):
+        return False
+    tag = _TOKEN_SCRIPT.replace("__T__", _token())
+    m = re.search(r"<head[^>]*>", page, re.I)
+    page = page[:m.end()] + tag + page[m.end():] if m else tag + page
+    body = page.encode("utf-8")
+    self.send_response(200)
+    self.send_header("Content-Type", "text/html; charset=utf-8")
+    self.send_header("Content-Length", str(len(body)))
+    self.end_headers()
+    self.wfile.write(body)
+    return True
+
+
+Handler._serve_page = _serve_page
 
 
 def _origin_ok(self, origin) -> bool:
@@ -3531,6 +3736,10 @@ def _guard(self) -> bool:
         why = "a page on another site may not use this app"
     elif self.command not in ("GET", "HEAD", "OPTIONS") and not _origin_ok(self, self.headers.get("Origin")):
         why = "a page on another site may not use this app"
+    elif not _host_ok(self):
+        why = "this address does not name the app"
+    elif _token_required() and self.command not in ("GET", "HEAD", "OPTIONS") and not _token_ok(self):
+        why = "the app's write token is missing"
     if why is None:
         return False
     try:
@@ -3595,7 +3804,8 @@ def main() -> int:
     # Bind to 0.0.0.0 so the phone on the same WiFi can reach the server —
     # otherwise iOS Safari at http://<laptop>.local:8765 gets a "connection
     # refused". macOS / Linux firewalls may prompt on first run; allow.
-    bind = "0.0.0.0"
+    # 12-19: the public app listens on this computer only unless the user turns phone access on (_lan_on).
+    bind = "0.0.0.0" if _lan_on() else "127.0.0.1"
     # One request at a time, so connections queue while one is served. Python's default
     # queue is 5: the recipe book asks for ~40 stage images at once and the rest were
     # refused, showing as broken images (2026-11-26). They wait their turn instead now.

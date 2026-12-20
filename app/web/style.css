@@ -6203,3 +6203,24 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .cz-pv-slide { display: grid; grid-template-columns: 74px 1fr; align-items: center; gap: 8px; padding: 3px 0; }
 .cz-pv-slide .slide-progress { margin: 0; }
 .cz-pv-fetch .cz-ns { position: relative; z-index: 1; }
+
+/* Trace from photos (owner 12-18): a stitched wide-camera panorama with a click-to-add obstruction line */
+.local-horizon .hz-trace .hzt-busy { color: var(--accent); }
+.local-horizon .hz-trace .hzt-msg { color: var(--ink, #e6e9f5); }
+.local-horizon .hzt-view { overflow: auto; max-height: 460px; margin: 0 0 8px; border: 1px solid rgba(196, 181, 253, 0.35);
+  border-radius: 8px; background: #000; }
+.local-horizon .hzt-canvas { position: relative; }
+.local-horizon .hzt-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none;
+  image-rendering: auto; }
+.local-horizon .hzt-svg { position: absolute; inset: 0; cursor: crosshair; }
+.local-horizon .hzt-grid { stroke: rgba(255, 255, 255, 0.18); stroke-width: 1; }
+.local-horizon .hzt-grid-card { stroke: rgba(255, 255, 255, 0.4); }
+.local-horizon .hzt-lab { fill: rgba(255, 255, 255, 0.75); font-size: 10px; paint-order: stroke; stroke: #000; stroke-width: 2px; }
+.local-horizon .hzt-blk { fill: rgba(255, 90, 90, 0.22); }
+.local-horizon .hzt-old { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1; stroke-dasharray: 3 3; }
+.local-horizon .hzt-line { fill: none; stroke-width: 2; }
+.local-horizon .hzt-line.hzt-wall { stroke: #ff6b6b; }
+.local-horizon .hzt-line.hzt-ceiling { stroke: #ffb347; }
+.local-horizon .hzt-pt { stroke: #000; stroke-width: 1; }
+.local-horizon .hzt-pt.hzt-wall { fill: #ff6b6b; }
+.local-horizon .hzt-pt.hzt-ceiling { fill: #ffb347; }

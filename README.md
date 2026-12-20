@@ -3,18 +3,18 @@
 **A local home for your astrophotography: album, night planning and ASIP processing.**
 
 <p align="center">
-  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-windows-soon.svg" alt="Download for Windows: coming soon" height="64"></a>
-  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-macos-soon.svg" alt="Download for macOS: coming soon" height="64"></a>
-  <a href="https://github.com/nfikes/astro-album-control-center/releases"><img src="docs/buttons/download-ubuntu-soon.svg" alt="Download for Ubuntu: coming soon" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe"><img src="docs/buttons/download-windows-ready.svg" alt="Download for Windows (0.1.0 alpha)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz"><img src="docs/buttons/download-macos-ready.svg" alt="Download for macOS (0.1.0 alpha, untested)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz"><img src="docs/buttons/download-ubuntu-ready.svg" alt="Download for Ubuntu (0.1.0 alpha)" height="64"></a>
 </p>
-<!-- When a release carries the installers: use docs/buttons/download-<os>-ready.svg and point each button at
-     https://github.com/nfikes/astro-album-control-center/releases/latest/download/<installer file name>
-     (that link always fetches the newest release's file; keep sample-data releases out of "Latest"). -->
+<!-- Each ready button points at the installer file of a named release tag (releases/download/<tag>/<file>).
+     Alpha releases are marked pre-release, and "latest" skips those, so the buttons name the tag. Bump the tag on each release. -->
 
-> **🚧 Early preview: run it from source.**
-> The app's code is in this repository and runs from source today ([Run from source](#run-from-source)). It has been
-> tested on Windows 11; macOS and Ubuntu are not tested yet. There are no installers yet. This page also describes what
-> version 1.0.0 is planned to be, and details can still change.
+> **🚧 Early preview: 0.1.0 alpha.**
+> Alpha installers for Windows, Ubuntu and macOS are on the [0.1.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha), and the
+> code also runs from source ([Run from source](#run-from-source)). The Windows installer was tested on Windows 11 and
+> the Ubuntu package on Ubuntu 22.04. The macOS package has not been tried on a Mac yet. This page also describes what version 1.0.0 is planned
+> to be, and details can still change.
 
 Astro Album Control Center is a free desktop app for astrophotographers. It keeps your object catalogue and photos, your night planning and weather, and the ASIP processing pipeline together in a native window. The engine is Python, the interface is a web UI, and everything runs on your own computer.
 
@@ -34,21 +34,22 @@ whole pipeline, step by step.
 | --- | --- |
 | Development build (the one in the screenshots) | Working, on the author's own computer |
 | Public version, for any telescope and any location | Early preview in this repository; runs from source, tested on Windows 11 |
-| Installers for Windows, macOS and Ubuntu | Planned |
+| Installers | Windows, Ubuntu and macOS: 0.1.0 alpha ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha)). macOS is untested |
 | Sample dataset, about 1 h of M 31 | Published: [m31-sample-v1](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1) |
 | DSND denoiser weights | Not included yet (too large for git); ASIP skips that step |
 
 ## Download
 
-There is no installer yet; to try the app today, [run it from source](#run-from-source). The table below shows what each platform will get.
+The 0.1.0 alpha installers are unsigned, so Windows SmartScreen will warn before the first run ("More info", then "Run anyway").
+They install for your user only, with no administrator rights, and an uninstall keeps your library.
 
 | Platform | Installer | Availability | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
-| macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
-| Ubuntu 24.04 (x86_64) | Package `.deb` <!-- DOWNLOAD:LINUX --> | **Coming soon** &mdash; [release page](https://github.com/nfikes/astro-album-control-center/releases/latest) | pending |
+| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.1.0 alpha** &mdash; [AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/AstroAlbumControlCenter-0.1.0-alpha-windows-x64.exe) (418 MB); uninstall from Settings &rarr; Apps | `83ac38d40eb164ac5df9ea68a0e7f95478d736cee5278c542d71de616b267460` |
+| macOS 13+ (Apple Silicon) | Archive `.tar.gz` <!-- DOWNLOAD:MACOS --> | **0.1.0 alpha, untested** &mdash; [astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-macos-arm64.tar.gz); unpack, run `./install.sh`, then start `aacc` (it opens in your browser). Built on Windows and not yet run on a Mac | in `SHA256SUMS.txt` |
+| Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.1.0 alpha** &mdash; [astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.1.0-alpha/astro-album-control-center-0.1.0-alpha-linux-x86_64.tar.gz) (579 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `a6709ada442682a512ccacfb9b0ebe7f4fa5f0dfc28a4500bf047b4ff81660c3` |
 
-When a build is published, its file and its SHA-256 checksum will be listed on the release page. Check the checksum before you run an installer.
+Each file's SHA-256 checksum is in the table above and in `SHA256SUMS.txt` on the release page. Check it before you run an installer.
 
 ## Features
 
@@ -173,8 +174,8 @@ The Science drawer exists in the app today, but the science tools behind it are 
 | Platform | Requirement |
 | --- | --- |
 | Windows | Windows 10 or 11, x64. Installer, unsigned in v1. |
-| macOS | macOS 13 Ventura or newer. Apple Silicon first. `.dmg`, unsigned in v1. |
-| Ubuntu | Ubuntu 24.04 LTS, x86_64. `.deb`; an AppImage for 22.04 is best-effort. |
+| macOS | macOS 13 Ventura or newer, Apple Silicon. 0.1.0 alpha: `.tar.gz` with a per-user install script, untested. A signed `.dmg` is the plan for v1. |
+| Ubuntu | Ubuntu 22.04 or newer, x86_64. `.tar.gz` with a per-user install script (no sudo); opens in your web browser. |
 
 A CPU is enough to run the app. GPU acceleration is optional, and only where GraXpert or StarNet support it.
 
@@ -238,19 +239,19 @@ To process those subs yourself:
 
 ## Install
 
-Installers are coming soon. Until they are published, the [latest release page](https://github.com/nfikes/astro-album-control-center/releases/latest) is the place to watch. The steps below are what to expect for each platform.
+The 0.1.0 alpha packages are on the [0.1.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.1.0-alpha). Each brings its own Python, installs for your user only, and leaves your library in place when you uninstall.
 
 ### Windows
 
-Download the `.exe` installer and run it. Windows may say "Windows protected your PC". Click More info -> Run anyway. The installer is unsigned in v1; the SHA-256 is on the release page.
+Download the `.exe` installer and run it. Windows may say "Windows protected your PC". Click More info -> Run anyway. The installer is unsigned; the SHA-256 is in the table above.
 
 ### macOS
 
-Download the `.dmg` and open it. The app is unsigned in v1, so macOS will not open it with a double-click the first time. Right-click the app and choose Open, then confirm. You can also allow it from System Settings -> Privacy & Security -> Open Anyway.
+Apple Silicon only, and not yet tried on a Mac: expect rough edges. Download the `.tar.gz`, then in Terminal unpack it, run `./install.sh` from the unpacked folder (no sudo) and start `aacc`; it opens in your browser. The package is unsigned, so macOS may refuse it at first: the install script clears the download quarantine on its own install folder only, or allow it from System Settings -> Privacy & Security -> Open Anyway.
 
 ### Ubuntu
 
-Download the `.deb` and install it with your usual package tool. Ubuntu 24.04 LTS on x86_64 is the supported target. An AppImage for Ubuntu 22.04 is best-effort.
+Ubuntu 22.04 or newer on x86_64. Download the `.tar.gz`, unpack it, run `./install.sh` from the unpacked folder (no sudo) and start `aacc`; it opens in your browser. Tested on Ubuntu 22.04.
 
 ## First run
 

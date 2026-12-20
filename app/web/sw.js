@@ -21,7 +21,9 @@
 // IMPORTANT: bump STATIC_VERSION whenever app.js / style.css / index.html
 // change. The activate handler deletes any cache whose name doesn't match,
 // so a bump = fresh shell on next online visit, no kill-and-relaunch.
-const STATIC_VERSION  = 'astro-static-v263';   // v263: Settings → Folders (owner 12-18)
+const STATIC_VERSION  = 'astro-static-v267';   // v267: the plan books lifetime fields whole (owner 12-19)
+// v266: the obstruction dome's stitch list network-first (owner 12-19)
+// v263: Settings → Folders (owner 12-18)
 // v262: slideshow zooms only after a click, with the wheel (owner 12-18)
 // v261: a photographed open cluster is done, never planned (owner 12-18, M 35)
 // v260: Customize tab + the day's forecast from the server (12-18)
@@ -43,8 +45,8 @@ const DYNAMIC_VERSION = 'astro-dynamic-v1';
 // Match index.html's current cache-buster values. Used for the install-time
 // pre-cache list — but the runtime fetch handler is now network-first for
 // HTML/CSS/JS so bumps land even without re-installing the SW.
-const APP_JS_VER = 235;
-const STYLE_CSS_VER = 178;
+const APP_JS_VER = 237;
+const STYLE_CSS_VER = 179;
 
 const STATIC_ASSETS = [
   '/',
@@ -55,9 +57,10 @@ const STATIC_ASSETS = [
   '/customize.js?v=6',
   '/transit_planner.js?v=1',
   '/filter_advice.js?v=1',
-  '/night_planner.js?v=10',
+  '/night_planner.js?v=11',
+  '/horizon_trace.js?v=1',
   '/dome_screen.js?v=5',
-  '/sky_plan.js?v=4',
+  '/sky_plan.js?v=5',
   '/seestar_qr.js?v=5',
   '/science_calendar.js?v=2',
   '/science_lab.js?v=1',
@@ -257,7 +260,12 @@ self.addEventListener('fetch', (event) => {
     // shell bump.
     url.pathname.startsWith('/data/science/overlay_') ||
     // the recipe book is regenerated from the code whenever a stage changes
-    url.pathname === '/data/pipeline_recipe.json';
+    url.pathname === '/data/pipeline_recipe.json' ||
+    // the obstruction dome's stitch list and placements are rebuilt whenever photos are added or placed: a cache-first
+    // copy kept the owner on the old 8-photo layout after the 16-photo placement (12-19 "It is not redone it has 8 photos")
+    url.pathname.startsWith('/data/horizon_pano/') ||
+    // the lifetime fields the night plan books whole (12-19): a cache-first copy would hide a new field
+    url.pathname === '/data/lifetime_targets.json';
   if (isShellAsset) {
     event.respondWith((async () => {
       try {

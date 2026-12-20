@@ -26,6 +26,34 @@ const NightPlanner = (function () {
   const SUN_MAX_DEFAULT = -18;
   const CLOUD_MAX_DEFAULT = 30;
   const GOAL_SNR_DEFAULT = 24;
+  // Owner 2026-12-18: "50 degrees didn't work for my obstruction plan because 50 degrees bisects the roof [of] the
+  // house" / "Maybe we try to pick targets far away from the obstruction limits." A target on the drawn line counted as
+  // clear; now it must keep clearDeg of sky between it and every wall, ceiling and block edge (sideways too). 0 = the
+  // old on-the-line test; the app passes the owner's choice.
+  const CLEAR_DEFAULT = 0;
+
+  /** Why (alt, az) is too close to a drawn obstruction, or "" when it keeps m degrees of sky clear all round.
+   *  Small-angle distance from the target to the blocked part of each column az' within reach: the wall blocks
+   *  alt' <= h(az'), the ceiling alt' >= c(az'); dx = (az' - az) cos(alt). A column with no wall (h <= 0) or no
+   *  ceiling (c >= 90) blocks nothing; the plain horizon is altMin's job. */
+  function clearWhy(alt, az, horizonAt, ceilingAt, m) {
+    if (!(m > 0) || !Number.isFinite(alt) || !Number.isFinite(az)) return "";
+    const ca = Math.max(0.2, Math.cos(alt * Math.PI / 180));
+    const reach = Math.min(180, Math.ceil(m / ca));
+    let wall = false, ceil = false;
+    for (let d = -reach; d <= reach; d++) {
+      const dx = Math.abs(d) * ca;
+      if (dx >= m) continue;
+      const z = ((az + d) % 360 + 360) % 360;
+      let h = 0, c = 90;
+      try { h = Number(horizonAt(z)); } catch (e) { h = 0; }
+      try { c = ceilingAt ? Number(ceilingAt(z)) : 90; } catch (e) { c = 90; }
+      if (Number.isFinite(h) && h > 0 && Math.hypot(dx, Math.max(0, alt - h)) < m) wall = true;
+      if (Number.isFinite(c) && c < 90 && Math.hypot(dx, Math.max(0, c - alt)) < m) ceil = true;
+      if (wall && ceil) break;
+    }
+    return wall ? "too close to the wall" : ceil ? "too close to the ceiling" : "";
+  }
 
   // Value-function constants.  They are deliberately few and explicit so the
   // report can state them and a change is visible in one place.
@@ -199,6 +227,7 @@ const NightPlanner = (function () {
       switchMin: Math.max(0, num(o.switchMin, SWITCH_DEFAULT)),
       cloudMax: num(o.cloudMax, CLOUD_MAX_DEFAULT),
       altPrefer: num(o.altPrefer, ALT_PREFER_DEFAULT),
+      clearDeg: Math.max(0, num(o.clearDeg, CLEAR_DEFAULT)),
     };
     opts.altPrefer = Math.max(opts.altMin, opts.altPrefer);
     const stepMs = opts.stepMin * 60e3;
@@ -259,7 +288,8 @@ const NightPlanner = (function () {
         if (!Number.isFinite(c)) c = 90;
         const dark = step.sunAlt[i] <= opts.sunMax;
         const cloudOk = step.cloud[i] === null || step.cloud[i] <= opts.cloudMax;
-        ok[i] = dark && cloudOk && a >= opts.altMin && a <= opts.altMax && a >= h && a <= c;
+        ok[i] = dark && cloudOk && a >= opts.altMin && a <= opts.altMax && a >= h && a <= c
+          && (!(opts.clearDeg > 0) || !clearWhy(a, z, input.horizonAt, input.ceilingAt, opts.clearDeg));
       }
       t._alt = alt; t._az = az; t._ok = ok;
       const runs = [];
@@ -299,13 +329,15 @@ const NightPlanner = (function () {
     if (!Number.isFinite(c)) c = 90;
     if (alt > c) return "above the ceiling";
     if (alt < h) return "behind the wall";
+    const near = clearWhy(alt, az, cfg.input.horizonAt, cfg.input.ceilingAt, o.clearDeg);
+    if (near) return `${near} (keeps ${o.clearDeg}° clear)`;
     if (alt < o.altMin) return `below ${o.altMin}°`;
     if (alt > o.altMax) return "near the zenith";
     return "";
   }
 
   function neverUsableWhy(cfg, t) {
-    const counts = { dark: 0, cloud: 0, wall: 0, ceiling: 0, low: 0, high: 0 };
+    const counts = { dark: 0, cloud: 0, wall: 0, ceiling: 0, near: 0, low: 0, high: 0 };
     for (let i = 0; i < cfg.step.start.length; i++) {
       if (t._ok[i]) continue;
       if (cfg.step.sunAlt[i] > cfg.opts.sunMax) counts.dark++;
@@ -314,13 +346,15 @@ const NightPlanner = (function () {
         const why = blockerAt(cfg, t, i);
         if (why === "above the ceiling") counts.ceiling++;
         else if (why === "behind the wall") counts.wall++;
+        else if (why.startsWith("too close")) counts.near++;
         else if (why === "near the zenith") counts.high++;
         else counts.low++;
       }
     }
     let key = "low", label = `below ${cfg.opts.altMin}°`;
     for (const [k, txt] of [["dark", "not dark"], ["cloud", "cloudy"], ["ceiling", "above the ceiling"],
-      ["wall", "behind the wall"], ["high", "near the zenith"], ["low", `below ${cfg.opts.altMin}°`]]) {
+      ["wall", "behind the wall"], ["near", `within ${cfg.opts.clearDeg}° of the obstruction`], ["high", "near the zenith"],
+      ["low", `below ${cfg.opts.altMin}°`]]) {
       if (counts[k] > counts[key]) { key = k; label = txt; }
     }
     return `never usable: ${label}`;
@@ -716,11 +750,12 @@ const NightPlanner = (function () {
     planNight,
     windowLayers,
     timeline,
+    clearWhy,
     DEFAULTS: {
       stepMin: STEP_DEFAULT, altMin: ALT_MIN_DEFAULT, altMax: ALT_MAX_DEFAULT,
       altPrefer: ALT_PREFER_DEFAULT, sunMax: SUN_MAX_DEFAULT,
       minBlockMin: MIN_BLOCK_DEFAULT, switchMin: SWITCH_DEFAULT, cloudMax: CLOUD_MAX_DEFAULT,
-      goalSnr: GOAL_SNR_DEFAULT,
+      goalSnr: GOAL_SNR_DEFAULT, clearDeg: CLEAR_DEFAULT,
     },
     _valueConstants: { SHORT_SCALE_H, SNR_WEIGHT, QUALITY_WEIGHT, NEED_WEIGHT, URGENCY_GAIN, URGENCY_SCALE_H, MOON_BRIGHT, MOON_IRCUT_BONUS, MOON_LP_BONUS },
   };

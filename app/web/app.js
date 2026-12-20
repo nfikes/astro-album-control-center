@@ -980,17 +980,22 @@ document.addEventListener("click", (e) => {
 const HORIZON_MOVE_KM = 20;   // a move this far suggests another profile (IP positions are ~5-10 km off)
 let _hzSuggestDismissed = "";
 
-function horizonPatternSave(name, { blank = false } = {}) {
+function horizonPatternSave(name, { blank = false, layers = null } = {}) {
+  // `layers` = {wall, ceiling, source}: a profile made elsewhere (traced on wide-camera photos) instead of the dial
   name = String(name || "").trim().slice(0, 32);
-  const p = blank ? null : horizonProfile({ create: true });
-  if (!name || (!blank && !p)) return false;
-  const wall = blank ? blankHorizon() : p.wall.map((a, i) => Math.max(a || 0, p.marks[i] || 0));
-  const ceiling = blank ? blankHorizon() : p.ceiling.map((a) => (typeof a === "number" ? a : null));
+  const traced = !!(layers && Array.isArray(layers.wall) && layers.wall.length === HORIZON_BUCKETS
+                    && Array.isArray(layers.ceiling) && layers.ceiling.length === HORIZON_BUCKETS);
+  if (layers && !traced) return false;
+  const p = blank || traced ? null : horizonProfile({ create: true });
+  if (!name || (!blank && !traced && !p)) return false;
+  const wall = traced ? layers.wall.slice() : blank ? blankHorizon() : p.wall.map((a, i) => Math.max(a || 0, p.marks[i] || 0));
+  const ceiling = traced ? layers.ceiling.slice() : blank ? blankHorizon() : p.ceiling.map((a) => (typeof a === "number" ? a : null));
   const now = new Date().toISOString();
   state.horizonPatterns = state.horizonPatterns || {};
-  state.horizonPatterns[name] = { wall, ceiling, window: blank ? [] : (p.window || []).map((r) => ({ ...r })),
+  state.horizonPatterns[name] = { wall, ceiling, window: blank || traced ? [] : (p.window || []).map((r) => ({ ...r })),
                                   lat: state.lat, lon: state.lon,
-                                  label: state.locationLabel || "", savedAt: now, updatedAt: now };
+                                  label: state.locationLabel || "", savedAt: now, updatedAt: now,
+                                  ...(traced && layers.source ? { source: String(layers.source).slice(0, 80) } : {}) };
   state.horizonPatternsDeleted = (state.horizonPatternsDeleted || []).filter((x) => x !== name);
   state.horizonActive = name;            // saving or creating a profile chooses it
   // the place itself goes into Saved places too, so the Where box can switch to it
@@ -1174,6 +1179,7 @@ let _hzOverlay = [];                    // [{id, az, alt, blocked, shot}] — do
 let _hzWallOpen = false;                // the "add wall" form is showing
 let _hzCeilingOpen = false;             // the "add ceiling" form is showing
 let _hzWindowOpen = false;              // the numeric window editor is showing
+let _hzTraceOpen = false;               // tracing on stitched wide-camera photos (web/horizon_trace.js, owner 12-18)
 let _hzWindowRows = null;               // [{az,min,max}] while editing
 
 function hzPoint(azDeg, r) {
@@ -1403,6 +1409,8 @@ function renderHorizonPanel() {
                 title="Block a run of sky in one go — a building, a fence, a roof line">${_hzWallOpen ? "Cancel" : "+ Wall"}</button>
         <button type="button" class="hz-ceiling-btn${_hzCeilingOpen ? " active" : ""}"
                 title="Close the sky above an arc — a balcony roof or an overhang. 90° closes the zenith.">${_hzCeilingOpen ? "Cancel" : "+ Ceiling"}</button>
+        <button type="button" class="hz-trace-btn${_hzTraceOpen ? " active" : ""}"
+                title="Stitch the wide camera's photos into one panorama, then click along the roof or wall edge to make a new profile">${_hzTraceOpen ? "Close photos" : "📷 Trace from photos"}</button>
         <button type="button" class="hz-window-btn${_hzWindowOpen ? " active" : ""}"
                 title="Type an altitude / azimuth window from measurements. Inside the span wall = lowest, ceiling = highest; outside is blocked.">${_hzWindowOpen ? "Cancel window" : "Window…"}</button>
         <button type="button" class="hz-clear-btn" title="Clear the WALL only. Tonight's individual eye marks are left alone, and they expire on their own in the morning.">Clear wall</button>
@@ -1412,6 +1420,7 @@ function renderHorizonPanel() {
       </span>
     </div>
     ${sugHtml}
+    ${_hzTraceOpen && window.HorizonTrace ? window.HorizonTrace.html({ profile: horizonProfile() }) : ""}
     ${_hzPatMode === "save" || _hzPatMode === "new" ? `
     <div class="hz-wall-form hz-pat-form">
       <label>name <input class="hz-pat-name" type="text" maxlength="32" placeholder="Back yard" value="" /></label>
@@ -1503,6 +1512,14 @@ function renderHorizonPanel() {
       </div>
     </div>`;
 
+  panel.querySelector(".hz-trace-btn")?.addEventListener("click", () => { _hzTraceOpen = !_hzTraceOpen; renderHorizonPanel(); });
+  if (_hzTraceOpen && window.HorizonTrace) {
+    window.HorizonTrace.wire(panel, {
+      rerender: () => renderHorizonPanel(),
+      names: () => Object.keys(state.horizonPatterns || {}),
+      save: (name, layers) => (horizonPatternSave(name, { layers }) ? true : "the profile could not be made"),
+    });
+  }
   panel.querySelector(".hz-pat-save")?.addEventListener("click", () => { _hzPatMode = _hzPatMode === "save" ? "" : "save"; renderHorizonPanel(); panel.querySelector(".hz-pat-name")?.focus(); });
   panel.querySelector(".hz-pat-load")?.addEventListener("click", () => { _hzPatMode = _hzPatMode === "load" ? "" : "load"; renderHorizonPanel(); });
   panel.querySelectorAll(".hz-pat-x").forEach((b) => b.addEventListener("click", () => { _hzPatMode = ""; renderHorizonPanel(); }));
@@ -2207,6 +2224,11 @@ function evaluateObject(obj, lat, lon, date, minAlt = MIN_ALTITUDE_DEG) {
 // -----------------------------------------------------------------------------
 
 let CATALOG = null;
+// The owner's lifetime fields (data/lifetime_targets.json): one pointing for several objects, booked whole by the plan
+// (nightPlanFields, owner 12-19 "Didn't I want to get both?").
+let LIFETIME = null;
+fetch("data/lifetime_targets.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+  .then((d) => { LIFETIME = d; }).catch(() => {});
 let PHOTOS = { byObject: {}, generated: null };
 // Cross-machine capture ledger derived from data/photo_options.json (which
 // IS committed to git, unlike photos.json which is per-machine). Populated
@@ -18342,6 +18364,49 @@ function nightPlanCandidateList(rows) {
       seen.add(id);
     }
   }
+  return nightPlanFields(out);
+}
+
+/** Owner 12-17 / 12-19: a lifetime FIELD (data/lifetime_targets.json "fields") is ONE pointing that holds several
+ *  objects -- the Jellyfish (IC 443) and the Monkey Head (NGC 2174) at his 06h 14m 50s +21 33' 17" ("You can set them
+ *  up as a long target."). The plan booked the Monkey Head alone as NGC 2175 (OpenNGC's twin of NGC 2174, 0.01 deg
+ *  away); owner 12-19: "Didn't I want to get both?" So the field replaces its members among the candidates and stands
+ *  where its best member stood (that member's size and brightness, every member's hours, pinned if any member was
+ *  picked): it takes the slot the plan would have given the member, at the field's own pointing. */
+function nightPlanFields(list) {
+  const fields = LIFETIME && LIFETIME.fields;
+  if (!fields || typeof fields !== "object") return list;
+  const norm = (s) => String(s || "").replace(/\s+/g, "").toUpperCase();
+  const R = Math.PI / 180;
+  const sep = (a, b) => Math.acos(Math.max(-1, Math.min(1, Math.sin(a.dec * R) * Math.sin(b.dec * R)
+    + Math.cos(a.dec * R) * Math.cos(b.dec * R) * Math.cos((a.ra - b.ra) * R)))) / R;
+  let out = list;
+  for (const [key, f] of Object.entries(fields)) {
+    const c = f && f.centre_ra_dec_deg;
+    if (!Array.isArray(c) || !Number.isFinite(Number(c[0])) || !Number.isFinite(Number(c[1]))) continue;
+    if (!Array.isArray(f.members) || !f.members.length) continue;
+    const ids = new Set(f.members.map(norm));
+    const spots = ((CATALOG && CATALOG.objects) || [])
+      .filter((o) => ids.has(norm(o.id)) || (o.aliases || []).some((a) => ids.has(norm(a))))
+      .map((o) => ({ ra: Number(o.ra) * 15, dec: Number(o.dec) }))
+      .filter((p) => Number.isFinite(p.ra) && Number.isFinite(p.dec));
+    const isMember = (t) => ids.has(norm(t.id)) || spots.some((p) => sep(p, t) < 0.25);
+    const members = out.filter(isMember);
+    if (!members.length) continue;
+    const magOf = (t) => (Number.isFinite(Number(t.mag)) && t.mag !== null ? Number(t.mag) : 99);
+    const best = members.slice().sort((a, b) => magOf(a) - magOf(b))[0];
+    const hours = (flt) => members.reduce((s, t) => s + (Number(t.captured && t.captured[flt] && t.captured[flt].hours) || 0), 0);
+    const neb = members.find((t) => /nebula|remnant/i.test(t.type || ""));
+    out = out.filter((t) => !isMember(t));
+    out.push({
+      id: "FIELD_" + key, name: f.name || key, type: (neb || best).type || "",
+      ra: Number(c[0]), dec: Number(c[1]),
+      sizeArcmin: best.sizeArcmin, mag: best.mag,
+      captured: { IRCUT: { hours: hours("IRCUT") }, LP: { hours: hours("LP") } },
+      pinned: members.some((t) => t.pinned),
+      field: { key, members: members.map((t) => t.name || t.id) },
+    });
+  }
   return out;
 }
 
@@ -18424,7 +18489,7 @@ function currentNightPlanInput(startMs, endMs) {
   return {
     start: new Date(startMs), end: new Date(endMs), targets,
     opts: { stepMin: 15, altMin, altMax: 80, sunMax: -18, minBlockMin: nightPlanBlockMin(),
-            switchMin: 5, cloudMax: nightPlanCloudMax(), altPrefer: 30 },
+            switchMin: 5, cloudMax: nightPlanCloudMax(), altPrefer: 30, clearDeg: nightPlanClearDeg() },
     altAz: (raDeg, decDeg, date) => {
       const q = altAz(raDeg / 15, decDeg, lat, lon, date);
       return { alt: q.alt, az: q.az };
@@ -18452,6 +18517,14 @@ const NIGHT_PLAN_BLOCKS = [60, 90, 120, 180];
 // limit. The limit is his choice now (30 stays the default); 100 = "any", the forecast is shown but books nothing out.
 // The stacker harvests partly cloudy subs with per-pixel clearness weights, so a cloudier hour still adds signal.
 const NIGHT_PLAN_CLOUD = [30, 50, 70, 100];
+// Owner 2026-12-18: "50 degrees didn't work for my obstruction plan because 50 degrees bisects the roof [of] the house" /
+// "Maybe we try to pick targets far away from the obstruction limits." Degrees of sky every planned target and dome frame
+// keeps clear of the drawn walls, ceilings and block edges (0 = on the line, the old test). Saved in state.
+const NIGHT_PLAN_CLEAR = [0, 2, 5, 10, 15];
+function nightPlanClearDeg() {
+  const v = Number(state.nightPlanClearDeg);
+  return NIGHT_PLAN_CLEAR.includes(v) ? v : 5;
+}
 function nightPlanCloudMax() {
   const v = Number(state.nightPlanCloudMax);
   return NIGHT_PLAN_CLOUD.includes(v) ? v : 30;
@@ -18464,7 +18537,7 @@ function nightPlanBlockMin() {
 function nightPlanKey(input, win) {
   const p = horizonProfile();
   return [win.start, win.end, input.targets.length, INTEG ? 1 : 0, state.horizonActive || "", nightPlanBlockMin(),
-          nightPlanCloudMax(), nightDomeHours(),
+          nightPlanCloudMax(), nightDomeHours(), nightPlanClearDeg(),
           (INTEG && INTEG.goal_snr) || 24, nightPlanCloudHours().length,
           state.weatherFetchedAt || 0,
           (p && p.updatedAt) || "", getTonightShotIds().join(",")].join("|");
@@ -18477,7 +18550,7 @@ function nightPlanUserKey() {
   const p = horizonProfile();
   return [_nightPlanState.start, _nightPlanState.end, state.horizonActive || "", (p && p.updatedAt) || "",
           nightPlanBlockMin(), nightPlanCloudMax(), (INTEG && INTEG.goal_snr) || 24, INTEG ? 1 : 0, nightDomeHours(),
-          getTonightShotIds().join(",")].join("|");
+          nightPlanClearDeg(), getTonightShotIds().join(",")].join("|");
 }
 const nightPlanForecastKey = () => String(state.weatherFetchedAt || 0) + "|" + nightPlanCloudHours().length;
 // Owner 2026-12-13: "It is fine if it is live but it should refresh every 30 minutes. So it doesnt refresh while
@@ -18839,6 +18912,8 @@ function renderNightPlanInto(slot, rows) {
         NIGHT_PLAN_BLOCKS.map((m) => `<option value="${m}"${m === nightPlanBlockMin() ? " selected" : ""}>${m / 60} h</option>`).join("")}</select></label>
       <label class="np-time" title="Hours forecast cloudier than this are left out of the plan">cloud ≤ <select class="np-cloudmax">${
         NIGHT_PLAN_CLOUD.map((c) => `<option value="${c}"${c === nightPlanCloudMax() ? " selected" : ""}>${c === 100 ? "any" : c + "%"}</option>`).join("")}</select></label>
+      <label class="np-time" title="Sky every target and dome frame keeps clear of the obstruction profile's walls, ceilings and block edges">clear of obstructions <select class="np-clear">${
+        NIGHT_PLAN_CLEAR.map((d) => `<option value="${d}"${d === nightPlanClearDeg() ? " selected" : ""}>${d === 0 ? "on the line" : d + "°"}</option>`).join("")}</select></label>
       ${typeof renderSkyPlan === "function" && nightDomeHoursOffered() ? `<label class="np-time" title="Hours kept for the sky dome; the targets are planned in the rest">dome <select class="np-dome-h">${
         NIGHT_DOME_HOURS.map((h) => `<option value="${h}"${h === nightDomeHours() ? " selected" : ""}>${h === 0 ? "none" : h === 10 ? "all night" : h + " h"}</option>`).join("")}</select></label>` : ""}
       <button type="button" class="np-run" title="Re-plan for these times">Plan</button>
@@ -18885,6 +18960,12 @@ function renderNightPlanInto(slot, rows) {
   for (const ev of ["pointerdown", "input", "focusin", "keydown"]) slot.querySelector(".np-panel")?.addEventListener(ev, touch);
   slot.querySelector(".np-block")?.addEventListener("change", (e) => {
     state.nightPlanBlockMin = Number(e.target.value) || 60;
+    saveState();
+    runNightPlan(true);
+    if (_tbLastRows) renderTonightsBest(_tbLastRows);
+  });
+  slot.querySelector(".np-clear")?.addEventListener("change", (e) => {
+    state.nightPlanClearDeg = Number(e.target.value);
     saveState();
     runNightPlan(true);
     if (_tbLastRows) renderTonightsBest(_tbLastRows);

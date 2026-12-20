@@ -69,10 +69,20 @@ def get(path: str, timeout: float = 20):
         return json.loads(r.read().decode("utf-8"))
 
 
+def _token_header() -> dict:
+    """The install's write token (src/serve.py 12-19): the public app refuses a write without it."""
+    import pathlib
+    try:
+        t = (pathlib.Path(__file__).resolve().parents[1] / "data" / ".serve_token").read_text(encoding="utf-8").strip()
+    except OSError:
+        return {}
+    return {"X-AACC-Token": t} if t else {}
+
+
 def post(body: dict) -> dict:
     req = urllib.request.Request(
         APP + "/system-run", data=json.dumps(body).encode("utf-8"),
-        headers={"Content-Type": "application/json"})
+        headers={"Content-Type": "application/json"} | _token_header())
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read().decode("utf-8"))

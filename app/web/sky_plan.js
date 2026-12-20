@@ -165,7 +165,10 @@
   }
   let curLat = 0;
   function open(o, p) {
-    return p.alt >= o.horizonAt(p.az) && (!o.ceilingAt || !(o.ceilingAt(p.az) < 90) || p.alt <= o.ceilingAt(p.az));
+    if (!(p.alt >= o.horizonAt(p.az) && (!o.ceilingAt || !(o.ceilingAt(p.az) < 90) || p.alt <= o.ceilingAt(p.az)))) return false;
+    // owner 2026-12-18: frames keep the same clearance from the drawn obstruction as the targets (night_planner.js clearWhy)
+    const np = typeof NightPlanner !== "undefined" ? NightPlanner : (typeof window !== "undefined" && window.NightPlanner);
+    return !(o.clearDeg > 0 && np && np.clearWhy) || !np.clearWhy(p.alt, p.az, o.horizonAt, o.ceilingAt, o.clearDeg);
   }
 
   /* How much sky ever comes by, how much of it is deep enough, and the frames that leaves. `use` = the part of a frame that
@@ -243,14 +246,14 @@ function skyPlanMake(data) {
   const count = wins.reduce((n, w) => n + skyPlanCount((w.end - w.start) / 3600e3), 0);
   const s = skyPlanInput(data), altMin = Math.max(30, inp.opts.altMin);
   const altMax = s.d.mount === "eq" ? inp.opts.altMax : Math.min(inp.opts.altMax, DOME_ALTAZ_MAX);
-  const base = { plan: s.plan, lat: state.lat, altMin, altMax, horizonAt: inp.horizonAt, ceilingAt: inp.ceilingAt };
-  const key = [state.lat, state.lon, wins.map((w) => `${w.start}-${w.end}`).join(","), count, skyPlanMin(), s.d.key, s.d.fovW, state.horizonActive || "", altMax, data ? data.made : ""].join("|");
+  const base = { plan: s.plan, lat: state.lat, altMin, altMax, horizonAt: inp.horizonAt, ceilingAt: inp.ceilingAt, clearDeg: inp.opts.clearDeg || 0 };
+  const key = [state.lat, state.lon, wins.map((w) => `${w.start}-${w.end}`).join(","), count, skyPlanMin(), s.d.key, s.d.fovW, state.horizonActive || "", altMax, base.clearDeg, data ? data.made : ""].join("|");
   if (key !== _skyPlan.key) {
     _skyPlan.key = key;
     _skyPlan.made = SkyPlan.tonight({ ...base, start: win.start, end: win.end, windows: wins, count, minutes: skyPlanMin(), move: SKY_PLAN_MOVE,
                                       lst: (d) => lstHours(julianDate(d), state.lon) * 15, moon: inp.moon, cloudAt: inp.cloudAt, mount: s.d.mount });
   }
-  const skyKey = [state.lat, s.d.key, s.d.fovW, s.d.fovH, state.horizonActive || "", altMin, altMax, data ? data.made : ""].join("|");
+  const skyKey = [state.lat, s.d.key, s.d.fovW, s.d.fovH, state.horizonActive || "", altMin, altMax, base.clearDeg, data ? data.made : ""].join("|");
   if (skyKey !== _skyPlan.skyKey) {
     _skyPlan.skyKey = skyKey;
     _skyPlan.sky = SkyPlan.whole({ ...base, fovSqDeg: s.fov, use: s.d.mount === "eq" ? 0.85 : 0.8 });

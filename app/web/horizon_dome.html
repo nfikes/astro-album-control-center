@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Obstruction Dome (owner 2026-12-18: "make an APP with a miniature sky dome with those 8 images and then I can draw
+     an elevation line for the obstruction pattern"). Served by the album; opened in its own window by
+     tools/obstruction_dome.py ("Obstruction Dome.bat"). Logic in horizon_dome.js. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Obstruction Dome</title>
+<style>
+  :root { --bg: #0a0d1a; --bg-2: #11162a; --bg-3: #1a2140; --ink: #e6e9f5; --mute: #9aa3c7; --accent: #7aa2ff; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 12px/1.35 "Segoe UI", system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; padding: 7px 10px; background: var(--bg-2);
+           border-bottom: 1px solid rgba(196, 181, 253, 0.3); }
+  header b { color: var(--accent); font-size: 13px; margin-right: 4px; }
+  label { color: var(--mute); white-space: nowrap; }
+  input[type=number] { width: 64px; }
+  select, input[type=text], input[type=number], button { background: var(--bg-3); color: var(--ink); border: 1px solid rgba(196, 181, 253, 0.35);
+           border-radius: 6px; padding: 3px 6px; font: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  #save { border-color: var(--accent); }
+  #msg { color: var(--ink); }
+  main { position: relative; flex: 1; min-height: 0; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  body:not(.inside) .inside-only { display: none; }
+  body:not(.inside) .turn-only { display: none; }
+  #projbox[hidden] { display: none; }
+  #projbox { display: contents; }
+  main.cross { cursor: crosshair; }
+  main.grabbing { cursor: grabbing; }
+  footer { padding: 5px 10px; color: var(--mute); background: var(--bg-2); border-top: 1px solid rgba(196, 181, 253, 0.2); }
+  .key { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin: 0 4px 0 10px; }
+</style>
+</head>
+<body>
+<header>
+  <b>Obstruction Dome</b>
+  <label>photos <select id="pano"></select></label>
+  <label>view <select id="view">
+    <option value="inside" selected>inside the dome (3D)</option>
+    <option value="above">mini dome from above</option>
+  </select></label>
+  <button id="reset" type="button" title="Back to the whole view (key 0)">Reset view</button>
+  <label class="turn-only">face <select id="face">
+    <option value="0">N</option><option value="45">NE</option><option value="90">E</option><option value="135">SE</option>
+    <option value="180" selected>S</option><option value="225">SW</option><option value="270">W</option><option value="315">NW</option>
+  </select></label>
+  <label class="inside-only">field of view <select id="fov">
+    <option value="120">120°</option><option value="100" selected>100°</option><option value="80">80°</option>
+    <option value="60">60°</option><option value="40">40°</option>
+  </select></label>
+  <span id="projbox" hidden>
+    <label title="The Seestar S30 Pro wide lens: 32.13 x 54.22 degrees">lens <input id="lensw" type="number" step="0.01" /> × <span id="lensh"></span>°</label>
+    <label title="The altitude every photo was taken at">altitude <input id="palt" type="number" step="0.1" />°</label>
+    <label title="Turn of every photo about its centre">roll <input id="proll" type="number" step="0.1" />°</label>
+    <label title="Barrel distortion of the lens (0 = a perfect pinhole)">barrel <input id="pbarrel" type="number" step="0.01" /></label>
+    <label>overlaps <select id="mix"><option value="blend">blend 50/50</option><option value="near">nearest photo</option></select></label>
+    <button id="projdef" type="button">Lens defaults</button>
+  </span>
+  <label>line <select id="kind">
+    <option value="wall">wall: blocked BELOW the line</option>
+    <option value="ceiling">ceiling: blocked ABOVE the line</option>
+  </select></label>
+  <button id="undo" type="button">Undo point</button>
+  <button id="clear" type="button">Clear line</button>
+  <label title="The line joins its last point back to its first through north"><input id="round" type="checkbox" checked /> all the way round</label>
+  <label>sky outside the lines <select id="rest"><option value="blocked">blocked</option><option value="open">open</option></select></label>
+  <label>compare with <select id="compare"><option value="">none</option></select></label>
+  <label>name <input id="name" type="text" maxlength="32" placeholder="Balcony (traced)" /></label>
+  <button id="save" type="button" disabled>Save as new profile</button>
+  <span id="msg"></span>
+</header>
+<main id="stage" class="cross"><canvas id="gl"></canvas><canvas id="ov"></canvas></main>
+<footer id="note">Inside the dome: drag to look around; the wheel walks you to the centre (where the photos were taken) and then zooms (arrow keys, + and − too; 0 resets). From above: drag to pan, wheel to zoom. Each photo is projected from the dome's centre; change the lens numbers and watch the roofs meet. Click along the edge of the roof, wall or trees to add points; they join around the dome.
+  <span class="key" style="background:#ff6b6b"></span>wall line <span class="key" style="background:#ffb347"></span>ceiling line
+  <span class="key" style="background:rgba(255,90,90,0.5)"></span>blocked in the profile you will save
+  <span class="key" style="background:#fff;height:1px"></span>dashed = the profile you compare with
+  <span id="count"></span></footer>
+<script src="horizon_dome.js?v=5"></script>
+</body>
+</html>
