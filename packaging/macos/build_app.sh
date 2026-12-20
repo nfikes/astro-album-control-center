@@ -52,6 +52,8 @@ mkdir -p "$STAGE/src" "$APP/Contents/MacOS" "$RES"
 
 # 1. Source: exactly the commit
 git -C "$REPO" archive --format=tar "$COMMIT" | tar -x -C "$STAGE/src"
+PK="$STAGE/src/packaging/macos"           # the packaging files as committed, too
+[ -f "$PK/launcher.c" ] || die "commit $SHORT has no packaging/macos (build from a commit that includes it)"
 
 # 2. Runtime: python-build-standalone, verified
 if [ ! -f "$CACHE/$PBS_FILE" ]; then
@@ -86,7 +88,7 @@ say "installing requirements.txt (binary wheels for macOS $MIN_MACOS arm64)"
   --only-binary=:all: --platform "macosx_$(echo "$MIN_MACOS" | tr . _)_arm64" \
   --python-version 3.13 --implementation cp --abi cp313 \
   --target "$SP" --upgrade --find-links "$WHEELS" \
-  -c "$HERE/constraints.txt" -r "$STAGE/src/requirements.txt"
+  -c "$PK/constraints.txt" -r "$STAGE/src/requirements.txt"
 rm -rf "$SP/bin"                      # console scripts with build-machine shebangs; the app never uses them
 find "$RT" -name __pycache__ -type d -prune -exec rm -rf {} +
 
@@ -124,19 +126,21 @@ mkdir -p "$A/app"
 for f in launch.py requirements.txt LICENSE README.md; do cp "$STAGE/src/$f" "$A/"; done
 for d in src web tools pipeline defaults; do cp -R "$STAGE/src/app/$d" "$A/app/"; done
 printf '%s+%s\n' "$VERSION" "$SHORT" > "$A/.bundle_version"
-cp "$HERE/mac_start.py" "$RES/mac_start.py"
+cp "$PK/mac_start.py" "$RES/mac_start.py"
 
-# 5. Icon: app/web/icons/icon.svg rendered at 1024 px, padded to the macOS icon grid
+# 5. Icon: the official artwork (packaging/macos/AppIcon.png, the North America Nebula, from the commit) on the
+#    macOS icon grid; falls back to app/web/icons/icon.svg rendered at 1024 px
 say "making the icon"
 ICON="$STAGE/icon"
 mkdir -p "$ICON/AppIcon.iconset"
 perl -0pe 's/<!--.*?-->//gs' "$STAGE/src/app/web/icons/icon.svg" > "$ICON/icon.svg"   # comments hold "--"
-qlmanage -t -s 1024 -o "$ICON" "$ICON/icon.svg" >/dev/null 2>&1 || true
-if [ -f "$ICON/icon.svg.png" ]; then
-  "$PY" -s -E "$HERE/make_icon.py" "$ICON/icon.svg.png" "$ICON/icon-1024.png"
+if [ -f "$PK/AppIcon.png" ]; then
+  "$PY" -s -E "$PK/make_icon.py" "$PK/AppIcon.png" "$ICON/icon-1024.png"
+elif qlmanage -t -s 1024 -o "$ICON" "$ICON/icon.svg" >/dev/null 2>&1 && [ -f "$ICON/icon.svg.png" ]; then
+  "$PY" -s -E "$PK/make_icon.py" "$ICON/icon.svg.png" "$ICON/icon-1024.png"
 else
   echo "(SVG render failed; using icon-512.png)"
-  "$PY" -s -E "$HERE/make_icon.py" "$STAGE/src/app/web/icons/icon-512.png" "$ICON/icon-1024.png"
+  "$PY" -s -E "$PK/make_icon.py" "$STAGE/src/app/web/icons/icon-512.png" "$ICON/icon-1024.png"
 fi
 for s in 16 32 128 256 512; do
   sips -z "$s" "$s" "$ICON/icon-1024.png" --out "$ICON/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
@@ -149,7 +153,7 @@ cp "$ICON/icon-1024.png" "$BUILD/AppIcon-1024.png"     # for the DMG
 # 6. The main executable: a small compiled launcher that embeds the bundled Python (see launcher.c)
 say "compiling the launcher"
 clang -O2 -Wall -mmacosx-version-min="$MIN_MACOS" -arch arm64 \
-  -I "$RT/include/python3.13" "$HERE/launcher.c" \
+  -I "$RT/include/python3.13" "$PK/launcher.c" \
   -L "$RT/lib" -lpython3.13 -Wl,-rpath,@executable_path/../Resources/runtime/lib \
   -o "$APP/Contents/MacOS/$NAME"
 
@@ -198,7 +202,7 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 # 8. The uninstaller, next to the app
 say "building the uninstaller"
 UN="$OUT/Uninstall $NAME.app"
-osacompile -o "$UN" "$HERE/uninstaller.applescript"
+osacompile -o "$UN" "$PK/uninstaller.applescript"
 plutil -replace CFBundleIdentifier -string "$BUNDLE_ID.uninstaller" "$UN/Contents/Info.plist"
 plutil -replace CFBundleName -string "Uninstall $NAME" "$UN/Contents/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$PLIST_VERSION" "$UN/Contents/Info.plist"

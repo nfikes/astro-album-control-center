@@ -86,15 +86,74 @@ def _link_read_only() -> None:
         link.symlink_to(target, target_is_directory=True)
 
 
+PORT = 8790                                              # launch.py's port
+
+
+def _server_procs():
+    """This library's own server processes (python3 .../Application Support/.../app/src/serve.py)."""
+    try:
+        import psutil
+    except ImportError:
+        return []
+    mine = str(SUP / "app" / "src" / "serve.py")
+    out = []
+    for p in psutil.process_iter(["pid", "cmdline"]):
+        try:
+            if mine in (p.info["cmdline"] or []):
+                out.append(p)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def _stop_servers(timeout: float = 3.0) -> None:
+    procs = _server_procs()
+    if not procs:
+        return
+    import psutil
+    for p in procs:
+        try:
+            p.terminate()
+        except psutil.Error:
+            pass
+    _, alive = psutil.wait_procs(procs, timeout=timeout)
+    for p in alive:
+        try:
+            p.kill()
+        except psutil.Error:
+            pass
+    print(f"stopped {len(procs)} server process(es)")
+
+
+def _port_free(port: int) -> bool:
+    import socket
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        return s.connect_ex(("127.0.0.1", port)) != 0
+
+
+def _stop_server_on_quit() -> None:
+    """⌘Q (or Quit in the Dock) ends the process from inside AppKit without returning to launch.py, which is where
+    the server would be stopped -- 0.1.0 left it running and the next launch got a blank window. Stop it here."""
+    import atexit
+    atexit.register(_stop_servers, 2.0)
+    try:
+        import AppKit
+        AppKit.NSNotificationCenter.defaultCenter().addObserverForName_object_queue_usingBlock_(
+            AppKit.NSApplicationWillTerminateNotification, None, None, lambda note: _stop_servers(2.0))
+    except Exception as e:  # noqa: BLE001
+        print(f"quit hook: {e!r}")
+
+
 class Splash:
-    """A native splash window (app/web/icons/splash.png with a status line), shown the moment the app starts and
-    faded out once the app's own window is on screen -- like a desktop CAD/photo app's start-up screen. Purely
-    cosmetic: any failure here is ignored and the app starts without it."""
+    """Native start-up screen: app/web/icons/splash.png, a status line and a progress bar. It stays in front, and the
+    app's window is kept invisible, until the page inside that window has finished loading; then the splash fades
+    out and the window fades in. Cosmetic only: any failure here is ignored and the app starts without it."""
 
     TIMEOUT_S = 90.0
+    W, H = 840, 450
 
     def __init__(self) -> None:
-        self.win = self.label = None
+        self.win = self.label = self.bar = None
         self.t0 = time.time()
         try:
             import AppKit
@@ -105,7 +164,7 @@ class Splash:
             img = AppKit.NSImage.alloc().initWithContentsOfFile_(str(SRC / "app" / "web" / "icons" / "splash.png"))
             if img is None:
                 return
-            w, h = 840, 450
+            w, h = self.W, self.H
             win = AppKit.NSWindow.alloc().initWithContentRect_styleMask_backing_defer_(
                 NSMakeRect(0, 0, w, h), AppKit.NSWindowStyleMaskBorderless, AppKit.NSBackingStoreBuffered, False)
             win.setLevel_(AppKit.NSFloatingWindowLevel)
@@ -121,30 +180,32 @@ class Splash:
             iv.setImage_(img)
             iv.setImageScaling_(AppKit.NSImageScaleAxesIndependently)
             view.addSubview_(iv)
-            # status line and version in the dark strip along the bottom of splash.png
+            # the dark strip along the bottom of splash.png: status on the left, version on the right, bar under them
             label = AppKit.NSTextField.labelWithString_("Starting…")
-            label.setFrame_(NSMakeRect(40, 22, 560, 22))
-            label.setTextColor_(AppKit.NSColor.colorWithWhite_alpha_(0.85, 1.0))
+            label.setFrame_(NSMakeRect(40, 30, 520, 20))
+            label.setTextColor_(AppKit.NSColor.colorWithWhite_alpha_(0.88, 1.0))
             label.setFont_(AppKit.NSFont.systemFontOfSize_(13))
             view.addSubview_(label)
             ver = (SRC / ".bundle_version").read_text(encoding="utf-8").strip().split("+")[0]
             vlabel = AppKit.NSTextField.labelWithString_(f"Version {ver}")
-            vlabel.setFrame_(NSMakeRect(w - 240, 22, 200, 22))
+            vlabel.setFrame_(NSMakeRect(w - 240, 30, 200, 20))
             vlabel.setAlignment_(AppKit.NSTextAlignmentRight)
             vlabel.setTextColor_(AppKit.NSColor.colorWithWhite_alpha_(0.55, 1.0))
             vlabel.setFont_(AppKit.NSFont.systemFontOfSize_(12))
             view.addSubview_(vlabel)
-            spin = AppKit.NSProgressIndicator.alloc().initWithFrame_(NSMakeRect(w - 40 - 230, 25, 16, 16))
-            spin.setStyle_(AppKit.NSProgressIndicatorStyleSpinning)
-            spin.setControlSize_(AppKit.NSControlSizeSmall)
-            spin.setDisplayedWhenStopped_(False)
-            view.addSubview_(spin)
-            spin.startAnimation_(None)
+            bar = AppKit.NSProgressIndicator.alloc().initWithFrame_(NSMakeRect(40, 12, w - 80, 12))
+            bar.setStyle_(AppKit.NSProgressIndicatorStyleBar)
+            bar.setIndeterminate_(False)
+            bar.setControlSize_(AppKit.NSControlSizeSmall)
+            bar.setMinValue_(0.0)
+            bar.setMaxValue_(100.0)
+            bar.setDoubleValue_(3.0)
+            view.addSubview_(bar)
             win.setContentView_(view)
             win.center()
             win.orderFrontRegardless()
             app.activateIgnoringOtherApps_(True)
-            self.win, self.label = win, label
+            self.win, self.label, self.bar = win, label, bar
             self.pump()
         except Exception as e:  # noqa: BLE001 -- cosmetic only
             print(f"splash: {e!r}")
@@ -160,59 +221,111 @@ class Splash:
         except Exception:  # noqa: BLE001
             pass
 
-    def status(self, text: str) -> None:
-        if self.label is not None:
-            self.label.setStringValue_(text)
-            self.pump()
-
-    def close_when_app_window_shows(self) -> None:
-        """Poll on the main run loop (it starts when pywebview does) and fade out once another window is visible."""
+    def step(self, text: str, percent: float) -> None:
         if self.win is None:
             return
-        AppKit, splash = self.AppKit, self
-        state = {"seen": None}
+        self.label.setStringValue_(text)
+        self.bar.setDoubleValue_(max(self.bar.doubleValue(), percent))
+        self.pump()
+
+    def hide(self) -> None:
+        if self.win is not None:
+            self.win.orderOut_(None)
+
+    @staticmethod
+    def _find_webview(view):
+        if view is None:
+            return None
+        if "WKWebView" in view.className():
+            return view
+        for sub in view.subviews() or []:
+            found = Splash._find_webview(sub)
+            if found is not None:
+                return found
+        return None
+
+    def hand_over_when_loaded(self) -> None:
+        """Poll on the main run loop (it runs once pywebview starts): hide the app window the moment it appears,
+        drive the bar from the page's real load progress, and swap splash -> window when the page is done."""
+        if self.win is None:
+            return
+        AppKit, sp = self.AppKit, self
+        st = {"app": None, "done_at": None, "shown": False}
+
+        def show_app(timer=None) -> None:
+            if st["shown"]:
+                return
+            st["shown"] = True
+            app_win = st["app"]
+            AppKit.NSAnimationContext.beginGrouping()
+            AppKit.NSAnimationContext.currentContext().setDuration_(0.35)
+            sp.win.animator().setAlphaValue_(0.0)
+            if app_win is not None:
+                app_win.animator().setAlphaValue_(1.0)
+            AppKit.NSAnimationContext.endGrouping()
+            AppKit.NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.4, False, lambda t: sp.win.orderOut_(None))
+            if app_win is not None:
+                app_win.makeKeyAndOrderFront_(None)
+            AppKit.NSApp.activateIgnoringOtherApps_(True)
 
         def tick(timer) -> None:
             try:
-                others = [w for w in AppKit.NSApp.windows()
-                          if w is not splash.win and w.isVisible() and w.frame().size.width > 400]
                 now = time.time()
-                if others and state["seen"] is None:
-                    state["seen"] = now
-                    splash.label.setStringValue_("Opening…")
-                    splash.win.setLevel_(AppKit.NSNormalWindowLevel)
-                if (state["seen"] is not None and now - state["seen"] > 1.2) or now - splash.t0 > splash.TIMEOUT_S:
+                if st["app"] is None:
+                    for w in AppKit.NSApp.windows():
+                        if w is not sp.win and w.frame().size.width > 400 and sp._find_webview(w.contentView()):
+                            st["app"] = w
+                            w.setAlphaValue_(0.0)            # invisible until its page has loaded
+                            sp.step("Loading the album…", 55)
+                            break
+                    else:
+                        sp.step("Starting the server…", 45)
+                if st["app"] is not None:
+                    wv = sp._find_webview(st["app"].contentView())
+                    prog = float(wv.estimatedProgress()) if wv is not None else 0.0
+                    loading = bool(wv.isLoading()) if wv is not None else True
+                    sp.bar.setDoubleValue_(max(sp.bar.doubleValue(), 55 + 40 * prog))
+                    if not loading and prog >= 1.0:
+                        if st["done_at"] is None:
+                            st["done_at"] = now
+                            sp.label.setStringValue_("Ready")
+                            sp.bar.setDoubleValue_(100)
+                        elif now - st["done_at"] > 0.6:           # let the page paint its first frame
+                            timer.invalidate()
+                            show_app()
+                if now - sp.t0 > sp.TIMEOUT_S:
                     timer.invalidate()
-                    AppKit.NSAnimationContext.beginGrouping()
-                    AppKit.NSAnimationContext.currentContext().setDuration_(0.35)
-                    splash.win.animator().setAlphaValue_(0.0)
-                    AppKit.NSAnimationContext.endGrouping()
-                    AppKit.NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.4, False, lambda t: splash.win.orderOut_(None))
-                    if others:
-                        others[0].makeKeyAndOrderFront_(None)
-                        AppKit.NSApp.activateIgnoringOtherApps_(True)
+                    show_app()
             except Exception as e:  # noqa: BLE001
                 print(f"splash: {e!r}")
                 timer.invalidate()
-                splash.win.orderOut_(None)
+                show_app()
 
-        AppKit.NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.15, True, tick)
+        AppKit.NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.05, True, tick)
 
 
 def main() -> None:
     _log_to_file()
     splash = Splash()
     SUP.mkdir(parents=True, exist_ok=True)
-    splash.status("Preparing your library…")
+    splash.step("Preparing your library…", 10)
     _sync_code()
     _link_read_only()
-    splash.status("Starting the server…")
+    splash.step("Checking for a previous session…", 25)
+    _stop_servers()                                      # a server left behind by a crash would take the port
+    for _ in range(30):
+        if _port_free(PORT):
+            break
+        time.sleep(0.1)
+    else:
+        print(f"port {PORT} is busy with another program")
+    _stop_server_on_quit()
+    splash.step("Starting the server…", 35)
     try:
         import webview  # noqa: F401 -- launch.py opens its window with it; without it no event loop ever runs
-        splash.close_when_app_window_shows()
+        splash.hand_over_when_loaded()
     except Exception:  # noqa: BLE001
-        if splash.win is not None:
-            splash.win.orderOut_(None)
+        splash.hide()
     os.chdir(SUP)
     sys.argv = [str(SUP / "launch.py"), *sys.argv[1:]]
     sys.path[0:0] = [str(SUP)]
