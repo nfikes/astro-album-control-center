@@ -28,4 +28,3 @@ text_size = 13
 arrange_by = None
 label_pos = "bottom"
 icon_locations = {name: (140, 175), "Applications": (400, 175)}
-hide_extensions = [name + ".app"]
