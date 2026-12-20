@@ -1,0 +1,5 @@
+# Version pins for the macOS app's bundled Python (build_app.sh). requirements.txt stays the app's own list.
+# OpenCV 5.x Mac wheels need macOS 15; 4.13.0.92 runs on macOS 13+.
+opencv-python==4.13.0.92
+# pywebview's only sdist-only dependency: build_app.sh builds this wheel itself from the hash-pinned sdist.
+proxy_tools==0.1.0
