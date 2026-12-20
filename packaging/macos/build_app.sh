@@ -114,8 +114,16 @@ fi
 
 # Never write bytecode inside the signed bundle, in any Python the app starts (sitecustomize runs even with -s -E);
 # instead ship precompiled, never-revalidated .pyc files so start-up stays fast.
-printf '%s\n' "import sys" "sys.dont_write_bytecode = True  # the .app is signed: never write into it" \
-  > "$RT/lib/python3.13/sitecustomize.py"
+cat > "$RT/lib/python3.13/sitecustomize.py" <<'EOF'
+# Runs in every Python process the app starts (even with -s -E). Packaging-level settings for the macOS app:
+import sys
+sys.dont_write_bytecode = True          # the .app is signed: never write .pyc into it
+# The server must get its port back right after a quit. Without SO_REUSEADDR the port stays taken for ~30-60 s
+# (TIME_WAIT), the server walks on to 8791 while the window loads 8790, and the app opens white after a 15 s wait.
+# On macOS/Linux SO_REUSEADDR never lets two live servers share a port. (Also sent to the app as a serve.py diff.)
+import socketserver
+socketserver.TCPServer.allow_reuse_address = True
+EOF
 say "precompiling the runtime"
 "$PY" -s -E -m compileall -q -f -j 0 --invalidation-mode unchecked-hash "$RT/lib/python3.13" >/dev/null 2>&1 || true
 

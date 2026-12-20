@@ -126,9 +126,51 @@ def _stop_servers(timeout: float = 3.0) -> None:
 
 
 def _port_free(port: int) -> bool:
+    """True when the server will be able to bind the port (it binds with SO_REUSEADDR, see sitecustomize.py)."""
     import socket
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-        return s.connect_ex(("127.0.0.1", port)) != 0
+        s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("127.0.0.1", port))
+            return True
+        except OSError:
+            return False
+
+
+_LOCK = None
+
+
+def _single_instance(splash) -> None:
+    """One copy of the app per library. A copy that is still quitting gets a few seconds to finish; a copy that is
+    running normally is brought to the front and this one exits (macOS usually does that itself, except while the
+    old copy is mid-quit -- the case that started two servers in testing)."""
+    global _LOCK
+    import fcntl
+    _LOCK = open(SUP / ".instance.lock", "a+")
+    for i in range(100):                                   # up to 10 s
+        try:
+            fcntl.flock(_LOCK, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except OSError:
+            if i == 5:
+                splash.step("Waiting for the previous session to close…", 12)
+            time.sleep(0.1)
+    print("another copy is running: bringing it to the front")
+    try:
+        import AppKit
+        me = AppKit.NSRunningApplication.currentApplication()
+        for other in AppKit.NSRunningApplication.runningApplicationsWithBundleIdentifier_(me.bundleIdentifier()):
+            if other.processIdentifier() != me.processIdentifier():
+                other.activateWithOptions_(AppKit.NSApplicationActivateAllWindows)
+    except Exception:  # noqa: BLE001
+        pass
+    os._exit(0)
+
+
+def _quit_now(*_args) -> None:
+    """The splash's Cancel button (and ⌘Q before the window exists): stop the server and leave."""
+    _stop_servers(1.5)
+    os._exit(0)
 
 
 def _stop_server_on_quit() -> None:
@@ -142,6 +184,17 @@ def _stop_server_on_quit() -> None:
             AppKit.NSApplicationWillTerminateNotification, None, None, lambda note: _stop_servers(2.0))
     except Exception as e:  # noqa: BLE001
         print(f"quit hook: {e!r}")
+
+
+try:
+    from Foundation import NSObject
+
+    class _CancelTarget(NSObject):
+        def cancel_(self, sender):
+            print("start-up cancelled from the splash")
+            _quit_now()
+except Exception:  # noqa: BLE001 -- no PyObjC: no splash either
+    _CancelTarget = None
 
 
 class Splash:
@@ -201,6 +254,19 @@ class Splash:
             bar.setMaxValue_(100.0)
             bar.setDoubleValue_(3.0)
             view.addSubview_(bar)
+            # a way out while starting: "Cancel" in the top-right corner (also Esc / ⌘.)
+            cancel = AppKit.NSButton.buttonWithTitle_target_action_("Cancel", None, None)
+            cancel.setBezelStyle_(AppKit.NSBezelStyleRounded)
+            cancel.setControlSize_(AppKit.NSControlSizeSmall)
+            cancel.setFont_(AppKit.NSFont.systemFontOfSize_(11))
+            cancel.sizeToFit()
+            cw = cancel.frame().size.width
+            cancel.setFrameOrigin_((w - cw - 14, h - 34))
+            cancel.setKeyEquivalent_("\x1b")
+            self._cancel_target = _CancelTarget.alloc().init()
+            cancel.setTarget_(self._cancel_target)
+            cancel.setAction_("cancel:")
+            view.addSubview_(cancel)
             win.setContentView_(view)
             win.center()
             win.orderFrontRegardless()
@@ -263,6 +329,7 @@ class Splash:
                 return
             st["shown"] = True
             app_win = st["app"]
+            print(f"handed over after {time.time() - START:.1f}s")
             AppKit.NSAnimationContext.beginGrouping()
             AppKit.NSAnimationContext.currentContext().setDuration_(0.35)
             sp.win.animator().setAlphaValue_(0.0)
@@ -282,6 +349,7 @@ class Splash:
                         if w is not sp.win and w.frame().size.width > 400 and sp._find_webview(w.contentView()):
                             st["app"] = w
                             w.setAlphaValue_(0.0)            # invisible until its page has loaded
+                            print(f"window created after {now - START:.1f}s")
                             sp.step("Loading the album…", 55)
                             break
                     else:
@@ -310,6 +378,9 @@ class Splash:
         AppKit.NSTimer.scheduledTimerWithTimeInterval_repeats_block_(0.05, True, tick)
 
 
+START = time.time()
+
+
 def main() -> None:
     _log_to_file()
     splash = Splash()
@@ -317,14 +388,16 @@ def main() -> None:
     splash.step("Preparing your library…", 10)
     _sync_code()
     _link_read_only()
+    _single_instance(splash)
     splash.step("Checking for a previous session…", 25)
     _stop_servers()                                      # a server left behind by a crash would take the port
-    for _ in range(30):
-        if _port_free(PORT):
-            break
-        time.sleep(0.1)
-    else:
+    t = time.time()
+    while not _port_free(PORT) and time.time() - t < 10:
+        splash.step("Waiting for the previous session to close…", 28)
+        time.sleep(0.2)
+    if not _port_free(PORT):
         print(f"port {PORT} is busy with another program")
+    print(f"ready to start after {time.time() - START:.1f}s")
     _stop_server_on_quit()
     splash.step("Starting the server…", 35)
     try:
