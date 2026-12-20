@@ -13,8 +13,11 @@ property appName : "Astro Album Control Center"
 property appID : "io.github.nfikes.astro-album-control-center"
 
 on sizeOf(p)
+	-- "142 MB", "1.3 GB", "0 bytes" (du -sk, formatted)
 	try
-		return do shell script "[ -e " & quoted form of p & " ] && du -sh " & quoted form of p & " 2>/dev/null | cut -f1 || echo 0"
+		return do shell script "k=$( [ -e " & quoted form of p & " ] && du -sk " & quoted form of p & " 2>/dev/null | cut -f1 || echo 0 ); " & ¬
+			"awk -v k=\"$k\" 'BEGIN{ if (k<1) print \"0 bytes\"; else if (k<1024) printf \"%d KB\", k; " & ¬
+			"else if (k<1048576) printf \"%.0f MB\", k/1024; else printf \"%.1f GB\", k/1048576 }'"
 	on error
 		return "?"
 	end try
@@ -118,14 +121,18 @@ on run
 	repeat with t in found
 		set t to t as text
 		if t starts with "/" and (t contains appName or t contains appID) and t is not "/" and t is not homePath then
-			try
-				do shell script "rm -rf " & quoted form of t
-			on error errMsg
-				set end of failed to t & ": " & errMsg
-			end try
-			if (fm's fileExistsAtPath:t) as boolean then
-				if failed does not contain t then set end of failed to t
-			end if
+			-- Finder rewrites .DS_Store in a folder it is showing, even mid-delete ("Directory not empty"): retry
+			set lastErr to ""
+			repeat 6 times
+				try
+					do shell script "rm -rf " & quoted form of t
+				on error errMsg
+					set lastErr to errMsg
+				end try
+				if not ((fm's fileExistsAtPath:t) as boolean) then exit repeat
+				delay 0.5
+			end repeat
+			if (fm's fileExistsAtPath:t) as boolean then set end of failed to t & ": " & lastErr
 		end if
 	end repeat
 
