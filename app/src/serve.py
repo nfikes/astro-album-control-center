@@ -163,23 +163,28 @@ def _throttle_loop(every_s: float = 10.0) -> None:
             game = False
         if game != THROTTLE["game"]:
             THROTTLE["game"], THROTTLE["since"] = game, time.time()
-        want = psutil.IDLE_PRIORITY_CLASS if game else psutil.BELOW_NORMAL_PRIORITY_CLASS
-        if _JOB["handle"] and _JOB["priority"] != int(want):
-            _job_priority(int(want))                         # the job's limit moves every program in it at once
-        io = psutil.IOPRIO_LOW if game else psutil.IOPRIO_NORMAL
-        kids = []
+        # 12-20 (public app on a Mac): the priority classes and IOPRIO_LOW/NORMAL exist only on Windows, so on macOS
+        # and Linux this line raised AttributeError and killed the thread at every launch. There: POSIX nice values, no ionice.
+        if os.name == "nt":
+            want = psutil.IDLE_PRIORITY_CLASS if game else psutil.BELOW_NORMAL_PRIORITY_CLASS
+            io = psutil.IOPRIO_LOW if game else psutil.IOPRIO_NORMAL
+        else:
+            want, io = (19 if game else 10), None
         try:
+            if _JOB["handle"] and _JOB["priority"] != int(want):
+                _job_priority(int(want))                     # the job's limit moves every program in it at once
             kids = me.children(recursive=True)
-        except psutil.Error:
-            pass
+        except Exception:  # noqa: BLE001 -- the throttle must never stop the server
+            kids = []
         THROTTLE["children"] = len(kids)
         for c in kids:
             try:
-                if c.nice() != want:
+                n = c.nice()                                 # Windows: a priority class; POSIX: only ever lower it
+                if (n != want) if os.name == "nt" else (n < want):
                     c.nice(want)
-                if c.ionice() != io:
+                if io is not None and c.ionice() != io:
                     c.ionice(io)
-            except psutil.Error:
+            except (psutil.Error, OSError, ValueError):
                 pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # src/ -> repo root

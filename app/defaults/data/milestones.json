@@ -1,0 +1,16 @@
+{
+ "hours": 0,
+ "subs": 0,
+ "nights": 0,
+ "first_light": null,
+ "last_night": null,
+ "sky": {
+  "pct": 0,
+  "deg2": 0
+ },
+ "deepest_hours": 0,
+ "deepest_photo": "",
+ "deepest_subs": 0,
+ "targets": 0,
+ "photos": 0
+}

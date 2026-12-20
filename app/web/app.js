@@ -21020,7 +21020,7 @@ async function main() {
     applyNativeLocationIfPresent().then(ok => {
       if (ok) return;
       autoLocateViaIp().then(ok2 => {
-        if (!ok2) requestGeolocation({ silent: true });
+        /* public app: no automatic precise location; the setup wizard asks (12-20) */
       });
     }).then(() => { detectBortle(); });
   } else {
