@@ -232,11 +232,17 @@ class Splash:
         if self.win is not None:
             self.win.orderOut_(None)
 
-    @staticmethod
-    def _find_webview(view):
+    _WK = None
+
+    @classmethod
+    def _find_webview(cls, view):
+        """pywebview's view is its own WKWebView subclass, so test the class, not the class name."""
         if view is None:
             return None
-        if "WKWebView" in view.className():
+        if cls._WK is None:
+            import WebKit
+            cls._WK = WebKit.WKWebView
+        if view.isKindOfClass_(cls._WK):
             return view
         for sub in view.subviews() or []:
             found = Splash._find_webview(sub)

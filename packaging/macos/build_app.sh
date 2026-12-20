@@ -128,20 +128,14 @@ for d in src web tools pipeline defaults; do cp -R "$STAGE/src/app/$d" "$A/app/"
 printf '%s+%s\n' "$VERSION" "$SHORT" > "$A/.bundle_version"
 cp "$PK/mac_start.py" "$RES/mac_start.py"
 
-# 5. Icon: the official artwork (packaging/macos/AppIcon.png, the North America Nebula, from the commit) on the
-#    macOS icon grid; falls back to app/web/icons/icon.svg rendered at 1024 px
+# 5. Icon: the app's official icon (app/web/icons/icon-512.png, the North America Nebula -- the same artwork as
+#    the Windows app's icon.ico) on the macOS icon grid. A 1024 px app/web/icons/icon-1024.png is used if present.
 say "making the icon"
 ICON="$STAGE/icon"
 mkdir -p "$ICON/AppIcon.iconset"
-perl -0pe 's/<!--.*?-->//gs' "$STAGE/src/app/web/icons/icon.svg" > "$ICON/icon.svg"   # comments hold "--"
-if [ -f "$PK/AppIcon.png" ]; then
-  "$PY" -s -E "$PK/make_icon.py" "$PK/AppIcon.png" "$ICON/icon-1024.png"
-elif qlmanage -t -s 1024 -o "$ICON" "$ICON/icon.svg" >/dev/null 2>&1 && [ -f "$ICON/icon.svg.png" ]; then
-  "$PY" -s -E "$PK/make_icon.py" "$ICON/icon.svg.png" "$ICON/icon-1024.png"
-else
-  echo "(SVG render failed; using icon-512.png)"
-  "$PY" -s -E "$PK/make_icon.py" "$STAGE/src/app/web/icons/icon-512.png" "$ICON/icon-1024.png"
-fi
+ART="$STAGE/src/app/web/icons/icon-1024.png"
+[ -f "$ART" ] || ART="$STAGE/src/app/web/icons/icon-512.png"
+"$PY" -s -E "$PK/make_icon.py" "$ART" "$ICON/icon-1024.png"
 for s in 16 32 128 256 512; do
   sips -z "$s" "$s" "$ICON/icon-1024.png" --out "$ICON/AppIcon.iconset/icon_${s}x${s}.png" >/dev/null
   d=$((s * 2))
