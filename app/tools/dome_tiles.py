@@ -267,6 +267,18 @@ def _morton(key: tuple) -> tuple:
 LIN = np.where(np.arange(256) <= 10, np.arange(256) / 255 / 12.92, ((np.arange(256) / 255 + 0.055) / 1.055) ** 2.4).astype(np.float32)
 
 
+# Owner 12-21, the V zoomed out ("more noticeable when you zoom out just a bit"): the 2x2 mean below is a slanted block on
+# the polar caps, so stars leaned opposite ways across the RA 0/6/12/18 h lines. Before the mean the finer light is blurred
+# along its short axis by ROUND_AFAR / 6 x (lmax G^-1 - I) finer texels (raw_sky_draw.equalize: the 2x2 mean's 0.25 plus
+# half the coarse bilinear's 4/6 = 0.583), less what the finest sections already got (raw_sky_draw.EQUALIZE). Measured at
+# Caroline's Rose with anisotropic filtering (sky_dome.js): lean east/west 0.24/0.16 -> 0.12/0.04. From order ROUND_FROM
+# up only: below it a section spans too much sky for one pixel shape. 0: as before.
+# 12-21 sweep on the real app's renders (V = the lean that flips across the line; before the fix 0.171 at 1.6 deg, 0.031 at
+# 2.5): 3.5 gave 0.060 / 0.032 / 0.086 / 0.030 at 1.6 / 2.0 / 2.5 / 3.2 deg; minified with anisotropic filtering the
+# strong blur over-rounds and the lean turns over at 2.5. 1.5 gave 0.078 / 0.057 / 0.024 / 0.038: no view worse than before.
+ROUND_AFAR, ROUND_FROM = 1.5, 4
+
+
 def from_afar(k: int, key: tuple, wide) -> np.ndarray | None:
     """A section as its four finer ones look from twice as far away (owner 2026-12-14: "It should zoom like how it should
     if you were looking at the image from afar", "Not change any colors or brightness"): every 2x2 pixels become one,
@@ -283,6 +295,13 @@ def from_afar(k: int, key: tuple, wide) -> np.ndarray | None:
         al = a[..., 3:].astype(np.float32) / 255
         x, y = (q & 1) * T, (q >> 1) * T
         big[y:y + T, x:x + T] = np.dstack([LIN[a[..., :3]] * al, al])
+    if ROUND_AFAR and k >= ROUND_FROM and big[..., 3].max() > 0:
+        import raw_sky_draw as RD
+        n = 1 << (k + 1)
+        J = RD.pixel_axes(f, (2 * tx + 1) / n, (2 * ty + 1) / n, 1 / (n * T))       # this section's middle, a finer texel
+        al_ = ROUND_AFAR - ((RD.EQUALIZE or 0) if k + 1 == RD.K else 0)
+        P = 8
+        big = np.clip(RD.equalize(np.pad(big, ((P, P), (P, P), (0, 0)), mode="reflect"), J, al_), 0, None)[P:-P, P:-P]
     m = big.reshape(T, 2, T, 2, 4).mean(axis=(1, 3))
     if wide is not None:
         al = wide[..., 3:].astype(np.float32) / 255
@@ -411,7 +430,7 @@ def build(max_order: int) -> int:
     pool.shutdown()
     from concurrent.futures import ThreadPoolExecutor
     from PIL import Image
-    lcode = hashlib.sha1((inspect.getsource(from_afar) + code + "finer level pruned first").encode()).hexdigest()[:8]   # 12-15: remake what stale files fed
+    lcode = hashlib.sha1((inspect.getsource(from_afar) + code + "finer level pruned first" + repr((ROUND_AFAR, ROUND_FROM))).encode()).hexdigest()[:8]   # 12-15: remake what stale files fed
     wides, wcache = [fr for fr in frames if fr.kind == "wide"], OrderedDict()
     lname = lambda k, key: f"{k}/{key[0]}_{key[1]}_{key[2]}"                                       # noqa: E731
 

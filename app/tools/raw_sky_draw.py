@@ -409,6 +409,49 @@ def _get_stars(key):
     return _LS[key]
 
 
+# Owner 12-20/21, the V on the RA 0/6/12/18 h lines (experiments/dome_crisp/texel_grain.py): on the polar caps a pixel is
+# a slanted parallelogram, and the display's bilinear filter blurs each texel along its own long diagonal, so magnified the
+# grain leans opposite ways on the two faces of a border. EQUALIZE blurs a section along its short pixel axis by this
+# share of what makes bilinear's blur round on the sky. With the tile shader's Catmull-Rom sampling
+# (public_gallery/sky_dome.js FS_TILE), 0.5 measured V 0.00-0.01 (0.05-0.13 before), stars 0 to -3 %, grain +6-15 %.
+# None: as before.
+EQUALIZE = 0.5
+
+
+def pixel_axes(f: int, x: float, y: float, h: float) -> np.ndarray:
+    """Columns: a pixel's x and y axes on the sky, (east, north) arcsec, at face position (x, y); h = one pixel."""
+    def en(xx, yy):
+        r, d = A.HP.xyf2ang(np.array([xx]), np.array([yy]), f)
+        return float(r[0]), float(d[0])
+    r0, d0 = en(x, y)
+    cols = []
+    for dx, dy in ((h, 0), (0, h)):
+        r1, d1 = en(x + dx, y + dy)
+        cols.append([((r1 - r0 + math.pi) % (2 * math.pi) - math.pi) * math.cos(d0) * 206265, (d1 - d0) * 206265])
+    return np.array(cols).T
+
+
+def jac(key, k: int = K) -> np.ndarray:
+    """pixel_axes in the middle of section `key` of order k."""
+    f, tx, ty = key
+    n = 1 << k
+    return pixel_axes(f, (tx + 0.5) / n, (ty + 0.5) / n, 1 / (n * T))
+
+
+def equalize(img, J, alpha=1.0):
+    """Blur along the pixels' short axis so bilinear's own blur (texel cov I/6) comes out round on the sky:
+    C = alpha (lmax (J^T J)^-1 - I) / 6 in texel coordinates (J X J^T = lmax/6 I with X = I/6 + C). Done in frequency
+    space: C is singular along the long axis, and a sampled 9 x 9 kernel collapsed to a point (12-20). The FFT wraps
+    round, so give it a margin (section: PAD; a coarse tile: a reflected border)."""
+    G = J.T @ J
+    lmax = float(np.linalg.eigvalsh(G)[-1])
+    C = alpha * (lmax * np.linalg.inv(G) - np.eye(2)) / 6
+    h, w = img.shape[:2]
+    kx, ky = np.fft.fftfreq(w)[None, :], np.fft.fftfreq(h)[:, None]
+    H = np.exp(-2 * math.pi ** 2 * (C[0, 0] * kx * kx + 2 * C[0, 1] * kx * ky + C[1, 1] * ky * ky))
+    return np.stack([np.real(np.fft.ifft2(np.fft.fft2(img[..., c]) * H)) for c in range(img.shape[2])], -1).astype(np.float32)
+
+
 def section(key):
     """(rgb, alpha) of one finest section, or None when no raw sub reaches it."""
     if _get(key) is None:
@@ -420,6 +463,8 @@ def section(key):
         if Wh[PAD:PAD + T, PAD:PAD + T].max() > 0:
             M, Wf = fine_from_stars(M, W, Mh, Wh)
     rgb, a = draw(M, W, FLOOR, Wf)
+    if EQUALIZE:                                  # on the padded section: the FFT's wrap lands in the margin
+        rgb = np.clip(equalize(rgb.astype(np.float32), jac(key), EQUALIZE), 0, 1)
     c = slice(PAD, PAD + T)
     rgb, a = rgb[c, c], a[c, c]
     fd = edge_fade(key)
@@ -550,10 +595,11 @@ def stamps() -> dict:
             if js:
                 near[k] = hashlib.sha1(np.sort(ids[js]).tobytes()).hexdigest()[:8]
     code = hashlib.sha1(("".join(inspect.getsource(x) for x in (curve, light, around, stars_apart, fine_from_stars, draw, section, DM.atrous,
-                                                                    coverage_edge, edge_fade, _round, _cells_at, star_tone, peak_seen, peak_climb))
+                                                                    coverage_edge, edge_fade, _round, _cells_at, star_tone, peak_seen, peak_climb,
+                                                                    pixel_axes, jac, equalize))
                          + repr((PAD, GAIN, BEND, SKY.tolist(), GRAIN, NOISE, LP_SHARE, FLOOR, THIN, COLOUR, STAR_Z, NOISE_G, SHARP, R0, R_GROW, R_MAX,
                                  STAR_K, STAR_CK, STAR_COLOUR, BG_SIGMA, FADE_DEG, EDGE_ORDER, EDGE_HOLE, STAR_SCREEN, STAR_FINE, HARVEST,
                                  STAR_Q, STAR_PEAK_R, STAR_PEAK, CLIMB_SIGMA, FINE_MAX, FINE_DARK,
-                                 PLAIN, PLAIN_K, PLAIN_CK, PLAIN_DARK, PLAIN_SKY, inspect.getsource(draw_plain)))).encode()).hexdigest()[:8]
+                                 PLAIN, PLAIN_K, PLAIN_CK, PLAIN_DARK, PLAIN_SKY, inspect.getsource(draw_plain), EQUALIZE))).encode()).hexdigest()[:8]
     return {k: hashlib.sha1((code + near.get(k, "") + "".join("".join(own.get((k[0], k[1] + i, k[2] + j), [])) for j in (-1, 0, 1) for i in (-1, 0, 1))).encode()).hexdigest()[:12]
             for k in own}

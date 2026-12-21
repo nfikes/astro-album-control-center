@@ -102,25 +102,32 @@ function seestarPlanRows() {
   const day = new Date(win.start);
   if (day.getHours() < 12) day.setDate(day.getDate() - 1);
   day.setHours(0, 0, 0, 0);
+  // 12-21: the Seestar names a night's folder after the plan's target name. Catalogue ids ("M81") made "M81_sub" beside the
+  // album's "M 81_sub"; the telescope's own spelling has the space ("M 81", "NGC 1647", "IC 1805").
+  const seestarName = (id) => String(id).replace(/^(M|NGC|IC|UGC|PGC|C|B|Cr|Mel|LDN|LBN|vdB)(\d+[A-Za-z]?)$/, "$1 $2");
   const byId = new Map(((s.input && s.input.targets) || []).map((t) => [t.id, t])), list = [];
   const sky = s.dome && typeof skyPlanMake === "function" && _skyPlan.data !== undefined ? skyPlanMake(_skyPlan.data) : null;
   for (const [i, f] of ((sky && sky.made.frames) || []).entries()) list.push({ name: `${f.superName || (sky.made.super && !f.dome ? sky.made.super.t.short || "Super target" : "Sky dome")} ${i + 1}`, ra: f.ra, dec: f.dec, a: f.start, b: f.end, lp: false, frame: true });
   for (const b of res.blocks) {
+    if (b.super) continue;                       // owner 12-21: a super target's block is its tiles (the frames above)
     const t = byId.get(b.id);
     if (t && Number.isFinite(Number(t.ra)) && Number.isFinite(Number(t.dec)))
-      list.push({ name: String(b.id), ra: Number(t.ra), dec: Number(t.dec), a: b.start.getTime(), b: b.end.getTime(), lp: b.filter === "LP" });
+      list.push({ name: seestarName(b.id), ra: Number(t.ra), dec: Number(t.dec), a: b.start.getTime(), b: b.end.getTime(), lp: b.filter === "LP" });
   }
   list.sort((x, y) => x.a - y.a);
   const G = 10, mins = (ms) => (Number(ms) - day.getTime()) / 60e3, grid = (ms) => Math.floor(mins(ms) / G + 1e-6) * G;
   // Each dome frame moves up onto the grid (never before its slot starts); frames a whole number of grid steps apart stay
   // back to back, and the stretches between targets (owner 12-16) land on the grid of their own.
   const frameMin = Math.max(G, Math.ceil((typeof skyPlanMin === "function" ? skyPlanMin() : G) / G) * G);
-  const at = list.map((r) => (r.frame ? Math.ceil(mins(r.a) / G - 1e-6) * G : grid(r.a))), rows = [];
+  // 12-21: a target's row starts on the first grid mark at or after its block and ends on the last at or before its end, so
+  // no minute of a row lies outside what the planner checked against the obstruction (the audit found a floored start 7
+  // minutes early); the planner now works on this grid, so normally the row is the block exactly
+  const at = list.map((r) => Math.ceil(mins(r.a) / G - 1e-6) * G), rows = [];
   for (const [i, r] of list.entries()) {
     const last = rows[rows.length - 1], s = Math.max(at[i], last ? last.start + last.minutes : -Infinity);
     const next = list[i + 1], nextAt = next ? at[i + 1] : Infinity;
     // A dome frame always keeps its full slot; a target after the block starts when it ends (a few minutes shorter).
-    const end = r.frame ? s + frameMin : Math.min(nextAt, next && next.a - r.b <= 10 * 60e3 ? nextAt : grid(r.b));
+    const end = r.frame ? s + frameMin : Math.min(nextAt, grid(r.b));
     if (end > s) rows.push({ name: r.name, ra: +r.ra.toFixed(5), dec: +r.dec.toFixed(5), start: s, minutes: end - s, lp: r.lp });
   }
   return rows;

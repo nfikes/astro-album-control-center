@@ -4,14 +4,14 @@
 
 <p align="center">
   <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe"><img src="docs/buttons/download-windows-ready.svg" alt="Download for Windows (0.2.0 alpha)" height="64"></a>
-  <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg"><img src="docs/buttons/download-macos-ready.svg" alt="Download for macOS (0.2.0 alpha)" height="64"></a>
+  <a href="https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha"><img src="docs/buttons/download-macos-soon.svg" alt="macOS (0.2.0 alpha): the disk image follows on the release" height="64"></a>
   <a href="https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz"><img src="docs/buttons/download-ubuntu-ready.svg" alt="Download for Ubuntu (0.2.0 alpha)" height="64"></a>
 </p>
 <!-- Each ready button points at the installer file of a named release tag (releases/download/<tag>/<file>).
      Alpha releases are marked pre-release, and "latest" skips those, so the buttons name the tag. Bump the tag on each release. -->
 
 > **🚧 Early preview: 0.2.0 alpha.**
-> Alpha installers for Windows, macOS and Ubuntu are on the [0.2.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha), and the
+> Alpha installers for Windows and Ubuntu are on the [0.2.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha) (the macOS disk image is added there from the Mac it is built on), and the
 > code also runs from source ([Run from source](#run-from-source)). The Windows installer was tested on Windows 11 and
 > the Ubuntu package on Ubuntu 22.04. The macOS app was built and tested on an Apple Silicon Mac running macOS 27. This page also describes what version 1.0.0 is planned
 > to be, and details can still change.
@@ -34,7 +34,7 @@ whole pipeline, step by step.
 | --- | --- |
 | Development build (the one in the screenshots) | Working, on the author's own computer |
 | Public version, for any telescope and any location | Early preview in this repository: installers below, or run from source |
-| Installers | Windows, macOS and Ubuntu: 0.2.0 alpha ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha)) |
+| Installers | Windows and Ubuntu: 0.2.0 alpha ([release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha)); macOS: the 0.2.0 disk image follows |
 | Sample dataset, about 1 h of M 31 | Published: [m31-sample-v1](https://github.com/nfikes/astro-album-control-center/releases/tag/m31-sample-v1) |
 | DSND denoiser weights | Not included yet (too large for git); ASIP skips that step |
 
@@ -45,9 +45,9 @@ each step. On Windows you choose "Install for me only" (no administrator rights)
 
 | Platform | Installer | Availability | SHA-256 |
 | --- | --- | --- | --- |
-| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.2.0 alpha** &mdash; [AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe) (398 MB); install for you only or for all users; uninstall from Settings &rarr; Apps | `d56f7f478b8fb120c7c985aacc04c22d73f2989e87f730af4c2a4db4cee43ba5` |
-| macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **0.2.0 alpha** &mdash; [Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg) (about 590 MB); open it and drag the app folder to Applications; [first launch](#macos) needs one click in System Settings; uninstall with the uninstaller in the app's folder | in the release's `.dmg.sha256` |
-| Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.2.0 alpha** &mdash; [astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz) (596 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `eca244bb3b43f9be7220d6c6d26e337ee48416b81c5e58bc8f6658066ec94955` |
+| Windows 10/11 (x64) | Installer `.exe` <!-- DOWNLOAD:WINDOWS --> | **0.2.0 alpha** &mdash; [AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/AstroAlbumControlCenter-0.2.0-alpha-windows-x64-setup.exe) (426 MB); install for you only or for all users; uninstall from Settings &rarr; Apps | `1e2ee00b74f4875cb69eff6cfc777d7812e853fd4960815dc710aec9bda5c164` |
+| macOS 13+ (Apple Silicon) | Disk image `.dmg` <!-- DOWNLOAD:MACOS --> | **0.2.0 alpha, coming** &mdash; `Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg` (about 590 MB) is added to the [release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha) from the Mac it is built on; open it and drag the app folder to Applications; [first launch](#macos) needs one click in System Settings; uninstall with the uninstaller in the app's folder | in the release's `.dmg.sha256` |
+| Ubuntu 22.04+ (x86_64) | Archive `.tar.gz` <!-- DOWNLOAD:LINUX --> | **0.2.0 alpha** &mdash; [astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/astro-album-control-center-0.2.0-alpha-linux-x86_64.tar.gz) (633 MB); unpack, run `./install.sh`, then start `aacc` (it opens in your browser) | `504d8ea5aaf06489290861ac211c70a43f1510e2cfd8030f4cf698ae4ae58f86` |
 
 Each file's SHA-256 checksum is in the table above and in `SHA256SUMS.txt` on the release page. Check it before you run an installer.
 
@@ -271,7 +271,7 @@ all `app\seestar_stash`, your raw telescope files. A silent uninstall (`/SILENT`
 
 Apple Silicon Macs, macOS 13 or newer.
 
-1. Download [Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg](https://github.com/nfikes/astro-album-control-center/releases/download/v0.2.0-alpha/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg) (about 590 MB). Its SHA-256 is in the table above; to check it, run `shasum -a 256 ~/Downloads/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg` in Terminal.
+1. Download `Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg` from the [0.2.0-alpha release](https://github.com/nfikes/astro-album-control-center/releases/tag/v0.2.0-alpha) (about 590 MB; it is added there from the Mac it is built on). Its SHA-256 is in the table above; to check it, run `shasum -a 256 ~/Downloads/Astro-Album-Control-Center-0.2.0-alpha-arm64.dmg` in Terminal.
 2. Open the DMG. In the window that appears, drag the **Astro Album Control Center** folder onto **Applications**, then eject the disk image.
 3. Open **Astro Album Control Center** from Launchpad, Spotlight or the Applications folder.
 

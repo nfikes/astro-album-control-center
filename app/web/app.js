@@ -2576,7 +2576,9 @@ function mergeOpenNgc(extras) {
       if (typeof e.ra === "number") existing.ra = e.ra;
       if (typeof e.dec === "number") existing.dec = e.dec;
       if (typeof e.magnitude === "number") existing.magnitude = e.magnitude;
-      if (e.type) existing.type = e.type;
+      // ...except a generic "Nebula" over the curated kind (12-21: NGC 7023, the Iris, came out "Nebula" and the night
+      // plan booked the reflection nebula on the dual-band filter; 39 OpenNGC entries carry the generic type)
+      if (e.type && !(/^nebula$/i.test(String(e.type).trim()) && /nebula/i.test(String(existing.type || "")))) existing.type = e.type;
       if (e.constellation) existing.constellation = e.constellation;
       // Real per-object major/minor axis (arcmin) — drives the size filter
       // and resolvabilityInfo, replacing the coarse type-based fallback.
@@ -18376,6 +18378,19 @@ function integrationFor(obj) {
 }
 
 /** Everything Tonight's Best would gate in (owned included), plus the shot list. */
+let _lifeIdx = null;
+function lifetimeGoalFor(obj) {
+  const g = LIFETIME && LIFETIME.goals, norm = (s) => String(s || "").replace(/\s+/g, "").toUpperCase();
+  if (!g || !obj) return null;
+  if (!_lifeIdx || _lifeIdx.src !== g) {
+    const m = new Map();
+    for (const [k, v] of Object.entries(g)) { if (!v) continue; m.set(norm(k), v); if (v.name) m.set(norm(v.name), v); }
+    _lifeIdx = { src: g, m };
+  }
+  for (const k of [obj.id, obj.name, ...(obj.aliases || [])]) { const v = _lifeIdx.m.get(norm(k)); if (v) return v; }
+  return null;
+}
+
 function nightPlanCandidateList(rows) {
   const shotIds = new Set(getTonightShotIds());
   const byId = new Map();
@@ -18414,6 +18429,10 @@ function nightPlanCandidateList(rows) {
     } else if (m && m.done) {
       t.doneWhy = String(m.done);        // owner 12-18 (M 35): measured as done by class, never "never photographed"
     }
+    // owner 12-11 tiers (lifetime 100 h, interesting 5 h, small 1-2 h): the SNR model's goal is the larger of the tier and
+    // the hours the subject's SNR goal takes (night_planner.js goalOf)
+    const lg = lifetimeGoalFor(obj);
+    if (lg) { t.goalHours = Number(lg.goal_hours) || 0; t.stagedHours = Number(lg.staged_hours) || 0; t.tier = String(lg.tier || ""); }
     seen.add(obj.id);
     out.push(t);
   };
@@ -18549,6 +18568,15 @@ function parseNightTime(value, anchorMs) {
   return d.getTime();
 }
 
+/** The plan's window on the Seestar's 10-minute grid (local time): the start floored (the owner 12-21: "No start it from
+ *  2:00" / "I don't want to lose 14 minutes to idle"), the end floored, so the planner's steps are the rows' slots. */
+function nightPlanGridWindow() {
+  const w = nightPlanWindow(), d0 = new Date(w.start), G = 10 * 60e3;
+  d0.setHours(0, 0, 0, 0);
+  const al = (ms) => d0.getTime() + Math.floor((ms - d0.getTime()) / G + 1e-9) * G;
+  return { start: al(w.start), end: al(w.end) };
+}
+
 function nightPlanWindow() {
   const anchor = _scrubBase(currentDate()).getTime();
   let start = parseNightTime(_nightPlanState.start, anchor);
@@ -18575,10 +18603,17 @@ function currentNightPlanInput(startMs, endMs) {
   const sky = horizonSnapshot();
   return {
     start: new Date(startMs), end: new Date(endMs), targets,
-    opts: { stepMin: 15, altMin, altMax: 80, sunMax: -18, minBlockMin: nightPlanBlockMin(),
-            switchMin: 5, cloudMax: nightPlanCloudMax(), altPrefer: 30, clearDeg: nightPlanClearDeg(),
+    // 12-21 (the audit: a Seestar row floored onto the 10-minute grid started 7 minutes before its checked block, 4.1 deg
+    // from the line): the plan works on the Seestar's own grid -- 10-minute steps from a grid-aligned start, no off-grid
+    // switch gap (the slew runs inside the next row, whose whole slot is checked) -- so every row IS a checked block
+    opts: { stepMin: 10, altMin, altMax: 80, sunMax: -18, minBlockMin: nightPlanBlockMin(),
+            switchMin: 0, cloudMax: nightPlanCloudMax(), altPrefer: 30, clearDeg: nightPlanClearDeg(),
             // owner 12-19: the frame's turning circle plus a buffer is the least clearance from the obstruction (night_planner.js)
-            frameDeg: (() => { const d = currentDevice(); return d && d.fovW ? [d.fovW / 60, d.fovH / 60] : null; })() },
+            frameDeg: (() => { const d = currentDevice(); return d && d.fovW ? [d.fovW / 60, d.fovH / 60] : null; })(),
+            // owner 12-21, the SNR model (night_planner.js): tonight's sky against the site's own (its Bortle class) and the
+            // scope's aperture and pixel scale against the calibration scope
+            bortle: Number(state.bortle) || 0,
+            device: (() => { const d = currentDevice(); return { ap: d.ap, scale: d.scale }; })() },
     altAz: (raDeg, decDeg, date) => {
       const q = altAz(raDeg / 15, decDeg, lat, lon, date);
       return { alt: q.alt, az: q.az };
@@ -18601,7 +18636,9 @@ function currentNightPlanInput(startMs, endMs) {
 }
 
 /** Shortest shot the plan books, in minutes (owner 2026-12-11: "I generally want 2 hour shots"). Saved in state. */
-const NIGHT_PLAN_BLOCKS = [60, 90, 120, 180];
+// 0 = auto (owner 12-21: "let's get rid of the idea of 20 minutes for clusters and 2 hours for galaxies"): each target's
+// SNR need sets its length (night_planner.js capEnd); the hours stay as a floor for whoever wants longer shots
+const NIGHT_PLAN_BLOCKS = [0, 60, 90, 120, 180];
 // Owner 2026-12-13: "the plan isn't populating anything" -- the forecast left one hour under the fixed 30 % cloud
 // limit. The limit is his choice now (default "any" since 12-20); 100 = "any", the forecast is shown but books nothing out.
 // The stacker harvests partly cloudy subs with per-pixel clearness weights, so a cloudier hour still adds signal.
@@ -18629,7 +18666,7 @@ function nightPlanCloudMax() {
 }
 function nightPlanBlockMin() {
   const v = Number(state.nightPlanBlockMin);
-  return NIGHT_PLAN_BLOCKS.includes(v) ? v : 60;
+  return NIGHT_PLAN_BLOCKS.includes(v) ? v : 0;
 }
 
 function nightPlanKey(input, win) {
@@ -18638,7 +18675,7 @@ function nightPlanKey(input, win) {
           nightPlanCloudMax(), nightDomeHours(), nightPlanClearDeg(),
           (INTEG && INTEG.goal_snr) || 24, nightPlanCloudHours().length,
           state.weatherFetchedAt || 0,
-          (p && p.updatedAt) || "", getTonightShotIds().join(",")].join("|");
+          (p && p.updatedAt) || "", getTonightShotIds().join(","), nightPlanDataKey()].join("|");
 }
 
 /** What HE chose (times as typed, profile, shot length, cloud limit, goal, shot list): a change re-plans by itself.
@@ -18648,7 +18685,13 @@ function nightPlanUserKey() {
   const p = horizonProfile();
   return [_nightPlanState.start, _nightPlanState.end, state.horizonActive || "", (p && p.updatedAt) || "",
           nightPlanBlockMin(), nightPlanCloudMax(), (INTEG && INTEG.goal_snr) || 24, INTEG ? 1 : 0, nightDomeHours(),
-          nightPlanClearDeg(), getTonightShotIds().join(",")].join("|");
+          nightPlanClearDeg(), getTonightShotIds().join(","), nightPlanDataKey()].join("|");
+}
+// owner 12-21: the SNR model and the super targets read the lifetime goals, the site's sky, the dome's depth and the super
+// targets; a plan made before they loaded is made again once they are here
+function nightPlanDataKey() {
+  const sup = typeof superTargets === "function" ? superTargets().map((t) => `${t.id}:${t.hours || 1}`).join(",") : "";
+  return [LIFETIME ? 1 : 0, Number(state.bortle) || 0, typeof _skyPlan !== "undefined" && _skyPlan.data !== undefined ? 1 : 0, sup].join("/");
 }
 const nightPlanForecastKey = () => String(state.weatherFetchedAt || 0) + "|" + nightPlanCloudHours().length;
 // Owner 2026-12-13: "It is fine if it is live but it should refresh every 30 minutes. So it doesnt refresh while
@@ -18678,10 +18721,55 @@ function nightDomeHours() {
 /** The dome opens the night and the targets follow (owner 2026-12-14: "Dome additions should happen at the start of a plan
  *  while darker more crisp frames can be caught later at night"). A night shorter than twice the dome's hours is split in
  *  half. */
+/** Owner 12-21: "we need to add the ability to add data to super frames. Make sure that if a superframe is up in the sky,
+ *  the plan actually splits 1 hour or 2 hours into series of mosaic tiles that help that superframe where SNR is needed
+ *  the most." Every super target still short of its depth goes to the planner as a pinned pseudo-target (its centre;
+ *  night_planner.js books 2 h where the centre is in reach that long, else 1 h, at most two a night, most lacking first);
+ *  each booked block becomes a dome window tagged with it, which skyPlanMake fills with tiles where it is most short.
+ *  Loads the dome data (and the super targets) on first use and plans again once they are here. */
+let _nightSupersLoading = false;
+function nightPlanSupers() {
+  if (typeof superTargets !== "function" || typeof skyPlanInput !== "function" || typeof SkyPlan === "undefined") return [];
+  if (_skyPlan.data === undefined) {
+    if (!_nightSupersLoading && typeof skyPlanData === "function") {
+      _nightSupersLoading = true;
+      skyPlanData().then(() => { if (_nightPlanState.open) { runNightPlan(true); if (_tbLastRows) renderTonightsBest(_tbLastRows); } })
+        .catch(() => {}).finally(() => { _nightSupersLoading = false; });
+    }
+    return [];
+  }
+  const sups = superTargets();
+  if (!sups.length) return [];
+  const s = skyPlanInput(_skyPlan.data), W0 = SkyPlan.depthMap(s.plan), rate = (s.plan.rate.IRCUT || [2, 8, 20])[1], out = [];
+  for (const t of sups) {
+    const M = superMask(t).mask, T = rate * 1.25 * 60 * (t.hours || 1);
+    const done = SkyPlan.neighborhoodDone(W0, M, T), short = superShort(W0, M, T);
+    if (!(done.part < 0.95) || !(short > 0)) continue;
+    out.push({ id: t.short || t.name, name: t.name, type: "Super target", ra: Number(t.ra), dec: Number(t.dec),
+               sizeArcmin: Math.max(Number(t.w) || 0, Number(t.h) || 0) * 60, captured: {}, pinned: true, superTarget: true,
+               superId: t.id, superShort: short });
+  }
+  return out.sort((a, b) => b.superShort - a.superShort);
+}
+/** The plan's super blocks become dome windows tagged with their super target (sky_plan.js skyPlanMake tiles them). */
+function nightPlanSuperWindows(res, sups) {
+  const byId = new Map(sups.map((s) => [s.id, s]));
+  const sb = (res.blocks || []).filter((b) => b.super && byId.has(b.id));
+  if (!sb.length) return res;
+  const own = sb.map((b) => ({ start: b.start.getTime(), end: b.end.getTime(), sup: byId.get(b.id).superId }));
+  const all = [...((_nightPlanState.dome && _nightPlanState.dome.windows) || []), ...own].sort((a, b) => a.start - b.start);
+  _nightPlanState.dome = { start: all[0].start, end: all[all.length - 1].end, windows: all };
+  for (const b of sb) b.reasons = [...(b.reasons || []), "its mosaic tiles are listed below"];
+  return res;
+}
+
 function nightPlanWithDome(NP, input, win) {
   const h = nightDomeHours(), ms = Math.min(h * 3600e3, (win.end - win.start) * (h >= 10 ? 1 : 0.5));
   _nightPlanState.dome = null;
-  if (!(h > 0)) return NP.planNight(input);
+  // an all-night dome keeps the dome panel's own super choice; otherwise the super targets join the plan
+  const sups = h >= 10 ? [] : nightPlanSupers();
+  if (sups.length) input = { ...input, targets: [...input.targets, ...sups] };
+  if (!(h > 0)) return nightPlanSuperWindows(NP.planNight(input), sups);
   const open = ms >= 12 * 60e3, end = open ? win.start + ms : win.start;
   const res = win.end - end < 15 * 60e3 ? { blocks: [], skipped: [], notes: [] } : NP.planNight({ ...input, start: new Date(end) });
   // Owner 2026-12-16: "there is a massive gap between main items, could (if there are no big items to capture) the gaps
@@ -18696,12 +18784,12 @@ function nightPlanWithDome(NP, input, win) {
     if (e - s >= frame) windows.push({ start: s, end: e, gap: true });
     t = Math.max(t, b);
   }
-  if (!windows.length) return res;
+  if (!windows.length) return nightPlanSuperWindows(res, sups);
   _nightPlanState.dome = { start: windows[0].start, end: windows[windows.length - 1].end, windows };
   const domeBlocks = windows.map((w) => ({ start: new Date(w.start), end: new Date(w.end), id: "Sky dome", filter: "IRCUT",
     reasons: [w.gap ? "no target fits this stretch: dome frames, listed below" : "its frames are listed below"] }));
   res.blocks = [...domeBlocks, ...res.blocks].sort((a, b) => a.start - b.start);
-  return res;
+  return nightPlanSuperWindows(res, sups);
 }
 
 function runNightPlan(force) {
@@ -18711,7 +18799,7 @@ function runNightPlan(force) {
     _nightPlanState.stale = nightPlanForecastKey() !== _nightPlanState.forecastKey;
     if (!nightPlanRefreshDue()) return;                 // the 30-minute live refresh, never mid-planning
   }
-  const win = nightPlanWindow();
+  const win = nightPlanGridWindow();
   const input = currentNightPlanInput(win.start, win.end);
   if (!input) {
     _nightPlanState.error = "Set a location first.";
@@ -19000,6 +19088,95 @@ function nightPlanHorizonHtml() {
   </div>`;
 }
 
+/* Owner 12-20: "add a new button called Bank Plan that after you confirm a plan is good you bank it, then the system expects
+ * the next deposit to contain those new subs." The rows are the Seestar QR's (web/seestar_qr.js: names, RA/Dec, the
+ * 10-minute grid); the server keeps them (data/banked_plans.json) and the Deposit button's ingest checks the stash against
+ * them (tools/banked_plan.py). The first press asks, a second within 8 s banks: no browser dialog. */
+const _npBank = { armed: 0, busy: false, info: null, error: "" };
+
+function nightPlanBankDay() {
+  const d = new Date(nightPlanWindow().start), two = (x) => String(x).padStart(2, "0");
+  if (d.getHours() < 12) d.setDate(d.getDate() - 1);
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
+function nightPlanBankLine() {
+  const b = _npBank, i = b.info || {}, out = [];
+  if (b.error) return `<span class="np-bank-err">${escapeHtml(b.error)}</span>`;
+  if (i.waiting) out.push(`<b>Banked</b> ${escapeHtml(String(i.waiting.banked || "").slice(5).replace("T", " "))} · ${i.waiting.targets} slots · the next deposit is checked for their subs`);
+  if (i.last && i.last.summary) out.push(`Last banked plan: ${escapeHtml(i.last.summary)}`);
+  for (const s of (i.last && i.last.suspects) || []) out.push(nightPlanSuspectLine(s));
+  return out.join("<br>");
+}
+
+/** Owner 12-21: a banked slot that did not come in, came in short, or came in blocked (tools/banked_plan.py sky_check)
+ *  "was inside the obstruction pattern and things need fixing": where its path ran on the sky against the active
+ *  profile's line, so the line can be raised there. Computed here, from the site the app holds: the bank file keeps
+ *  no altitude or azimuth. */
+function nightPlanSuspectLine(s) {
+  const a = new Date(s.start), b = new Date(s.end), two = (x) => String(x).padStart(2, "0"), hm = (d) => `${two(d.getHours())}:${two(d.getMinutes())}`;
+  let txt = `⚠ ${escapeHtml(s.name)} ${hm(a)}–${hm(b)}: ${escapeHtml(s.check || "")}`;
+  if (state.lat !== null && state.lon !== null && Number.isFinite(Number(s.ra)) && !(isNaN(a) || isNaN(b))) {
+    const sky = horizonSnapshot(), alts = [], azs = [], line = [];
+    for (let t = a.getTime(); t <= b.getTime() + 1; t += 5 * 60e3) {
+      const q = altAz(Number(s.ra) / 15, Number(s.dec), state.lat, state.lon, new Date(t));
+      let z = q.az; if (azs.length) z += 360 * Math.round((azs[0] - z) / 360);
+      alts.push(q.alt); azs.push(z); line.push(Number(sky.horizonAt(((q.az % 360) + 360) % 360)) || 0);
+    }
+    const r = (v) => `${Math.round(Math.min(...v))}–${Math.round(Math.max(...v))}°`, az = azs.map((z) => ((z % 360) + 360) % 360);
+    txt += `. It ran at az ${Math.round(az[0])}°→${Math.round(az[az.length - 1])}°, altitude ${r(alts)}; the line there sits at ${r(line)}`
+      + `${Math.min(...alts.map((x, k) => x - line[k])) < 15 ? " (close)" : ""}. If a house or tree was in the way, raise the line there (Obstructions).`;
+  }
+  return `<span class="np-bank-err">${txt}</span>`;
+}
+
+function nightPlanBankShow(slot) {
+  const el = slot && slot.querySelector(".np-bank");
+  if (!el) return;
+  const html = nightPlanBankLine();
+  el.innerHTML = html;
+  el.hidden = !html;
+}
+
+async function nightPlanBankRefresh(slot) {
+  try {
+    const r = await fetch("/banked-plan");
+    if (r.ok) { const j = await r.json(); if (j.ok) _npBank.info = j; }
+  } catch (e) { /* an older server: the line stays as it was */ }
+  nightPlanBankShow(slot);
+}
+
+async function nightPlanBankPress(slot) {
+  const b = _npBank, btn = slot.querySelector(".np-bank-btn");
+  const rows = typeof seestarPlanRows === "function" ? seestarPlanRows() : [];
+  if (b.busy || !btn) return;
+  b.error = "";
+  if (!rows.length) { b.error = "Nothing to bank yet: the plan has no slots"; nightPlanBankShow(slot); return; }
+  const reset = () => { if (btn.isConnected) { btn.textContent = "Bank plan"; btn.classList.remove("np-bank-armed"); } };
+  if (Date.now() - b.armed > 8000) {
+    b.armed = Date.now();
+    btn.textContent = `Confirm: bank ${rows.length} slots`;
+    btn.classList.add("np-bank-armed");
+    setTimeout(() => { if (Date.now() - b.armed >= 8000) reset(); }, 8100);
+    return;
+  }
+  b.armed = 0; b.busy = true;
+  btn.textContent = "Banking…"; btn.classList.remove("np-bank-armed");
+  try {
+    const now = new Date(), two = (x) => String(x).padStart(2, "0"), day = nightPlanBankDay();
+    const r = await fetch("/bank-plan", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: `Night plan ${day.slice(5)} ${two(now.getHours())}:${two(now.getMinutes())}`, day, rows,
+        device: (currentDevice() || {}).name || "" }) });
+    const out = r.status === 404 || r.status === 501 ? { error: "Restart the app once: its server is older than this button" } : await r.json();
+    if (!out.ok) throw new Error(out.error || "not banked");
+    b.info = out;
+    btn.textContent = "Banked";
+    setTimeout(() => { if (btn.isConnected && btn.textContent === "Banked") reset(); }, 2500);
+  } catch (e) { b.error = String(e.message || e); reset(); }
+  b.busy = false;
+  nightPlanBankShow(slot);
+}
+
 function renderNightPlanInto(slot, rows) {
   if (!slot) return;
   if (!_nightPlanState.open) {
@@ -19018,14 +19195,15 @@ function renderNightPlanInto(slot, rows) {
       <button type="button" class="np-run" title="Re-plan for these times">Plan</button>
       <span class="np-actions">
         ${typeof renderSeestarQr === "function" && /seestar/i.test(currentDevice().name) ? `<button type="button" class="np-copy np-qr-btn" title="The plan as a QR code the Seestar app scans">Seestar QR</button>` : ""}
+        <button type="button" class="np-copy np-bank-btn" title="Once the plan is good: bank it, and the next deposit is checked for its subs (press twice to confirm)">Bank plan</button>
         <button type="button" class="np-copy np-copy-text" title="Copy the plan as plain text">Copy as text</button>
         <button type="button" class="np-close" title="Close the planner and return to the Create plan button">✕</button>
       </span>
     </div>
     <div class="np-rules">
       <span class="np-rules-label" title="How the plan is made; a change re-plans the night">Rules</span>
-      <label class="np-time" title="Shortest shot the plan books on one target (it stays longer when nothing else needs the time)">shots <select class="np-block">${
-        NIGHT_PLAN_BLOCKS.map((m) => `<option value="${m}"${m === nightPlanBlockMin() ? " selected" : ""}>${m / 60} h</option>`).join("")}</select></label>
+      <label class="np-time" title="Shortest shot the plan books on one target. auto: each target gets what its signal-to-noise still needs under tonight's sky (a cluster minutes, a lifetime galaxy the whole window)">shots <select class="np-block">${
+        NIGHT_PLAN_BLOCKS.map((m) => `<option value="${m}"${m === nightPlanBlockMin() ? " selected" : ""}>${m ? m / 60 + " h" : "auto"}</option>`).join("")}</select></label>
       <label class="np-time" title="Hours forecast cloudier than this are left out of the plan">cloud ≤ <select class="np-cloudmax">${
         NIGHT_PLAN_CLOUD.map((c) => `<option value="${c}"${c === nightPlanCloudMax() ? " selected" : ""}>${c === 100 ? "any" : c + "%"}</option>`).join("")}</select></label>
       <label class="np-time" title="Sky every target and dome frame keeps clear of the obstruction profile's walls, ceilings and block edges">clear of obstructions <select class="np-clear">${
@@ -19034,6 +19212,7 @@ function renderNightPlanInto(slot, rows) {
         NIGHT_DOME_HOURS.map((h) => `<option value="${h}"${h === nightDomeHours() ? " selected" : ""}>${h === 0 ? "none" : h === 10 ? "all night" : h + " h"}</option>`).join("")}</select></label>` : ""}
     </div>
     <div class="np-qr" hidden></div>
+    <div class="np-bank" title="The banked plan the next Deposit is checked against (tools/banked_plan.py)"${nightPlanBankLine() ? "" : " hidden"}>${nightPlanBankLine()}</div>
     <div class="np-body">
       <div class="np-table-col">${nightPlanTableHtml()}${nightPlanHorizonHtml()}</div>
       <div class="np-timeline-col">
@@ -19078,7 +19257,7 @@ function renderNightPlanInto(slot, rows) {
   const touch = () => { _nightPlanState.touchedAt = Date.now(); };
   for (const ev of ["pointerdown", "input", "focusin", "keydown"]) slot.querySelector(".np-panel")?.addEventListener(ev, touch);
   slot.querySelector(".np-block")?.addEventListener("change", (e) => {
-    state.nightPlanBlockMin = Number(e.target.value) || 60;
+    state.nightPlanBlockMin = Number(e.target.value) || 0;
     saveState();
     runNightPlan(true);
     if (_tbLastRows) renderTonightsBest(_tbLastRows);
@@ -19109,6 +19288,8 @@ function renderNightPlanInto(slot, rows) {
     renderSeestarQr(slot.querySelector(".np-qr"));
     slot.querySelector(".np-qr-btn")?.addEventListener("click", () => seestarQrPress(slot.querySelector(".np-qr")));
   }
+  slot.querySelector(".np-bank-btn")?.addEventListener("click", () => nightPlanBankPress(slot));
+  nightPlanBankRefresh(slot);
   slot.querySelector(".np-copy-text")?.addEventListener("click", () => {
     const text = nightPlanText();
     const btn = slot.querySelector(".np-copy-text");

@@ -1064,6 +1064,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if self.path.startswith("/horizon-profile"):
             self.serve_horizon_get()
             return
+        if self.path.startswith("/banked-plan"):
+            self.serve_banked_plan_get()
+            return
         if self.path.startswith("/system-actions"):
             self.serve_system_actions()
             return
@@ -1235,6 +1238,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self.path.startswith("/seestar-plan"):
             self.serve_seestar_plan_post()
+            return
+        if self.path.startswith("/bank-plan"):
+            self.serve_bank_plan_post()
             return
         if self.path.startswith("/device-definition"):
             self.serve_device_definition_post()
@@ -2436,6 +2442,37 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._send_json({"ok": False, "error": str(e)}, status=502)
         except (ValueError, KeyError, TypeError, OSError) as e:
             self._send_json({"ok": False, "error": f"bad plan: {e}"}, status=400)
+
+    @staticmethod
+    def _banked_plan():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("banked_plan", os.path.join(ROOT, "tools", "banked_plan.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    def serve_bank_plan_post(self) -> None:
+        """Owner 12-20: "Bank Plan ... after you confirm a plan is good you bank it, then the system expects the next deposit
+        to contain those new subs." Only the planner's button sends it; the Deposit button's ingest checks it."""
+        if self._deny_remote():
+            return
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 200_000:
+                raise ValueError("too large")
+            body = json.loads(self.rfile.read(n) or b"{}")
+            mod = self._banked_plan()
+            p = mod.bank(str(body.get("name") or "Night plan"), str(body.get("day") or ""), body.get("rows") or [],
+                         str(body.get("device") or ""))
+            self._send_json({"ok": True, "id": p["id"], "targets": len(p["rows"]), **mod.status()})
+        except (ValueError, KeyError, TypeError, OSError) as e:
+            self._send_json({"ok": False, "error": f"bad plan: {e}"}, status=400)
+
+    def serve_banked_plan_get(self) -> None:
+        try:
+            self._send_json({"ok": True, **self._banked_plan().status()})
+        except (ValueError, KeyError, TypeError, OSError) as e:
+            self._send_json({"ok": False, "error": str(e)}, status=500)
 
     def serve_device_definition_post(self) -> None:
         if self._deny_remote():

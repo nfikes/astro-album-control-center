@@ -31,6 +31,7 @@ A sub is added once. The next night only adds. Never prints where the telescope 
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import pickle
@@ -50,6 +51,10 @@ import raw_sky_cat as C  # noqa: E402
 OUT = C.OUT
 DB = Path(os.environ.get("RAW_SKY_DB") or OUT / "subs.sqlite")
 STASH = ROOT / "seestar_stash"
+# Owner 12-20 ("the dome should use our own sub organization system to make sure it isn't including bad frames"): one
+# verdict per sub that the album and the dome both read. path -> {"cover": % of the frame, "mask": hex of a 64 x 36 bit
+# grid (row-major, the sub's own rows and columns at 1/30 scale), "why": ...}. Written by a repair, never by `measure`.
+OBSTRUCTED = ROOT / "data" / "sub_obstructions.json"
 CODE = "m1"                                    # a change to what `measure` stores: raise it
 BIN = 7.324 / 3600                             # degrees a pixel, 2 x 2 binned (one pixel of each colour)
 W2, H2 = 1080, 1920
@@ -445,7 +450,20 @@ def cmd_smear(a) -> int:
 
 
 def records(where: str = "ok=1", args=()) -> dict[str, dict]:
-    return {p: pickle.loads(b) for p, b in db().execute(f"select path, rec from subs where code=? and {where}", (CODE, *args))}
+    out = {p: pickle.loads(b) for p, b in db().execute(f"select path, rec from subs where code=? and {where}", (CODE, *args))}
+    for p, o in obstructions().items():
+        if p in out:
+            out[p]["dark_cover"] = float(o.get("cover") or 0)
+            if o.get("mask"):
+                out[p]["dark"] = np.unpackbits(np.frombuffer(bytes.fromhex(o["mask"]), np.uint8))[:64 * 36].reshape(64, 36).astype(bool)
+    return out
+
+
+def obstructions() -> dict:
+    """The shared obstruction verdicts (OBSTRUCTED); read-only here, attached to records only in memory."""
+    if not OBSTRUCTED.exists():
+        return {}
+    return json.loads(OBSTRUCTED.read_text(encoding="utf-8")).get("subs", {})
 
 
 _LOCK = None
@@ -478,6 +496,7 @@ def main() -> int:
     ap.add_argument("--region")
     ap.add_argument("--full", action="store_true", help="level: forget the sky and start again from every sub")
     ap.add_argument("--stars", action="store_true", help="add: the subs kept out for their sky give their stars only")
+    ap.add_argument("--refill", help="add: a JSON {\"sections\": [[sum, face, tx, ty], ...]}: those sections again, from every sub touching them")
     a = ap.parse_args()
     if a.cmd != "report" and not alone():
         print("another run is working on the sky: try again when it has finished")

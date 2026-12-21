@@ -664,6 +664,10 @@ def main() -> int:
         cap_verdict, cap_msg, _lim = _SR.check_new_data(new_bytes)
     except Exception as e:                       # a broken walk must not block a night: say so and go on
         cap_verdict, cap_msg = "ok", f"storage cap: not checked ({type(e).__name__}: {e})"
+    # 12-21: the cap refuses NEW subs. With every file already archived nothing is written, so it must not stop the
+    # verify and the offload (the drive could not be cleared at the cap, the one thing that frees the telescope).
+    if cap_verdict == "refuse" and not new_rel:
+        cap_verdict, cap_msg = "ok", cap_msg.split(". New subs")[0] + "; nothing new to write, so the cap stops nothing here."
     print((RED if cap_verdict == "refuse" else YELLOW if cap_verdict == "warn" else "") + cap_msg + RESET + "\n")
     if cap_verdict == "refuse" and not a.plan_json:
         return 1

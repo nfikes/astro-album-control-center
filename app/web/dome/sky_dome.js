@@ -3027,7 +3027,15 @@
     return true;
   }
 
-  function tileDraw(out, VP, W, H, gain, alpha, fb) {
+  // A tile is sampled Catmull-Rom (FS_TILE) when its texel is wider on the sky than this many screen pixels.
+  const TILE_CUBIC_FROM = 1.0;
+  // Owner 12-21, the V zoomed out: a mipmap's box averages a slanted patch on the polar caps, so the stars leaned opposite
+  // ways across the RA 0/6/12/18 h lines; anisotropic filtering averages along the footprint's real shape (lean at
+  // Caroline's Rose 0.24/0.16 -> 0.20/0.10 alone, 0.12/0.04 with the round coarse tiles of tools/dome_tiles.py).
+  // window.SKY_TILE_ANISO still overrides it (1 = off) for a comparison.
+  const tileAnisoLevel = () => (aniso ? Math.max(1, Math.min(anisoMax || 1, Number(window.SKY_TILE_ANISO) || anisoMax || 1)) : 1);
+
+  function tileDraw(out, VP, W, H, gain, alpha, fb, scrRad) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.viewport(0, 0, W, H);
     gl.disable(gl.DEPTH_TEST);
@@ -3042,10 +3050,21 @@
     const aPos = gl.getAttribLocation(tileProg, "aPos"), aUV = gl.getAttribLocation(tileProg, "aUV");
     gl.enableVertexAttribArray(aPos); gl.enableVertexAttribArray(aUV);
     gl.activeTexture(gl.TEXTURE0);
+    const anisoNow = tileAnisoLevel();
+    const scr = scrRad || (cam.fov * DEG) / Math.max(H, 1), texel0 = Math.sqrt(4 * Math.PI / 12) / tileInfo.tile;
+    const uCubic = gl.getUniformLocation(tileProg, "uCubic");
+    gl.uniform1f(gl.getUniformLocation(tileProg, "uTexSize"), tileInfo.tile);
+    let cubicNow = -1;
     for (const [g, a, k, tx, ty] of out) {
       const d = k - a.k, s = 1 / (1 << d);
       gl.uniform4f(uRect, (tx - (a.tx << d)) * s, (ty - (a.ty << d)) * s, s, s);
+      const cub = texel0 / (1 << a.k) > TILE_CUBIC_FROM * scr ? 1 : 0;
+      if (cub !== cubicNow) { gl.uniform1f(uCubic, cub); cubicNow = cub; }
       gl.bindTexture(gl.TEXTURE_2D, a.tex);
+      if (aniso && anisoNow !== a.tex.aniso) {
+        gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, anisoNow);
+        a.tex.aniso = anisoNow;
+      }
       gl.bindBuffer(gl.ARRAY_BUFFER, g.pos); gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, g.uv); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.idx);
@@ -3102,7 +3121,7 @@
       await new Promise((r) => setTimeout(r, 60));
       out = tileWalkRegion(reg, K);
     }
-    tileDraw(out, capVP(reg), W, H, 1, 1, capFB);
+    tileDraw(out, capVP(reg), W, H, 1, 1, capFB, DEG / outPxPerDeg);
     pfDraw(capVP(reg));                                   // a photo flown in from its slide is part of what is shown
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -3124,11 +3143,36 @@
     uniform mat4 uVP; uniform vec4 uRect;
     varying vec2 vUV;
     void main() { vUV = uRect.xy + aUV * uRect.zw; gl_Position = uVP * vec4(aPos, 1.0); }`;
+  /* Owner 12-20/21, the V on the RA 0/6/12/18 h lines: on the polar caps a HEALPix pixel is a slanted parallelogram and
+   * bilinear filtering blurs each texel along its own long diagonal, so magnified the grain leans opposite ways on the
+   * two faces of a border (experiments/dome_crisp/texel_grain.py). Magnified (uCubic), the tile is sampled Catmull-Rom
+   * (a = -0.5: no second-order blur in any direction) in nine bilinear taps, as texel_grain.py's "catmull" variant
+   * emulates it; CLAMP_TO_EDGE as before. Bias -16 keeps every tap on level 0: the taps' coordinates jump at texel
+   * borders, and the jump would otherwise pick a coarser mipmap there. Premultiplied, so a lobe is clamped to [0, a]. */
   const FS_TILE = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
     precision mediump float;
-    uniform sampler2D uTex; uniform float uGain; uniform float uAlpha;
+    #endif
+    uniform sampler2D uTex; uniform float uGain; uniform float uAlpha; uniform float uCubic; uniform float uTexSize;
     varying vec2 vUV;
-    void main() { vec4 c = texture2D(uTex, vUV, -0.5); gl_FragColor = vec4(c.rgb * uGain, c.a) * uAlpha; }`;
+    vec4 tap(vec2 p) { return texture2D(uTex, p, -16.0); }
+    vec4 cubic(vec2 uv) {
+      vec2 p = uv * uTexSize, t1 = floor(p - 0.5) + 0.5, f = p - t1;
+      vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+      vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), w12 = w1 + w2;
+      vec2 a = (t1 - 1.0) / uTexSize, b = (t1 + w2 / w12) / uTexSize, c = (t1 + 2.0) / uTexSize;
+      vec4 r = (tap(vec2(a.x, a.y)) * w0.x + tap(vec2(b.x, a.y)) * w12.x + tap(vec2(c.x, a.y)) * w3.x) * w0.y
+             + (tap(vec2(a.x, b.y)) * w0.x + tap(vec2(b.x, b.y)) * w12.x + tap(vec2(c.x, b.y)) * w3.x) * w12.y
+             + (tap(vec2(a.x, c.y)) * w0.x + tap(vec2(b.x, c.y)) * w12.x + tap(vec2(c.x, c.y)) * w3.x) * w3.y;
+      float al = clamp(r.a, 0.0, 1.0);
+      return vec4(clamp(r.rgb, 0.0, al), al);
+    }
+    void main() {
+      vec4 c = uCubic > 0.5 ? cubic(vUV) : texture2D(uTex, vUV, -0.5);
+      gl_FragColor = vec4(c.rgb * uGain, c.a) * uAlpha;
+    }`;
 
 
   // ── Opening flight ────────────────────────────────────────────────

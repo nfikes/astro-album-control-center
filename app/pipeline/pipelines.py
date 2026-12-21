@@ -110,6 +110,14 @@ class Target:
     # and its export carries the clouded frames with it.
     master_merge_subs: tuple[str, ...] = ()
 
+    def __post_init__(self):
+        # 12-21: the night plan's QR sent catalogue ids ("M81"), so the Seestar filed 226 subs under "M81_sub" beside the
+        # album's "M 81_sub" (and IC1805_sub, NGC1647_sub's twins). A folder's no-space twin is the same field: read it too.
+        have = (self.usb_folder, *self.also_folders)
+        twins = tuple(dict.fromkeys(t for t in (re.sub(r"^([A-Za-z]+) (\d)", r"\1\2", fo) for fo in have) if t not in have))
+        if twins:
+            self.also_folders = tuple(self.also_folders) + twins
+
 
 TARGETS: dict[str, Target] = {
     "m31":     Target("m31",  "M 31",  "00:42:44", "+41:16:09", "M 31_sub"),

@@ -99,6 +99,151 @@ const NightPlanner = (function () {
   };
   const cmpId = (a, b) => String(a && a.id || "").localeCompare(String(b && b.id || ""));
 
+  // ── SNR model (owner 2026-12-21 ~02:50; experiments/night_planner/SNR_PLANNER_DESIGN.md) ───────────────────────────
+  // "Measure what the SNR targets should be for each based on their magnitude in the sky, the predicted sky quality, and
+  // other factors like aperture size etc. the plan will dynamically choose targets that actually get SNR where it matters
+  // the most." Measured first (snr_model_fit.py / snr_model_groups.py, 68 masters): a master's SNR per sqrt(hour) is
+  // predicted by its class (leave-one-out 0.24 dex) and no better by the catalogue's magnitude and size (0.27 dex), so a
+  // measured target keeps its own rate and an unmeasured one takes its class's. Tonight's sky (moon, airmass, cloud, the
+  // site's light pollution), the filter and the aperture are physics our masters cannot measure (estimates, stated).
+  const CLASS_RATE = { galaxy: 15.5, emission: 12.2, reflection: 10.6, planetary: 19.8, globular: 47, open: 12, other: 12 };
+  // owner 12-21: "We need to demote clusters and promote galaxies and nebula" / "1 hour clusters is wasting time"
+  const CLASS_WORTH = { galaxy: 1, emission: 1, reflection: 1, planetary: 0.8, globular: 0.5, open: 0.25, other: 0.2 };
+  const CAL_AP_MM = 30, CAL_SCALE = 3.74;           // the scope the rates were measured on (S30 Pro)
+  const EXT_K = 0.25;                                // broadband extinction, mag per airmass (estimate)
+  const BORTLE_SQM = [20.3, 21.9, 21.6, 21.4, 20.8, 20.3, 19.5, 18.9, 18.4, 17.8];   // [Bortle class]; [0] = not known
+  const LP_SIGNAL = { emission: 0.8, continuum: 0.12 }, LP_SKY = 0.15;              // dual-band LP vs IRCUT (estimates)
+  const CLUSTER_STAR_MAG = 15, STAR_FWHM_PX = 2;    // an open cluster is done when its stars to mag 15 reach the goal SNR
+  const UNMEASURED_NEED = 0.5;                       // an unmeasured target past its class guess keeps half its goal to go
+  const CLUSTER_MAX_MIN = 30;                        // owner 12-21: "Please stop sending clusters for that long" -- whatever the sky
+
+  function classOf(type) {
+    const s = String(type || "").toLowerCase();
+    if (s.includes("super target")) return "super";
+    if (s.includes("globular")) return "globular";
+    if (s.includes("galaxy")) return "galaxy";
+    if (s.includes("planetary")) return "planetary";
+    if (/emission|supernova|\+ ?nebula|h ?ii/.test(s)) return "emission";
+    if (/nebula|dark/.test(s)) return "reflection";
+    if (s.includes("cluster")) return "open";
+    return "other";
+  }
+  const airmassOf = (alt) => { const z = (90 - clamp(Number(alt) || 0, 1, 90)) * RAD; return 1 / Math.sqrt(1 - 0.96 * Math.sin(z) ** 2); };
+  const nLOf = (V) => 34.08 * Math.exp(20.7233 - 0.92104 * V);          // mag/arcsec^2 -> nanolamberts
+  function sepDeg(ra1, de1, ra2, de2) {
+    const c = Math.sin(de1 * RAD) * Math.sin(de2 * RAD) + Math.cos(de1 * RAD) * Math.cos(de2 * RAD) * Math.cos((ra1 - ra2) * RAD);
+    return Math.acos(clamp(c, -1, 1)) / RAD;
+  }
+  /** The sky at the target over the site's moonless zenith sky (Krisciunas & Schaefer 1991, extinction EXT_K). */
+  function skyRatio(cfg, t, i) {
+    const X = airmassOf(t._alt[i]);
+    let B = X * Math.pow(10, -0.4 * EXT_K * (X - 1));
+    const m = cfg.step.moon[i];
+    if (m && m.alt > 0 && m.illum > 0) {
+      const a = Math.acos(clamp(2 * m.illum - 1, -1, 1)) / RAD;                    // phase angle, 0 = full
+      const I = Math.pow(10, -0.4 * (3.84 + 0.026 * a + 4e-9 * a ** 4));
+      const rho = Math.max(2, sepDeg(Number(t.ra), Number(t.dec), m.raDeg, m.decDeg));
+      const f = Math.pow(10, 5.36) * (1.06 + Math.cos(rho * RAD) ** 2) + Math.pow(10, 6.15 - rho / 40);
+      B += f * I * Math.pow(10, -0.4 * EXT_K * airmassOf(m.alt)) * (1 - Math.pow(10, -0.4 * EXT_K * X)) / nLOf(cfg.sqm);
+    }
+    return B;
+  }
+  /** Effective reference hours one clock hour buys at step i with this filter: 1 = the class's own filter (LP for an
+   *  emission or planetary nebula, IRCUT for the rest: measured, the calibration masters were shot that way, emission
+   *  100 % LP, galaxies 82 % IRCUT) at the zenith, moonless and clear, on the calibration scope. SNR^2 grows as
+   *  signal^2 / sky in the sky-limited regime, so the other filter counts F(other) / F(own). */
+  const filterGain = (filter, c) => (filter === "LP" ? (c === "emission" || c === "planetary" ? LP_SIGNAL.emission : LP_SIGNAL.continuum) ** 2 / LP_SKY : 1);
+  function skyFactor(cfg, t, i) {
+    const X = airmassOf(t._alt[i]), T = Math.pow(10, -0.4 * EXT_K * (X - 1));
+    const cl = cfg.step.cloud[i], clear = cl === null ? 1 : clamp(1 - cl / 100, 0, 1);
+    return T * T / skyRatio(cfg, t, i) * clear * cfg.devGain;
+  }
+  function efficiency(cfg, t, i, filter) {
+    const c = classOf(t.type);
+    return filterGain(filter, c) / filterGain(c === "emission" || c === "planetary" ? "LP" : "IRCUT", c) * skyFactor(cfg, t, i);
+  }
+  /** Hours this filter sits below its share of the hours already shot (star colour, an H-alpha layer: the filter-mix
+   *  rule). Not the advice's own "short", which books the next hour and so is never zero. */
+  function mixShort(t, filter) {
+    const adv = t._advice || {}, hrs = adv.hours || {}, mix = adv.mix || {};
+    const tot = Object.values(hrs).reduce((a, v) => a + num(v, 0), 0), want = num(mix[filter], 0) * tot;
+    const short = Math.max(0, want - num(hrs[filter], 0));
+    return { short, part: want > 0 ? short / want : 0 };     // part = share of that filter's layer still missing
+  }
+  /** Reference hours for an open cluster's stars to CLUSTER_STAR_MAG to reach the goal SNR (point source, physics). */
+  function clusterHours(cfg) {
+    const k = 3e6 * Math.PI * (CAL_AP_MM / 20) ** 2 * 0.25;                       // e-/s for a magnitude-0 star (estimate)
+    const S = k * Math.pow(10, -0.4 * CLUSTER_STAR_MAG);
+    const B = k * Math.pow(10, -0.4 * cfg.sqm) * Math.PI * (STAR_FWHM_PX * CAL_SCALE) ** 2;
+    const g = num(cfg.goalSnr, GOAL_SNR_DEFAULT);
+    return g * g * (S + B) / (S * S) / 3600;
+  }
+  /** Goal G, progress P and what is left R, in effective reference hours (design 2.3), cached per run. */
+  function goalOf(cfg, t) {
+    if (t._goal) return t._goal;
+    const c = classOf(t.type), cap = t._captured || capturedHours(t.captured), capH = cap.IRCUT.hours + cap.LP.hours;
+    const measured = Number(t.snr) > 0 && Number(t.snrHours) > 0, staged = num(t.stagedHours, NaN);
+    const P = Number.isFinite(staged) ? staged : capH > 0 ? capH : measured ? Number(t.snrHours) : 0;
+    const goal = num(cfg.goalSnr, GOAL_SNR_DEFAULT);
+    let G, src;
+    if (c === "open") {
+      G = clusterHours(cfg); src = `its stars to mag ${CLUSTER_STAR_MAG} at SNR ${Math.round(goal)}`;
+    } else {
+      const rate = measured ? Number(t.snr) / Math.sqrt(Number(t.snrHours)) : (CLASS_RATE[c] || CLASS_RATE.other);
+      const g = goal * detailOf(t).factor, core = (g / rate) ** 2, tierH = num(t.goalHours, 0);
+      G = Math.max(core, tierH);
+      src = tierH > core ? `${t.tier || "its"} goal of ${fmtHours(tierH)}`
+        : `SNR ${Math.round(g)} on the subject at ${rate.toFixed(1)} per √h (${measured ? "measured" : `typical ${c}`})`;
+    }
+    let R = Math.max(0, G - P);
+    const atGoal = R <= 1e-6 && (measured || c === "open");
+    if (R <= 1e-6 && !atGoal) R = UNMEASURED_NEED * G;
+    return (t._goal = { G, P, R, atGoal, src, measured, cls: c });
+  }
+  // the owner's own tiers (12-11: lifetime targets "get 100 h each, added to year after year"; 12-21 "M81 is a really nice
+  // target don't drop it") lift a target's worth
+  const TIER_WORTH = { lifetime: 1.3, interesting: 1.15 };
+  const worthOf = (t) => (CLASS_WORTH[classOf(t.type)] ?? CLASS_WORTH.other) * (0.6 + 0.8 * qualityOf(t)) * (TIER_WORTH[t.tier] || 1);
+  /** What one clock hour at step i buys: subject SNR (share of the goal still to go x tonight's efficiency in the filter
+   *  the advice picks) or, when that filter is short of its mix, the mix itself (as the old planner did, star colour
+   *  cannot be seen by subject SNR), under tonight's sky. */
+  function valueParts(cfg, t, i) {
+    const g = goalOf(cfg, t), filter = filterAt(t, cfg.step.moon[i]).filter;
+    const snr = g.G > 0 && g.R > 0 ? (g.R / g.G) * efficiency(cfg, t, i, filter) : 0;
+    const m = mixShort(t, filter);
+    return { snr, mix: m.part * skyFactor(cfg, t, i), short: m.short, filter };
+  }
+  /** Value of one clock hour at step i: worth x the larger of the two. */
+  function valueAt(cfg, t, i) {
+    const p = valueParts(cfg, t, i);
+    return worthOf(t) * Math.max(p.snr, p.mix);
+  }
+  /** Time-weighted value over [a, b). */
+  function meanValue(cfg, t, a, b) {
+    let s = 0, w = 0;
+    for (let tt = a; tt < b - 1;) {
+      const i = indexAt(cfg, tt), e = Math.min(b, cfg.step.end[i]);
+      if (!(e > tt)) break;
+      s += valueAt(cfg, t, i) * (e - tt); w += e - tt; tt = e;
+    }
+    return w > 0 ? s / w : 0;
+  }
+  /** Clock time from es at which the target has bought what it still needs (R), or end; a block taken for the filter
+   *  mix stops when the mix is whole. */
+  function capEnd(cfg, t, es, end) {
+    const p = valueParts(cfg, t, indexAt(cfg, es));
+    if (p.mix > p.snr) return Math.min(end, es + p.short * 3600e3);
+    let need = goalOf(cfg, t).R;
+    for (let tt = es; tt < end - 1;) {
+      const i = indexAt(cfg, tt), e = Math.min(end, cfg.step.end[i]);
+      if (!(e > tt)) break;
+      const eff = efficiency(cfg, t, i, filterAt(t, cfg.step.moon[i]).filter), h = (e - tt) / 3600e3;
+      if (eff * h >= need) return tt + need / Math.max(1e-9, eff) * 3600e3;
+      need -= eff * h; tt = e;
+    }
+    return end;
+  }
+
   let _fa = null;
   function filterAdvice() {
     if (_fa) return _fa;
@@ -143,7 +288,11 @@ const NightPlanner = (function () {
     const m = moonAt || { alt: -90, illum: 0 };
     const moonUp = Number(m.alt) > 0;
     const bright = moonUp && Number(m.illum) >= MOON_BRIGHT;
-    if (bright && filter === "IRCUT" && adv.mix && Number(adv.mix.LP) > 0) filter = "LP";
+    // 12-21: only where LP passes the subject (an emission or planetary nebula). On a galaxy or a reflection nebula LP keeps
+    // ~12 % of the light (design 2.2), and the owner keeps LP on galaxies for good nights (12-12: "Only if the day score is
+    // good we should capture M31 with LP"), so a bright moon leaves those on IRCUT.
+    const lpMain = /emission|planetary/.test(classOf(t.type));
+    if (bright && lpMain && filter === "IRCUT" && adv.mix && Number(adv.mix.LP) > 0) filter = "LP";
     const short = Math.max(0, num(adv.short && adv.short[filter], 0));
     return { filter, short, moonUp, bright, adv };
   }
@@ -163,16 +312,6 @@ const NightPlanner = (function () {
     return 0.6 * sizeQ + 0.4 * magQ;
   }
 
-  function airmassFactor(alt, opts) {
-    // Below altPrefer the target is still usable (the brief: obstructions are
-    // worse than 18 deg) but each hour is worth less: linear from 1 at
-    // altPrefer down to 0.75 at altMin.
-    const lo = num(opts.altMin, ALT_MIN_DEFAULT);
-    const pref = Math.max(lo, num(opts.altPrefer, ALT_PREFER_DEFAULT));
-    if (!(pref > lo) || alt >= pref) return 1;
-    return 0.75 + 0.25 * clamp((alt - lo) / (pref - lo), 0, 1);
-  }
-
   /** Owner 2026-12-11: "NGC584 is pretty small so after some point adding integration for it is not as worth it as
    *  some other big targets that really get good detail."  Under ~100 px across (6' at the Seestar's 3.74"/px, the
    *  scope-fit line measured 2026-11-28) more time buys signal but not resolution, so a small target's SNR goal is
@@ -187,46 +326,8 @@ const NightPlanner = (function () {
     return { factor: clamp(px / DETAIL_FULL_PX, DETAIL_FLOOR, 1), px };
   }
 
-  /** What one more hour buys a measured target: {gain: share of the full SNR goal, perHour: SNR added,
-   *  toGoal: hours to the target's own goal, goal: that goal (smaller for small targets), detail}. */
-  function snrGain(t, goalSnr) {
-    const snr = Number(t.snr);
-    if (!(Number.isFinite(snr) && snr > 0)) return null;
-    const goalFull = Number.isFinite(goalSnr) && goalSnr > 0 ? goalSnr : GOAL_SNR_DEFAULT;
-    const detail = detailOf(t);
-    const goal = goalFull * detail.factor;
-    const h0 = Number(t.snrHours);
-    const gap = Math.max(0, goal - snr);
-    const after = Number.isFinite(h0) && h0 > 0 ? snr * Math.sqrt((h0 + 1) / h0) : goal;
-    const perHour = Math.max(0, after - snr);
-    const toGoal = gap <= 0 ? 0 : (Number.isFinite(h0) && h0 > 0 ? h0 * ((goal / snr) ** 2 - 1) : null);
-    return { gain: Math.min(gap, perHour) / goalFull, perHour, toGoal, gap, goal, detail };
-  }
-
-  /** Hours this target still needs tonight: to its SNR goal when measured, else its largest filter shortfall. */
-  function needCapHours(t, goalSnr) {
-    const g = snrGain(t, goalSnr);
-    if (g && g.toGoal != null) return g.toGoal;
-    const shorts = Object.values((t._advice && t._advice.short) || {}).map((v) => num(v, 0));
-    const m = shorts.length ? Math.max.apply(null, shorts) : 0;
-    return m > 0 ? m : null;
-  }
-
-  /** Value of one hour on this target at this time (the report lists the maths). */
-  function valueAt(t, alt, moonAt, opts, goalSnr) {
-    const f = filterAt(t, moonAt);
-    const shortNeed = 1 - Math.exp(-f.short / SHORT_SCALE_H);
-    let need = shortNeed;
-    const g = snrGain(t, goalSnr);
-    // Measured: the SNR one hour buys leads; a filter short of its mix (star colour, an H-alpha layer) is a floor at
-    // half weight, because luminance SNR cannot see what a missing filter adds.
-    if (g) need = Math.max(g.gain, 0.5 * shortNeed);
-    const w = g ? MEASURED_NEED_WEIGHT : NEED_WEIGHT;
-    let v = w * need + (1 - w) * qualityOf(t);
-    if (f.filter === "IRCUT") v *= f.moonUp && f.bright ? 0.9 : MOON_IRCUT_BONUS;
-    else v *= f.moonUp && f.bright ? MOON_IRCUT_BONUS : MOON_LP_BONUS;
-    return v * airmassFactor(alt, opts);
-  }
+  // (12-21: the old value -- a measured SNR gain blended 60/40 with a catalogue size/brightness term, x a 0.75-1 airmass
+  // factor -- and its need cap gave way to the SNR model above: valueAt / capEnd / goalOf.)
 
   function normaliseInput(input) {
     if (!input || !(input.start instanceof Date) || !(input.end instanceof Date)) return null;
@@ -279,8 +380,13 @@ const NightPlanner = (function () {
       t._runs = [];
       t._planned = false;
       t._skipWhy = undefined;
+      t._goal = undefined;
     }
-    return { input, opts, stepMs, startMs, endMs, step, targets, n };
+    // design 2.2: the site's sky (the app's Bortle class, or an SQM reading) and the scope against the calibration one
+    const sqm = num(o.sqm, BORTLE_SQM[clamp(Math.round(num(o.bortle, 0)), 0, 9)]);
+    const dev = o.device || {}, ap = num(dev.ap, CAL_AP_MM), sc = num(dev.scale, CAL_SCALE);
+    const devGain = ap > 0 && sc > 0 ? ((ap / CAL_AP_MM) * (sc / CAL_SCALE)) ** 2 : 1;
+    return { input, opts, stepMs, startMs, endMs, step, targets, n, sqm, devGain };
   }
 
   function buildGrid(input) {
@@ -414,13 +520,21 @@ const NightPlanner = (function () {
       }
     }
     if (t._alt[i0] > t._alt[i1]) r.push(`sets at ${fmtTime(end)}`);
-    if (Number.isFinite(Number(t.snr))) {
-      const g = snrGain(t, cfg.goalSnr);
-      const full = num(cfg.goalSnr, GOAL_SNR_DEFAULT);
-      r.push(`measured SNR ${Number(t.snr).toFixed(1)} of goal ${g ? Math.round(g.goal) : full}`
-        + (g && g.detail.factor < 1 ? ` (small: ${Math.round(g.detail.px)} px across, so the goal is cut from ${full})` : "")
-        + (g ? ` · one more hour adds +${g.perHour.toFixed(1)} (${Math.round(100 * g.gain)} % of the full goal)`
-          + (g.toGoal != null ? ` · ${fmtHours(g.toGoal)} to reach it` : "") : ""));
+    if (t.superTarget) r.push("super target: mosaic tiles where it is most short (the dome planner places them)");
+    else {
+      const g = goalOf(cfg, t);
+      let eff = 0, n = 0, sky = 0, X = 0, cl = 0, cn = 0;
+      for (let i = i0; i <= i1; i++) {
+        eff += efficiency(cfg, t, i, filter); n++;
+        sky += skyRatio(cfg, t, i) / airmassOf(t._alt[i]); X += airmassOf(t._alt[i]);
+        if (cfg.step.cloud[i] !== null) { cl += cfg.step.cloud[i]; cn++; }
+      }
+      r.push(`goal ${fmtHours(g.G)} (${g.src}) · ${fmtHours(g.P)} in hand · ${fmtHours(g.R)} to go`
+        + (Number(t.snr) > 0 ? ` · measured SNR ${Number(t.snr).toFixed(1)}` : ""));
+      // 12-21: name the factors, so a poor hour says why (moonlight as times the site's own dark sky)
+      const why = [n && sky / n > 1.05 ? `moonlight ×${(sky / n).toFixed(1)}` : "", n ? `airmass ${(X / n).toFixed(1)}` : "",
+                   cn ? `cloud ${Math.round(cl / cn)} %` : "", filter].filter(Boolean).join(", ");
+      r.push(`tonight one hour counts as ${(n ? eff / n : 0).toFixed(2)} h (${why})`);
     }
     r.push(`moon ${Math.round(m.illum * 100)} % ${m.alt > 0 ? "up" : "down"}`);
     if (t.pinned) r.push("your pick (shot list)");
@@ -462,7 +576,28 @@ const NightPlanner = (function () {
     return out.filter((p) => p.end > p.start);
   }
 
+  // Owner 12-21: "if a superframe is up in the sky, the plan actually splits 1 hour or 2 hours into series of mosaic
+  // tiles that help that superframe where SNR is needed the most." A super target (the app passes it pinned, with
+  // superTarget set, its centre as ra/dec) gets SUPER_LONG_MIN where its centre is in reach that long, else
+  // SUPER_SHORT_MIN, on the stretch where the centre stands highest; at most SUPER_MAX_PER_NIGHT, in the order given
+  // (the app sorts them by what they lack). The dome planner fills the block with tiles (app.js / sky_plan.js).
+  const SUPER_LONG_MIN = 120, SUPER_SHORT_MIN = 60, SUPER_MAX_PER_NIGHT = 2;
+  function superStretch(cfg, t, best, supers) {
+    const len = best.dur >= SUPER_LONG_MIN * 60e3 - 1 ? SUPER_LONG_MIN : best.dur >= SUPER_SHORT_MIN * 60e3 - 1 ? SUPER_SHORT_MIN : 0;
+    if (!len) return { why: "super target: its centre is in reach under an hour tonight" };
+    if (supers >= num(cfg.opts.superMax, SUPER_MAX_PER_NIGHT)) return { why: `super target: ${supers} already booked tonight` };
+    const L = len * 60e3;
+    let bs = best.start, bv = -Infinity;
+    for (let a = best.start; a + L <= best.end + 1; a += cfg.stepMs) {
+      let v = 0, k = 0;
+      for (let x = a; x < a + L - 1; x += cfg.stepMs) { v += t._alt[indexAt(cfg, x + cfg.stepMs / 2)]; k++; }
+      if (k && v / k > bv) { bv = v / k; bs = a; }
+    }
+    return { start: bs, end: bs + L };
+  }
+
   function planPinned(cfg, planned, pinned, blocked) {
+    let supers = 0;
     for (const t of pinned) {
       let best = null;
       for (const run of t._runs) {
@@ -474,10 +609,17 @@ const NightPlanner = (function () {
         }
       }
       if (!best) { t._skipWhy = "pinned but no free usable stretch"; continue; }
+      if (t.superTarget) {
+        const s = superStretch(cfg, t, best, supers);
+        if (!s.start) { t._skipWhy = s.why; continue; }
+        best = { start: s.start, end: s.end, dur: s.end - s.start };
+      }
       const b = makeBlock(cfg, t, best.start, best.end);
       if (!b) { t._skipWhy = "pinned but no free usable stretch"; continue; }
+      if (t.superTarget) { b.super = true; supers++; }
       planned.push(b);
       blocked.push({ start: best.start, end: best.end, id: t.id });
+      blocked.sort((a, c) => a.start - c.start);                       // freeParts walks them in time order
       t._planned = true;
     }
   }
@@ -522,10 +664,17 @@ const NightPlanner = (function () {
     return null;
   }
 
-  function fillGap(cfg, gap, infos, planned, shortState) {
+  // 12-21 (the audit of tonight's plan): with the shortest shot on auto, the narrow-window rule cut galaxies into 20-minute
+  // pieces (a slew and a plate solve each) and a lifetime target one step out of reach lost to a lesser one already up.
+  const AUTO_FLOOR_MIN = 60;    // auto: a target that needs more than an hour is not cut below one
+  const LOOKAHEAD_MIN = 30;     // a better target coming into reach this soon may be waited for (the wait is filled)
+
+  function fillGap(cfg, gap, infos, planned, shortState, depth = 0) {
     const switchMs = cfg.opts.switchMin * 60e3;
-    const minMs = cfg.opts.minBlockMin * 60e3;
+    const auto = !(cfg.opts.minBlockMin > 0);                            // 0 = auto (owner 12-21): the target's need sets it
+    const fixedMin = Math.max(MIN_USEFUL_MIN, cfg.opts.minBlockMin) * 60e3;
     const stepMs = cfg.stepMs;
+    const hardEnd = (t, es) => (classOf(t.type) === "open" ? es + Math.max(MIN_USEFUL_MIN, CLUSTER_MAX_MIN) * 60e3 : Infinity);
     let cursor = gap.start;
     let guard = 0;
     while (cursor < gap.end - 1 && guard++ < 500) {
@@ -536,28 +685,34 @@ const NightPlanner = (function () {
         if (es === null) continue;
         let end = runEnd(cfg, t, es, gap.end);
         if (end - es < MIN_USEFUL_MIN * 60e3 - 1) continue;
-        const fullEnd = end;
-        // Adaptive length (owner 2026-12-11): stop once the target has what it needs -- a measured target at the
-        // hours that reach its SNR goal, a never-measured one at its filter shortfall -- never under a legal block.
-        const capH = needCapHours(t, cfg.goalSnr);
-        if (capH != null) end = Math.min(end, es + Math.max(minMs, Math.ceil(capH * 3600e3 / stepMs) * stepMs));
+        const fullEnd = Math.min(end, hardEnd(t, es));
+        // Adaptive length (owner 2026-12-11, 12-21): stop once the target has bought what it still needs at tonight's
+        // efficiency (an open cluster in minutes, a lifetime galaxy never), on the step grid, never under its floor.
+        const need = Math.ceil((capEnd(cfg, t, es, end) - es) / stepMs - 1e-9) * stepMs;
+        const tMin = auto ? clamp(need, MIN_USEFUL_MIN * 60e3, AUTO_FLOOR_MIN * 60e3) : fixedMin;
+        end = Math.min(end, es + Math.max(tMin, need), hardEnd(t, es));
         const dur = end - es;
-        const alt = t._alt[indexAt(cfg, es + dur / 2)];
-        const val = valueAt(t, alt, cfg.step.moon[indexAt(cfg, es + dur / 2)], cfg.opts, cfg.goalSnr);
+        const val = meanValue(cfg, t, es, end);
         const leftH = Math.max(0, (t._lastEnd - es) / 3600e3);
         const urgency = 1 + URGENCY_GAIN / (1 + leftH / URGENCY_SCALE_H);
         // Rank by what an hour here is worth, not by block length: a target that needs only an hour must not lose
-        // to a long block of a lesser one (a block under the minimum length still counts only its own share).
-        choices.push({ t, es, end, fullEnd, dur, score: val * Math.min(1, dur / minMs) * urgency });
+        // to a long block of a lesser one (a block under its floor still counts only its own share).
+        choices.push({ t, es, end, fullEnd, dur, tMin, score: val * Math.min(1, dur / tMin) * urgency });
       }
       if (!choices.length) break;
       const minEs = Math.min.apply(null, choices.map((c) => c.es));
-      const pool = choices.filter((c) => c.es <= minEs + 1);
-      const long = pool.filter((c) => c.dur >= minMs - 1);
-      if (!long.length && shortState.used) break;
+      // owner 12-21 ("M81 is a really nice target don't drop it"): a target coming into reach within LOOKAHEAD_MIN competes
+      // too, its score counting the wait as lost time; the wait is then filled with what fits before it
+      const look = depth === 0 ? LOOKAHEAD_MIN * 60e3 : 0;
+      const pool = choices.filter((c) => c.es <= minEs + look + 1);
+      for (const c of pool) c.eff = c.score * c.dur / (c.dur + (c.es - minEs));
+      const long = pool.filter((c) => c.dur >= c.tMin - 1);
+      if (!auto && !long.length && shortState.used) break;
       const pickPool = long.length ? long : pool;
-      pickPool.sort((a, b) => (b.score - a.score) || (b.dur - a.dur) || cmpId(a.t, b.t));
+      pickPool.sort((a, b) => (b.eff - a.eff) || (a.es - b.es) || (b.dur - a.dur) || cmpId(a.t, b.t));
       const pick = pickPool[0];
+      if (pick.es > minEs + 1 && pick.es - switchMs - cursor >= MIN_USEFUL_MIN * 60e3 - 1)
+        fillGap(cfg, { start: cursor, end: pick.es - switchMs }, infos, planned, shortState, depth + 1);
       // Protect a later, narrow window: if another target cannot start yet but
       // its whole remaining window closes before this block would end, stop
       // this block early enough to leave it a switch.  Only when the shortened
@@ -576,9 +731,9 @@ const NightPlanner = (function () {
         if (ns === null || ns <= pick.es || ns >= end) continue;
         if (o._lastEnd >= end) continue;
         const cap = ns - switchMs;
-        if (cap - pick.es >= minMs - 1) end = Math.min(end, cap);
+        if (cap - pick.es >= pick.tMin - 1) end = Math.min(end, cap);
       }
-      if (end - pick.es < minMs - 1) {
+      if (!auto && end - pick.es < fixedMin - 1) {
         if (shortState.used) break;
         shortState.used = true;
       }
@@ -586,7 +741,7 @@ const NightPlanner = (function () {
       if (!b) break;
       planned.push(b);
       pick.t._planned = true;
-      cursor = end + (switchMs > 0 ? switchMs : stepMs);
+      cursor = end + switchMs;
       if (cursor <= pick.es) cursor = pick.es + stepMs;
     }
   }
@@ -598,8 +753,10 @@ const NightPlanner = (function () {
     const infos = cfg.targets;
     const planned = [];
     const blocked = [];
-    const pinned = infos.filter((t) => t.pinned && t._runs.length)
-      .sort((a, b) => (a._firstStart - b._firstStart) || (a._lastEnd - b._lastEnd) || cmpId(a, b));
+    // the owner's picks first, then the super targets in the order the app gave (most lacking first)
+    const pinned = infos.filter((t) => t.pinned && !t.superTarget && t._runs.length)
+      .sort((a, b) => (a._firstStart - b._firstStart) || (a._lastEnd - b._lastEnd) || cmpId(a, b))
+      .concat(infos.filter((t) => t.pinned && t.superTarget && t._runs.length));
     planPinned(cfg, planned, pinned, blocked);
     // Free gaps between the pinned anchors, with a switch at each side.
     const anchorBlocks = planned.slice().sort((a, b) => a._startMs - b._startMs);
@@ -617,26 +774,26 @@ const NightPlanner = (function () {
       const after = anchorBlocks.find((b) => Math.abs(b._endMs - g.start) < 1);
       if (after) g.start = Math.min(g.end, g.start + switchMs);
     }
-    // Not worth adding to: measured, an hour buys under 2 % of the SNR goal, and no filter is short of its mix.
+    // Not worth adding to (12-21, the SNR model): at its goal -- a measured target, or an open cluster whose stars are
+    // deep enough -- and no filter is short of its mix.
     for (const t of infos) {
       if (t.pinned || t._skipWhy) continue;
       // Done by class (owner 12-18, M 35: "I feel like it is done"): a photographed open cluster's subject is stars,
       // so the measuring tool marks it done instead of measuring a faint body; never plan it as a fresh target.
       if (t.doneWhy) { t._notWorth = true; t._skipWhy = `not worth adding: ${t.doneWhy}`; continue; }
-      const g = snrGain(t, cfg.goalSnr);
-      if (!g) continue;
+      const g = goalOf(cfg, t);
+      if (!g.atGoal) continue;
       // The advice's "short" already books the NEXT hour into the mix, so it is never zero; judge the hours
       // already shot instead: how far each filter sits below its share of them (M 8: 8.7 h LP, 0 IRCUT -> 1.7 h).
       const adv = t._advice || {}, hrs = adv.hours || {}, mix = adv.mix || {};
       const tot = Object.values(hrs).reduce((a, v) => a + num(v, 0), 0);
       const maxShort = Math.max(0, ...Object.keys(mix).map((k) => num(mix[k], 0) * tot - num(hrs[k], 0)));
-      if (g.gain < NOT_WORTH_GAIN && maxShort < NOT_WORTH_SHORT_H) {
+      if (maxShort < NOT_WORTH_SHORT_H) {
         t._notWorth = true;
-        t._skipWhy = g.gap <= 0
-          ? `not worth adding: already at its SNR goal (${Number(t.snr).toFixed(1)} of ${Math.round(g.goal)}`
-            + (g.detail.factor < 1 ? `, small: ${Math.round(g.detail.px)} px across)` : ")")
-          : `not worth adding: one more hour adds +${g.perHour.toFixed(2)} SNR (${(100 * g.gain).toFixed(1)} % of the goal);`
-            + (g.toGoal != null ? ` ${fmtHours(g.toGoal)} to reach it` : "");
+        t._skipWhy = `not worth adding: at its goal (${fmtHours(g.P)} of ${fmtHours(g.G)}: ${g.src})`;
+      } else {
+        g.R = maxShort; g.G = Math.max(g.G, g.P + maxShort); g.atGoal = false;       // only the missing filter's share
+        g.src += `; a filter ${fmtHours(maxShort)} short of its mix`;
       }
     }
     const fillInfos = infos.filter((t) => !t.pinned && !t._notWorth);
@@ -646,7 +803,7 @@ const NightPlanner = (function () {
     }
     planned.sort((a, b) => (a._startMs - b._startMs) || cmpId(a, b));
     // Blocks are returned with exactly the documented fields.
-    const blocks = planned.map((b) => ({ start: b.start, end: b.end, id: b.id, filter: b.filter, reasons: b.reasons }));
+    const blocks = planned.map((b) => ({ start: b.start, end: b.end, id: b.id, filter: b.filter, reasons: b.reasons, ...(b.super ? { super: true } : {}) }));
     const plannedIds = new Set(planned.map((b) => b.id));
     const skipped = [];
     for (const t of infos) {
@@ -659,7 +816,7 @@ const NightPlanner = (function () {
         let best = -1, bestRun = null;
         for (const r of t._runs) {
           const i = indexAt(cfg, r.start + (r.end - r.start) / 2);
-          const v = valueAt(t, t._alt[i], cfg.step.moon[i], cfg.opts, cfg.goalSnr);
+          const v = valueAt(cfg, t, i);
           if (v > best) { best = v; bestRun = r; }
         }
         entry.value = Math.round(best * 1000) / 1000;

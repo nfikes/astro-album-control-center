@@ -197,7 +197,10 @@ def stages(args) -> dict[str, Stage]:
         Stage("ingest", "Deposit from telescope — copy to two archives, verify",
               [_t("tools", "deposit_ingest.py") + ["--progress"]
                + (["--source", args.source] if getattr(args, "source", None)
-                  else [])],
+                  else []),
+               # owner 12-20: a banked plan says what this deposit should hold; what came in and what did not is
+               # written beside the plan (tools/banked_plan.py). Informational: it never fails the deposit.
+               _t("tools", "banked_plan.py") + ["check"]],
               writes=True, timeout=7200, idle=1800,
               note="does NOT wipe the drive. It proves the archive holds "
                    "exactly what the telescope holds; wiping stays yours."),

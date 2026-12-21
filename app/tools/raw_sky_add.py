@@ -33,6 +33,8 @@ T, K = 512, 7
 NS = 512                                       # the glow's cells: 12 * 512^2 of 6.9'
 GROUP = 12                                     # subs compared with each other for satellites
 LIT = 0.25                                      # M 8's own light reaches 0.17 by `lit`, a lit cloud starts about here
+DARK_MOST = 0.0                                 # % of a frame behind a tree, wall or post (sub_obstructions.json) past which it is out
+                                                # of the sky; owner 12-20: "remove those tree frames altogether. They are a small price"
 OFF, SURE = {"IRCUT": 0.04, "LP": 0.08}, 0.10                         # a sub this far from the others is believed a third; subs believed this much make a cell half known
 WITNESS = 6                                    # the subs of one pointing in one night count as this many at most
 TURNS, CG = 6, 600
@@ -118,6 +120,8 @@ def usable(rec: dict) -> tuple[dict, dict]:
             why["uneven or badly placed"] += 1
         elif uneven.get(p, 0) > LIT:
             why["lit cloud or tree over most of it"] += 1
+        elif r.get("dark_cover", 0) > DARK_MOST:     # owner 12-20: dark branches against a lit sky, which `lit` cannot see
+            why["dark tree, wall or post over most of it"] += 1
         elif r["fwhm"] > BLUR_OK:
             why["blurred"] += 1
         else:
@@ -139,7 +143,8 @@ def harvest(rec: dict, good: dict) -> dict:
     """The subs that give their stars only: out of the sky for their sky, never for where they lie or how sharp."""
     held = json.loads(HELD.read_text(encoding="utf-8")) if HELD.exists() else {}
     return {p: r for p, r in rec.items() if p not in good and p not in held and r["filter"] in ("IRCUT", "LP")
-            and r["exp"] > 0 and r["rms"] <= 3 and r["n"] >= 40 and r["fwhm"] <= BLUR_OK}
+            and r["exp"] > 0 and r["rms"] <= 3 and r["n"] >= 40 and r["fwhm"] <= BLUR_OK
+            and r.get("dark_cover", 0) <= DARK_MOST}             # a tree frame gives no stars either (owner 12-20)
 
 
 def own_sky(rec: dict) -> dict:
@@ -151,6 +156,11 @@ def own_sky(rec: dict) -> dict:
             if paths else np.zeros((0, R.CELLY, R.CELLX, 3), np.float32)}
 
 
+# Owner 12-20 "V seams" / "make sure it is done in a way that makes the dome blend better": a frame comes in over EDGE_PX
+# binned px from its border. 24 (~3') switched a frame's own look (its field-turn stretch, its noise) on almost at once,
+# and two such borders meeting at an angle drew a V. EDGE_SMOOTH eases the ramp (smoothstep) instead of a straight line.
+# experiments/dome_crisp/pour_variants.py measures wider ramps before this default changes.
+EDGE_PX, EDGE_SMOOTH = 24, False
 SMEAR_POWER = 0.5    # weight x (v0 / (v0 + (theta r)^2 / 12)) ** this: a star drawn into an arc keeps the same light at a
                      # lower peak, and the peak is what the (8.2 / fwhm)^2 term of weight() already counts (0.5 = by peak)
 
@@ -420,7 +430,15 @@ def clear_map(r: dict, nx: int, ny: int) -> np.ndarray:
     m[bad] = 1.0
     m = np.where(n >= 3, (m * n + 2) / (n + 2), m)             # few stars: lean on 1
     q = cv2.resize(m.astype(np.float32), (nx, ny), interpolation=cv2.INTER_LINEAR)
-    return np.clip(q, 0.3, 1.2)
+    q = np.clip(q, 0.3, 1.2)
+    dk = r.get("dark")
+    if dk is not None:   # owner 12-20: where a tree, wall or post stands in front (sub_obstructions.json) the frame gives nothing
+        # down to the floor, not to zero: _pour divides the light by this map and its weight is already 0 at 0.3
+        # ((0.3 - 0.5) / 0.25 clamps to 0); a zero here made 0/0 = NaN, and NaN x 0 spread through the running mean
+        # (the 12-20 17:47 refill blacked out 22 sections around Heart and Soul)
+        d = cv2.resize(dk.astype(np.float32), (nx, ny), interpolation=cv2.INTER_AREA)
+        q = q * (1 - d) + 0.3 * d
+    return q
 
 
 # -- add ------------------------------------------------------------------------------------------------------------------
@@ -576,9 +594,10 @@ def _pour(imgs, which, x, y, glow, clear, gain, w, turn, v0, acc):
     at = torch.stack([(4 * x + 1) / (2 * R.W2 - 1) - 1, (4 * y + 1) / (2 * R.H2 - 1) - 1], -1)
     v = torch.cat([F.grid_sample(imgs[i:i + 1], at[j:j + 1], mode="bicubic", padding_mode="border", align_corners=True) for j, i in enumerate(which)])
     tr = F.grid_sample(on(clear)[:, None], torch.stack([2 * x / R.W2 - 1, 2 * y / R.H2 - 1], -1), padding_mode="border", align_corners=False)[:, 0]
-    v = (v * on(gain)[:, :, None, None] - glow) / tr[:, None]
+    v = (v * on(gain)[:, :, None, None] - glow) / tr.clamp(min=0.05)[:, None]      # clear_map is >= 0.3; never 0/0
     # to nothing over the last 2% of the frame, and where half the light is missing
-    edge = torch.minimum(torch.minimum(x - 4, R.W2 - 5 - x), torch.minimum(y - 4, R.H2 - 5 - y)) / 24
+    edge = torch.minimum(torch.minimum(x - 4, R.W2 - 5 - x), torch.minimum(y - 4, R.H2 - 5 - y)) / EDGE_PX
+    edge = edge.clamp(0, 1) * edge.clamp(0, 1) * (3 - 2 * edge.clamp(0, 1)) if EDGE_SMOOTH else edge
     m = m * edge.clamp(0, 1) * ((tr - 0.5) / 0.25).clamp(0, 1) * tr * tr * w
     # owner 2026-12-17 "Sky dome frames near 75 degrees or higher get weird stars stretching at the corners": near the
     # zenith the field turns during the exposure and a star at radius r from the frame centre is an arc of theta * r
@@ -666,7 +685,27 @@ def cmd_add(a) -> int:
         level = dict(np.load(LEVEL, allow_pickle=True))
     store = Sections(conn, table="added_stars" if stars else "added")
     done = {p for p, in conn.execute(f"select path from {store.table}")}
+    only = None
+    if getattr(a, "refill", None):
+        # owner 12-20 ("Since the dome is built in sections, can't it just rerender a tile?"): the listed sections start
+        # empty and every sub touching them is poured again into them alone; the rest of the sky is not touched
+        tag = STARS if stars else ""
+        with open(a.refill, encoding="utf-8") as fh:
+            listed = json.load(fh)["sections"]                # [sum, face, tx, ty]; sum = filter, or filter + STARS
+        only_f = {(k[0][:-len(STARS)] if stars else k[0], tuple(k[1:])) for k in listed if k[0].endswith(STARS) == stars}
+        only = True
+        keep = set(rec) if stars else set(usable(rec)[0])        # a frame now out of the sky is not poured back
+        done = {p for p in rec if p not in keep}
+        for flt, key in only_f:
+            f = Sections.file(flt + tag, key)
+            if f.exists():
+                bak = OUT / "refill_backup" / time.strftime("%Y%m%d_%H%M%S") / f.relative_to(SUM)
+                bak.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(f, bak)                                # kept for an undo; the section is drawn from nothing
+        print(f"refill: {len(only_f)} sections{' (stars)' if stars else ''} emptied, backups under {OUT / 'refill_backup'}", flush=True)
     G = [(f, [s for s in g if s[0] not in done]) for f, g in groups(rec, level, region)]
+    if only is not None:
+        G = [(f, [s for s in g if any((f, k) in only_f for k in sections_of(s[1]))]) for f, g in G]
     G = [(f, g) for f, g in G if g]
     todo = sum(len(g) for _, g in G)
     print(f"{len(done)} subs in the sky already, {todo} to add in {len(G)} groups", flush=True)
@@ -682,6 +721,8 @@ def cmd_add(a) -> int:
             for j in range(len(g)):
                 imgs[j] = torch.from_numpy(room[i % 4][j].view(np.int16)).to(dev).permute(2, 0, 1).to(torch.int32).bitwise_and(0xffff)
             keys = sorted(set().union(*(sections_of(s[1]) for s in g)))
+            if only is not None:
+                keys = [k for k in keys if (flt, k) in only_f]
             hit = [add_group(g, imgs, good, key, store, flt + (STARS if stars else "")) for key in keys]
             if i + 3 < len(G):
                 ahead.append(read(i + 3))

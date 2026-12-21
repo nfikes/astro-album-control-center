@@ -427,7 +427,10 @@ const DOME_ALTAZ_MAX = 70;
 function skyPlanMake(data) {
   const win = _nightPlanState.dome, inp = win && currentNightPlanInput(win.start, win.end);
   if (!inp) return null;
-  const wins = win.windows || [{ start: win.start, end: win.end }];
+  const allWins = win.windows || [{ start: win.start, end: win.end }];
+  // owner 12-21: windows tagged with a super target (the plan booked it, app.js nightPlanSuperWindows) get that super
+  // target's tiles; the rest are the dome's as before. One depth map runs through both, so the later frames know.
+  const supWins = allWins.filter((w) => w.sup && superTargets().some((t) => t.id === w.sup)), wins = allWins.filter((w) => !supWins.includes(w));
   const count = wins.reduce((n, w) => n + skyPlanCount((w.end - w.start) / 3600e3), 0);
   const s = skyPlanInput(data), altMin = Math.max(30, inp.opts.altMin);
   const altMax = s.d.mount === "eq" ? inp.opts.altMax : Math.min(inp.opts.altMax, DOME_ALTAZ_MAX);
@@ -435,7 +438,8 @@ function skyPlanMake(data) {
   const all = state.skyPlanSuper === SUPER_ALL && superTargets().length ? superTargets() : null;
   const sup = all ? null : superTargets().find(t => t.id === state.skyPlanSuper) || null;
   const allH = all ? Math.max(...all.map(t => t.hours || 1)) : 0;
-  const key = [state.lat, state.lon, wins.map((w) => `${w.start}-${w.end}`).join(","), count, skyPlanMin(), s.d.key, s.d.fovW, state.horizonActive || "", altMax, base.clearDeg, data ? data.made : "",
+  const key = [state.lat, state.lon, allWins.map((w) => `${w.start}-${w.end}${w.sup ? ":" + w.sup : ""}`).join(","), count, skyPlanMin(), s.d.key, s.d.fovW, state.horizonActive || "", altMax, base.clearDeg, data ? data.made : "",
+               supWins.map((w) => { const t = superTargets().find((x) => x.id === w.sup); return [t.id, t.ra, t.dec, t.w, t.h, t.pa, t.hours || 1].join("/"); }).join(","),
                all ? `all:${allH}:${all.map(t => [t.id, t.ra, t.dec, t.w, t.h, t.pa].join("/")).join(",")}` :
                sup ? `${sup.id}:${sup.hours || 1}` : `dome:${_skyPlan.interest ? skyLean() : 0}`,
                typeof windSwayDeg === "function" ? `sway:${windSwayDeg().deg}` : ""].join("|");
@@ -450,8 +454,25 @@ function skyPlanMake(data) {
       M = superMask(sup).mask; W0 = SkyPlan.depthMap(s.plan); T = (s.plan.rate.IRCUT || [2, 8, 20])[1] * 1.25 * 60 * (sup.hours || 1);
       Object.assign(extra, { mask: M, W: SkyPlan.depthMap(s.plan), target: T });
     } else if (_skyPlan.interest) Object.assign(extra, { interest: _skyPlan.interest, interestBias: skyLean() });
-    _skyPlan.made = SkyPlan.tonight({ ...base, ...extra, start: win.start, end: win.end, windows: wins, count, minutes: skyPlanMin(), move: SKY_PLAN_MOVE,
-                                      lst: (d) => lstHours(julianDate(d), state.lon) * 15, moon: inp.moon, cloudAt: inp.cloudAt, mount: s.d.mount });
+    const common = { minutes: skyPlanMin(), move: SKY_PLAN_MOVE, lst: (d) => lstHours(julianDate(d), state.lon) * 15, moon: inp.moon, cloudAt: inp.cloudAt, mount: s.d.mount };
+    // the plan's super blocks first: each one's tiles go where that super target is most short (SkyPlan.tonight with its
+    // mask, deepened to its own hours a point); a slot none of it can reach fills the dome, as the dome panel's super does
+    const supRows = [], supFrames = [], supNotes = [];
+    if (supWins.length) {
+      const Wsh = SkyPlan.depthMap(s.plan), rate = (s.plan.rate.IRCUT || [2, 8, 20])[1];
+      for (const id of [...new Set(supWins.map((w) => w.sup))]) {
+        const t = superTargets().find((x) => x.id === id), gw = supWins.filter((w) => w.sup === id).sort((a, b) => a.start - b.start);
+        const M = superMask(t).mask, T = rate * 1.25 * 60 * (t.hours || 1), before = SkyPlan.neighborhoodDone(Wsh, M, T);
+        const n = gw.reduce((k, w) => k + skyPlanCount((w.end - w.start) / 3600e3), 0);
+        const r = SkyPlan.tonight({ ...base, ...common, mask: M, W: Wsh, target: T, start: gw[0].start, end: gw[gw.length - 1].end, windows: gw, count: n });
+        for (const f of r.frames) if (!f.dome) f.superName = t.short || t.name;
+        supFrames.push(...r.frames); supNotes.push(...r.notes.map((x) => `${t.short || t.name}: ${x}`));
+        supRows.push({ t, before, after: SkyPlan.neighborhoodDone(Wsh, M, T), frames: r.frames.filter((f) => !f.dome).length });
+      }
+      if (!extra.W) extra.W = Wsh;                                               // the dome's own slots see the tiles
+    }
+    _skyPlan.made = wins.length ? SkyPlan.tonight({ ...base, ...extra, ...common, start: win.start, end: win.end, windows: wins, count })
+      : { frames: [], notes: [] };
     _skyPlan.made.super = null;
     if (all) {
       // each frame belongs to the super target holding most of its footprint (its name goes on the Seestar row); one row per
@@ -472,6 +493,13 @@ function skyPlanMake(data) {
       const before = SkyPlan.neighborhoodDone(W0, M, T), after = SkyPlan.neighborhoodDone(extra.W, M, T);
       const s0 = superShort(W0, M, T), s1 = superShort(extra.W, M, T);
       _skyPlan.made.super = { t: sup, before, after, nights: after.part >= 0.95 ? 0 : s0 - s1 > 1e-6 ? Math.ceil(s1 / (s0 - s1)) : Infinity };
+    }
+    if (supWins.length) {
+      // the plan's super targets lead the panel: one row each, before and after tonight, and how many tiles went to it
+      _skyPlan.made.frames = [...supFrames, ..._skyPlan.made.frames].sort((a, b) => a.start - b.start);
+      _skyPlan.made.notes = [...supNotes, ...(_skyPlan.made.notes || [])];
+      _skyPlan.made.super = { all: true, plan: true, t: { id: SUPER_ALL, name: "Superframes in the plan", short: "Superframe", hours: Math.max(...supRows.map((r) => r.t.hours || 1)) },
+                              rows: supRows, dome: _skyPlan.made.frames.filter((f) => f.dome || !f.superName).length };
     }
   }
   const skyKey = [state.lat, s.d.key, s.d.fovW, s.d.fovH, state.horizonActive || "", altMin, altMax, base.clearDeg, data ? data.made : ""].join("|");
@@ -550,7 +578,7 @@ async function renderSkyPlan(host) {
   const n = Math.max(1, p.count), left = p.sky.frames, all = p.sky.all, fmt = (x) => Math.ceil(x).toLocaleString();
   const perFrames = [...new Set([1, n])], su0 = p.made.super, su = su0 && !su0.all ? su0 : null, sups = superTargets();
   const supPick = sups.length ? `<select class="np-sky-super" title="Super targets: frames you placed in the dome (Capture Mode → Super target)">
-      <option value="">Whole dome</option><option value="${SUPER_ALL}"${su0 && su0.all ? " selected" : ""} title="Tonight's dome frames go to every super target in reach; the whole dome when none is">Superframes in the sky</option>${sups.map(t => `<option value="${escapeHtml(t.id)}"${su && su.t.id === t.id ? " selected" : ""}>${escapeHtml(t.name)}</option>`).join("")}</select>` : "";
+      <option value="">Whole dome</option><option value="${SUPER_ALL}"${su0 && su0.all && !su0.plan ? " selected" : ""} title="Tonight's dome frames go to every super target in reach; the whole dome when none is">Superframes in the sky</option>${sups.map(t => `<option value="${escapeHtml(t.id)}"${su && su.t.id === t.id ? " selected" : ""}>${escapeHtml(t.name)}</option>`).join("")}</select>` : "";
   const lean = !su0 && _skyPlan.interest ? `<select class="np-sky-lean" title="How hard the dome's frames lean toward nebulae, galaxies and clusters">${SKY_LEAN.map(([k]) =>
       `<option value="${k}"${SKY_LEAN.find(([x]) => x === k)[1] === skyLean() ? " selected" : ""}>${k === "off" ? "no lean" : `${k} lean`}</option>`).join("")}</select>` : "";
   // owner 12-20 named his five ("Orion Superframe", "Galactic Anticenter Superframe", ...): Name gives a frame its own name;
@@ -562,7 +590,7 @@ async function renderSkyPlan(host) {
       ${WIND_SWAY_CHOICES.map(v => `<option value="${v}"${(v === "auto" ? state.windSway == null || state.windSway === "auto" : state.windSway === v) ? " selected" : ""}>${v === "auto"
         ? `wind auto${sw.auto ? ` (${sw.deg ? `${sw.deg}° sideways` : "off"}${sw.kmh !== null ? `, ${Math.round(sw.kmh)} km/h` : ""})` : ""}` : v === 0 ? "no wind margin" : `${v}° sideways`}</option>`).join("")}</select>` : "";
   const supRows = su0 && su0.all ? su0.rows.map(r => `<tr><td title="${escapeHtml(r.t.contents || r.t.name)}">${escapeHtml(r.t.name)}</td>
-      <td title="Share of the frame at 90% of its signal to noise, before and after tonight's panels">${Math.round(r.before.part * 100)}% → ${Math.round(r.after.part * 100)}%</td>
+      <td title="Share of the frame at 90% of its signal to noise, before and after tonight's panels; in brackets its mean depth (signal to noise as a share of the goal), which moves with every tile">${Math.round(r.before.part * 100)}% → ${Math.round(r.after.part * 100)}% (mean ${Math.round(r.before.snr * 100)}% → ${Math.round(r.after.snr * 100)}%)</td>
       <td>${r.frames || "–"}</td></tr>`).join("") : "";
   const allTable = su0 && su0.all ? `<table class="np-table np-sky-fill"><thead><tr><th title="Each point deepened to ${su0.t.hours} h">Superframe · ${su0.t.hours} h a point</th><th>At depth</th><th>Frames tonight</th></tr></thead><tbody>${supRows}
       ${su0.dome ? `<tr><td colspan="2">Whole dome, where no superframe is in reach</td><td>${su0.dome}</td></tr>` : ""}</tbody></table>` : "";
